@@ -11,14 +11,7 @@ import { DEMO_ACCOUNTS, DemoAccountKey } from '../../lib/demo-accounts';
 import { useRouter } from 'next/navigation';
 import { useCatalog, categoriesOf } from '../../lib/catalog';
 import {
-  Home,
-  Radio,
   Search,
-  LayoutGrid,
-  LogIn,
-  UserPlus,
-  BookOpen,
-  Briefcase,
   Award,
   LogOut,
   LayoutDashboard,
@@ -31,13 +24,19 @@ import {
 import { BrandLogo } from './brand-logo';
 
 const NAV_LINKS = [
-  { href: '/', label: 'Home', icon: Home },
-  { href: '/courses', label: 'Courses', icon: BookOpen },
-  { href: '/events', label: 'Live Session', icon: Radio },
-  { href: '/career', label: 'Career', icon: Briefcase },
+  { href: '/', label: 'Home', icon: 'home' },
+  { href: '/courses', label: 'Courses', icon: 'course' },
+  { href: '/events', label: 'Live Session', icon: 'live' },
+  { href: '/career', label: 'Career', icon: 'career' },
 ];
 
-const NAV_ITEM = 'relative inline-flex items-center gap-1.5 h-10 px-3 rounded-md text-[13px] font-medium uppercase tracking-wide transition-colors';
+/** The client's header icons (public/site/icons). */
+function NavIcon({ name, className = 'w-5 h-5' }: { name: string; className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/site/icons/${name}.png`} alt="" aria-hidden width={20} height={20} className={`${className} shrink-0 object-contain`} />;
+}
+
+const NAV_ITEM = 'relative inline-flex items-center gap-1.5 h-10 px-2 xl:px-3 rounded-md text-[12px] xl:text-[13px] whitespace-nowrap font-medium uppercase tracking-wide transition-colors';
 
 export function Navbar() {
   const { user, logout, loginAsDemo } = useAuth();
@@ -137,11 +136,11 @@ export function Navbar() {
     }
   };
 
-  const navLink = ({ href, label, icon: Icon }: (typeof NAV_LINKS)[number]) => {
+  const navLink = ({ href, label, icon }: (typeof NAV_LINKS)[number]) => {
     const active = href === '/' ? pathname === '/' : !href.includes('#') && pathname.startsWith(href);
     return (
       <Link key={href} href={href} className={`${NAV_ITEM} ${active ? 'text-adblue' : 'text-ink hover:text-adblue'}`}>
-        <Icon className="w-4 h-4" /> {label}
+        <NavIcon name={icon} /> {label}
         {active && <span className="absolute left-3 right-3 -bottom-[17px] h-[3px] rounded-t bg-adblue" />}
       </Link>
     );
@@ -179,7 +178,7 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16 lg:h-[76px] gap-4">
           {/* Brand */}
           <Link href="/" className="flex items-center gap-3 group shrink-0">
-            <BrandLogo caption="Skill & Art Academy" className="group-hover:opacity-90 transition-opacity" />
+            <BrandLogo variant="lockup" className="group-hover:opacity-90 transition-opacity" />
           </Link>
 
           {/* Desktop links */}
@@ -192,7 +191,7 @@ export function Navbar() {
                 aria-expanded={catOpen}
                 className={`${NAV_ITEM} ${catOpen ? 'text-adblue' : 'text-ink hover:text-adblue'}`}
               >
-                <LayoutGrid className="w-4 h-4" /> Categories <ChevronDown className={`w-3.5 h-3.5 transition-transform ${catOpen ? 'rotate-180' : ''}`} />
+                <NavIcon name="category" /> Categories <ChevronDown className={`w-3.5 h-3.5 transition-transform ${catOpen ? 'rotate-180' : ''}`} />
               </button>
               {catOpen && (
                 <div className="absolute left-0 mt-2 w-72 rounded-xl border border-grey3 bg-white p-2 shadow-lift z-50 animate-scale-in origin-top-left">
@@ -219,7 +218,7 @@ export function Navbar() {
             </div>
             {NAV_LINKS.slice(2).map((l) => navLink(l))}
             <button type="button" onClick={() => setSearchOpen((o) => !o)} aria-expanded={searchOpen} className={`${NAV_ITEM} ${searchOpen ? 'text-adblue' : 'text-ink hover:text-adblue'}`}>
-              <Search className="w-4 h-4" /> Search
+              <NavIcon name="search" /> Search
             </button>
           </div>
 
@@ -254,10 +253,10 @@ export function Navbar() {
             ) : (
               <>
                 <Link href="/login" className={`${NAV_ITEM} text-ink hover:text-adblue`}>
-                  <LogIn className="w-4 h-4" /> Login
+                  <NavIcon name="login" /> Login
                 </Link>
                 <Link href="/register" className={`${NAV_ITEM} text-adblue hover:text-adred`}>
-                  <UserPlus className="w-4 h-4" /> Join now
+                  <NavIcon name="join" /> Join now
                 </Link>
               </>
             )}
@@ -306,14 +305,14 @@ export function Navbar() {
         <div className="lg:hidden fixed inset-x-0 top-16 bottom-0 bg-white border-t border-[#e2e8f0] overflow-y-auto animate-fade-in">
           <div className="p-4 space-y-6">
             <div className="grid grid-cols-2 gap-2">
-              {NAV_LINKS.map(({ href, label, icon: Icon }) => (
+              {NAV_LINKS.map(({ href, label, icon }) => (
                 <Link
                   key={href}
                   href={href}
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center gap-2 p-3 rounded-xl border border-[#e2e8f0] text-sm font-semibold text-ink active:bg-indigo-50"
                 >
-                  <Icon className="w-4 h-4 text-indigo-400" />
+                  <NavIcon name={icon} />
                   {label}
                 </Link>
               ))}
@@ -322,7 +321,7 @@ export function Navbar() {
             {categories.length > 0 && (
               <div className="space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                  <LayoutGrid className="w-3.5 h-3.5" /> Categories
+                  <NavIcon name="category" className="w-4 h-4" /> Categories
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {categories.map((c) => (
@@ -354,12 +353,12 @@ export function Navbar() {
               <div className="grid grid-cols-2 gap-2">
                 <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
                   <Button variant="secondary" size="lg" className="w-full">
-                    <LogIn className="w-4 h-4" /> Login
+                    <NavIcon name="login" /> Login
                   </Button>
                 </Link>
                 <Link href="/register" onClick={() => setMobileMenuOpen(false)}>
                   <Button variant="primary" size="lg" className="w-full">
-                    <UserPlus className="w-4 h-4" /> Join now
+                    <NavIcon name="join" /> Join now
                   </Button>
                 </Link>
               </div>

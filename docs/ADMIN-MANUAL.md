@@ -158,6 +158,13 @@ on the website". The profile appears on the Instructors page and on their course
   to pick the square, then **Save photo**. It is saved at 512 × 512.
 - **Links:** new or changed links show **Waiting for approval** until a main admin approves them in
   **Approvals**; removing a link takes effect at once. A main admin's own links go live straight away.
+- **Experience and achievements:** press **Add role** for each job (role, company, period, one line
+  about the work; up to 8), and list awards in **Achievements**, separated by commas (for example
+  "Best Teacher 2025"). They show on the profile under **Professional Experience** and **Achievements**.
+- The profile page also shows figures worked out automatically: rating, learners, lessons, quiz sets,
+  assignments and live-class hours from the instructor's published courses. The **View Courses** tab
+  lists those courses, and **Personal Mentorship Request** opens the contact form with the
+  instructor's name filled in.
 
 ## Student IDs
 

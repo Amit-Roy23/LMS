@@ -23,6 +23,7 @@ export async function seedPhase2(prisma: PrismaClient, adminId: string) {
     data: {
       slug: 'free-portfolio-review-workshop',
       title: 'Free Portfolio Review Workshop',
+      coverImage: '/site/events/event-1.webp',
       type: 'WORKSHOP',
       summary: 'Bring your design portfolio and get live, honest feedback from ADSIGN mentors in 90 minutes.',
       description: `## What happens in the workshop
@@ -50,6 +51,7 @@ export async function seedPhase2(prisma: PrismaClient, adminId: string) {
     data: {
       slug: 'digital-marketing-bootcamp-kolkata',
       title: 'Digital Marketing Weekend Bootcamp (Kolkata)',
+      coverImage: '/site/events/event-2.webp',
       type: 'BOOTCAMP',
       summary: 'Two hands-on days on Meta ads, Google Ads and SEO, with a live campaign you run yourself.',
       description: 'Bring a laptop. Lunch and tea are included. Seats are limited so everyone gets mentor time.',

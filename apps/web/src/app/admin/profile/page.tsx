@@ -10,7 +10,10 @@ import { Input, Textarea } from '../../../components/ui/input';
 import { Button } from '../../../components/ui/button';
 import { Badge } from '../../../components/ui/badge';
 import { SquarePhotoCropper } from '../../../components/media/square-photo-cropper';
-import { UserRound, ExternalLink, Camera, Trash2, Clock3 } from 'lucide-react';
+import { UserRound, ExternalLink, Camera, Trash2, Clock3, Plus } from 'lucide-react';
+
+type Experience = { role: string; company: string; period: string; summary: string };
+const EMPTY_EXP: Experience = { role: '', company: '', period: '', summary: '' };
 
 const SOCIALS = [
   ['linkedin', 'LinkedIn', 'https://www.linkedin.com/in/your-name'],
@@ -28,6 +31,7 @@ export default function InstructorProfileEditor() {
   const [p, setP] = useState<any>(null);
   const [links, setLinks] = useState<Record<string, string>>({});
   const [skills, setSkills] = useState('');
+  const [achievements, setAchievements] = useState('');
   const [busy, setBusy] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -38,6 +42,7 @@ export default function InstructorProfileEditor() {
     // Show what the instructor submitted: waiting links first, otherwise the live ones
     setLinks({ ...(data.socials || {}), ...(data.pendingSocials || {}) });
     setSkills((data.skills || []).join(', '));
+    setAchievements((data.achievements || []).join(', '));
   };
 
   useEffect(() => {
@@ -52,7 +57,12 @@ export default function InstructorProfileEditor() {
     try {
       const saved = await apiClient<any>('/admin/instructor-profile', {
         method: 'PUT',
-        body: JSON.stringify({ ...p, skills, socials: links }),
+        body: JSON.stringify({
+          ...p,
+          skills,
+          socials: links,
+          achievements: achievements.split(',').map((a) => a.trim()).filter(Boolean),
+        }),
       });
       apply(saved);
       success('Profile saved', saved.isPublic ? 'Your public profile is live.' : 'Saved as hidden.');
@@ -160,6 +170,52 @@ export default function InstructorProfileEditor() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input label="Skills (comma separated)" value={skills} onChange={(e) => setSkills(e.target.value)} />
             <Input label="Years of experience" type="number" min={0} max={60} value={p.experienceYears ?? ''} onChange={(e) => setP({ ...p, experienceYears: e.target.value })} />
+          </div>
+
+          <div className="rounded-xl border border-[#e2e8f0] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h2 className="font-bold text-ink">Professional experience</h2>
+                <p className="text-sm text-slate-400">Shown on your public profile, newest first. Up to 8 roles.</p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={(p.experience || []).length >= 8}
+                onClick={() => setP({ ...p, experience: [...(p.experience || []), { ...EMPTY_EXP }] })}
+              >
+                <Plus className="w-4 h-4 mr-1" /> Add role
+              </Button>
+            </div>
+            {(p.experience || []).length === 0 && <p className="text-sm text-slate-400">No roles added yet.</p>}
+            {(p.experience || []).map((x: Experience, i: number) => {
+              const set = (patch: Partial<Experience>) =>
+                setP({ ...p, experience: p.experience.map((e: Experience, j: number) => (j === i ? { ...e, ...patch } : e)) });
+              return (
+                <div key={i} className="rounded-lg bg-grey2 p-3 space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <Input label="Role" placeholder="e.g. Lead Designer" value={x.role} onChange={(e) => set({ role: e.target.value })} maxLength={80} />
+                    <Input label="Company" placeholder="e.g. Design studio, Kolkata" value={x.company} onChange={(e) => set({ company: e.target.value })} maxLength={100} />
+                    <Input label="Period" placeholder="e.g. 2021 – Present" value={x.period} onChange={(e) => set({ period: e.target.value })} maxLength={40} />
+                  </div>
+                  <div className="flex items-end gap-3">
+                    <div className="flex-1">
+                      <Input label="What you did (one line)" value={x.summary} onChange={(e) => set({ summary: e.target.value })} maxLength={240} />
+                    </div>
+                    <Button type="button" variant="ghost" size="sm" aria-label="Remove role" onClick={() => setP({ ...p, experience: p.experience.filter((_: unknown, j: number) => j !== i) })}>
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+            <Input
+              label="Achievements (comma separated)"
+              placeholder="e.g. Best Teacher 2025, Google Ads certified"
+              value={achievements}
+              onChange={(e) => setAchievements(e.target.value)}
+            />
           </div>
 
           <div className="rounded-xl border border-[#e2e8f0] p-4 space-y-3">

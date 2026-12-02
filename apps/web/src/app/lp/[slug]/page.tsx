@@ -42,7 +42,7 @@ export default async function LandingPage({ params }: Props) {
       <ViewBeacon slug={page.slug} />
       <header className="sticky top-0 z-40 bg-white border-b border-grey3/70">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <Link href="/" aria-label="ADSIGN Skill Academy home"><BrandLogo caption="Skill & Art Academy" /></Link>
+          <Link href="/" aria-label="ADSIGN Skill Academy home"><BrandLogo variant="lockup" /></Link>
           <a href="#enquire" className="inline-flex items-center h-10 px-4 sm:px-5 rounded-md bg-adred text-white text-sm font-button font-bold hover:brightness-110">Talk to an advisor</a>
         </div>
       </header>

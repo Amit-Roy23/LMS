@@ -1326,6 +1326,10 @@ model InstructorProfile {
   bio             String
   skills          String[] @default([])
   experienceYears Int?
+  /// Work history shown on the profile: [{ role, company, period, summary }]
+  experience      Json     @default("[]")
+  /// Awards and recognitions, e.g. "Best Teacher 2025"
+  achievements    String[] @default([])
   avatar          String?
   /// Social links shown publicly (approved by a main admin)
   socials         Json     @default("{}")

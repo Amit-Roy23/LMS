@@ -88,6 +88,20 @@ const LEARNERS = [
   ['Pooja Nair', 'Mysuru'],
 ];
 
+/** Course photos supplied by the client (apps/web/public/site/courses), used in place of the generated covers. */
+const CLIENT_COVERS: Record<string, string> = {
+  'graphic-design-branding': '/site/courses/thumb-1.webp',
+  'digital-marketing-growth': '/site/courses/thumb-2.webp',
+  'ui-ux-product-design': '/site/courses/thumb-3.webp',
+};
+
+/** Learners shown on the home page testimonials, with the client's learner photos. */
+const TESTIMONIAL_LEARNERS: Array<[string, string, string]> = [
+  ['Sneha Iyer', '/site/learners/learner-1.webp', 'The power of mentorship here is real: every assignment came back with detailed feedback, and the projects I built became the portfolio that got me my first design job.'],
+  ['Aarav Patel', '/site/learners/learner-2.webp', 'Short lessons, live classes where I could ask anything, and a capstone reviewed by a working professional. I finished the course with skills and a certificate employers could verify.'],
+  ['Meera Krishnan', '/site/learners/learner-3.webp', 'I study after work, so recorded lessons on my phone were perfect. The quizzes kept me honest, and my mentor helped me turn class projects into a portfolio I am proud of.'],
+];
+
 const REVIEWS: Array<[number, string]> = [
   [5, 'Clear lessons and the mentor feedback on my assignment was genuinely useful.'],
   [5, 'Loved the project-based approach. I finally have portfolio pieces I am proud of.'],
@@ -222,7 +236,7 @@ export async function seedDemoCatalog(
     if (course) {
       course = await prisma.course.update({
         where: { id: course.id },
-        data: { thumbnail: manifest.covers[c.slug] || course.thumbnail, settings },
+        data: { thumbnail: CLIENT_COVERS[c.slug] || manifest.covers[c.slug] || course.thumbnail, settings },
       });
     } else {
       course = await prisma.course.create({
@@ -230,7 +244,7 @@ export async function seedDemoCatalog(
           title: c.title!,
           slug: c.slug,
           description: c.description!,
-          thumbnail: manifest.covers[c.slug] || null,
+          thumbnail: CLIENT_COVERS[c.slug] || manifest.covers[c.slug] || null,
           price: c.price!,
           recordedPrice: c.price!,
           livePrice: c.livePrice!,
@@ -549,6 +563,15 @@ export async function seedDemoCatalog(
         await prisma.feedback.create({ data: { studentId: user.id, courseId: course.id, rating, comment } });
       }
     }
+  }
+
+  // Featured testimonials: three learners with the client's photos and a longer review
+  for (const [name, avatar, comment] of TESTIMONIAL_LEARNERS) {
+    const learner = await prisma.user.findFirst({ where: { name, role: 'STUDENT', email: { endsWith: '@demo.creativeit.academy' } }, select: { id: true } });
+    if (!learner) continue;
+    await prisma.user.update({ where: { id: learner.id }, data: { avatar } });
+    const review = await prisma.feedback.findFirst({ where: { studentId: learner.id }, orderBy: { createdAt: 'asc' } });
+    if (review) await prisma.feedback.update({ where: { id: review.id }, data: { rating: 5, comment } });
   }
 
   // Keep generated student IDs clear of the demo learners' IDs

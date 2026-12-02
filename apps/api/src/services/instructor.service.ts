@@ -65,7 +65,14 @@ export class InstructorService {
                 category: true,
                 _count: { select: { enrollments: true } },
                 feedbacks: { select: { rating: true } },
-                modules: { where: { deletedAt: null }, select: { _count: { select: { lessons: { where: { deletedAt: null } } } } } },
+                modules: {
+                  where: { deletedAt: null },
+                  select: {
+                    lessons: { where: { deletedAt: null }, select: { type: true, durationSeconds: true } },
+                    quiz: { select: { deletedAt: true } },
+                    assignment: { select: { deletedAt: true } },
+                  },
+                },
               },
             },
           },
@@ -74,6 +81,23 @@ export class InstructorService {
     });
     if (!p || !p.isPublic || p.user.status !== 'ACTIVE') throw new NotFoundError('Instructor not found');
     const ratings = p.user.coursesTeaching.flatMap((c) => c.feedbacks.map((f) => f.rating));
+    const modules = p.user.coursesTeaching.flatMap((c) => c.modules);
+    const lessons = modules.flatMap((m) => m.lessons);
+    // Scheduled classes only: the always-open demo practice room (longer than a day) is not a class
+    const sessions = await prisma.liveSession.findMany({
+      where: { batch: { courseId: { in: p.user.coursesTeaching.map((c) => c.id) } }, status: { not: 'CANCELLED' }, durationMinutes: { lte: 24 * 60 } },
+      select: { durationMinutes: true },
+    });
+    const stats = {
+      courses: p.user.coursesTeaching.length,
+      lessons: lessons.length,
+      videos: lessons.filter((l) => l.type === 'VIDEO').length,
+      videoSeconds: lessons.reduce((n, l) => n + (l.durationSeconds || 0), 0),
+      quizzes: modules.filter((m) => m.quiz && !m.quiz.deletedAt).length,
+      assignments: modules.filter((m) => m.assignment && !m.assignment.deletedAt).length,
+      liveSessions: sessions.length,
+      liveMinutes: sessions.reduce((n, x) => n + x.durationMinutes, 0),
+    };
     return {
       slug: p.slug,
       name: p.user.name,
@@ -82,6 +106,9 @@ export class InstructorService {
       bio: p.bio,
       skills: p.skills,
       experienceYears: p.experienceYears,
+      experience: cleanExperience(p.experience),
+      achievements: p.achievements,
+      stats,
       socials: p.socials,
       averageRating: ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10 : null,
       reviewsCount: ratings.length,
@@ -91,7 +118,8 @@ export class InstructorService {
         return {
           ...c,
           enrolledStudentsCount: _count.enrollments,
-          lessonsCount: modules.reduce((n, m) => n + m._count.lessons, 0),
+          lessonsCount: modules.reduce((n, m) => n + m.lessons.length, 0),
+          totalDurationSeconds: modules.reduce((n, m) => n + m.lessons.reduce((t, l) => t + (l.durationSeconds || 0), 0), 0),
           averageRating: r.length ? r.reduce((a, b) => a + b, 0) / r.length : null,
           reviewsCount: r.length,
         };
@@ -109,6 +137,8 @@ export class InstructorService {
         bio: '',
         skills: [],
         experienceYears: null,
+        experience: [],
+        achievements: [],
         avatar: null,
         socials: {},
         pendingSocials: null,
@@ -154,6 +184,11 @@ export class InstructorService {
         .filter(Boolean)
         .slice(0, 12),
       experienceYears: input.experienceYears ? Math.min(60, Math.max(0, parseInt(input.experienceYears, 10) || 0)) : null,
+      experience: cleanExperience(input.experience) as unknown as Prisma.InputJsonValue,
+      achievements: (Array.isArray(input.achievements) ? input.achievements : [])
+        .map((a: unknown) => String(a || '').trim().slice(0, 80))
+        .filter(Boolean)
+        .slice(0, 8),
       socials: live,
       pendingSocials: hasPending ? pending : Prisma.DbNull,
       isPublic: !!input.isPublic,
@@ -227,6 +262,23 @@ export class InstructorService {
     await prisma.instructorProfile.update({ where: { userId }, data: { socials } });
     return { key, url: removed };
   }
+}
+
+export interface ExperienceItem {
+  role: string;
+  company: string;
+  period: string;
+  summary: string;
+}
+
+/** Work history entries: role is required, everything is trimmed and capped (max 8 entries). */
+export function cleanExperience(input: unknown): ExperienceItem[] {
+  if (!Array.isArray(input)) return [];
+  const t = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
+  return input
+    .map((e: any) => ({ role: t(e?.role, 80), company: t(e?.company, 100), period: t(e?.period, 40), summary: t(e?.summary, 240) }))
+    .filter((e) => e.role)
+    .slice(0, 8);
 }
 
 /** Social links must be secure (https) addresses on the matching site. */

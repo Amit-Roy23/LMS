@@ -13,6 +13,7 @@ import { useCatalog, categoriesOf } from '../../lib/catalog';
 import { useSiteConfig, contactFrom, whatsappLink } from '../../lib/site-config';
 import {
   HOME_IMAGES,
+  OFFER,
   PARTNER_LOGOS,
   BENEFITS,
   PATH_STEPS,
@@ -193,14 +194,16 @@ export function HomePage() {
                 </Link>
               </div>
             </div>
-            <div className="mt-5 ml-auto w-full sm:w-[88%] aspect-[4/3] rounded-2xl overflow-hidden shadow-lift">
-              {HOME_IMAGES.hero ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={HOME_IMAGES.hero} alt="Students learning online" className="w-full h-full object-cover" />
-              ) : (
+            {HOME_IMAGES.hero ? (
+              <div className="mt-4 ml-auto w-[92%] sm:w-[82%] max-w-[520px] aspect-[559/400]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={HOME_IMAGES.hero} alt="Two students learning together on a laptop" fetchPriority="high" width={559} height={400} className="w-full h-full object-contain object-bottom" />
+              </div>
+            ) : (
+              <div className="mt-5 ml-auto w-full sm:w-[88%] aspect-[4/3] rounded-2xl overflow-hidden shadow-lift">
                 <HeroGraphic courses={catalog} />
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -246,7 +249,7 @@ export function HomePage() {
           <div className="relative mx-auto h-56 sm:h-72 max-w-md flex items-end justify-center">
             {HOME_IMAGES.categoriesPerson ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={HOME_IMAGES.categoriesPerson} alt="" className="h-full w-auto object-contain object-bottom" />
+              <img src={HOME_IMAGES.categoriesPerson} alt="" width={896} height={719} loading="lazy" className="h-full w-auto object-contain object-bottom" />
             ) : (
               <WowGraphic />
             )}
@@ -364,7 +367,7 @@ export function HomePage() {
           <div className="aspect-[16/10] bg-grey1 overflow-hidden">
             {HOME_IMAGES.features ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={HOME_IMAGES.features} alt="Students learning together" className="w-full h-full object-cover" />
+              <img src={HOME_IMAGES.features} alt="Students learning together in a computer lab" loading="lazy" className="w-full h-full object-cover" />
             ) : (
               <FeaturesGraphic />
             )}
@@ -418,10 +421,15 @@ export function HomePage() {
                     <p className="mt-3 text-[13px] leading-relaxed text-white/90">“{r.comment}”</p>
                     <p className="mt-5 font-display font-extrabold text-3xl leading-none">{first}</p>
                     <p className="font-display font-bold text-lg leading-tight text-white/80">{rest.join(' ')}</p>
-                    <Link href={`/courses/${r.course.slug}`} className="mt-3 text-xs font-semibold leading-snug hover:underline">{r.course.title}</Link>
-                    <span className="absolute -right-4 -bottom-4 w-32 h-32 rounded-full bg-white/10 flex items-center justify-center font-display font-extrabold text-4xl text-white/60" aria-hidden>
-                      {first.charAt(0)}{rest[0]?.charAt(0)}
-                    </span>
+                    <Link href={`/courses/${r.course.slug}`} className={`mt-3 text-xs font-semibold leading-snug hover:underline relative z-10 ${r.student.avatar ? "max-w-[50%]" : ""}`}>{r.course.title}</Link>
+                    {r.student.avatar ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={r.student.avatar} alt={r.student.name} loading="lazy" className="absolute right-0 bottom-0 h-[52%] max-w-[62%] object-contain object-bottom" />
+                    ) : (
+                      <span className="absolute -right-4 -bottom-4 w-32 h-32 rounded-full bg-white/10 flex items-center justify-center font-display font-extrabold text-4xl text-white/60" aria-hidden>
+                        {first.charAt(0)}{rest[0]?.charAt(0)}
+                      </span>
+                    )}
                     {video && (
                       <a href={video} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${r.student.name}'s story`} className="mt-auto inline-flex w-12 h-9 rounded-lg bg-[#ff0000] items-center justify-center">
                         <Youtube className="w-6 h-6" />
@@ -438,11 +446,21 @@ export function HomePage() {
       {/* ───────── Expert instructors ───────── */}
       <section className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] border-y border-grey3/60">
         <div className="relative min-h-[340px] bg-adred overflow-hidden">
-          {HOME_IMAGES.instructors ? (
+          {HOME_IMAGES.instructorsPerson ? (
             <>
+              {HOME_IMAGES.instructorsBg && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={HOME_IMAGES.instructorsBg} alt="" aria-hidden loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+              )}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={HOME_IMAGES.instructors} alt="An instructor teaching" className="absolute inset-0 w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-r from-adred/70 to-transparent" aria-hidden />
+              <img
+                src={HOME_IMAGES.instructorsPerson}
+                alt="An ADSIGN instructor at work"
+                loading="lazy"
+                width={458}
+                height={700}
+                className="absolute bottom-0 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-[8%] h-[94%] w-auto object-contain object-bottom"
+              />
             </>
           ) : (
             <InstructorsGraphic instructors={instructors} />
@@ -482,11 +500,11 @@ export function HomePage() {
           <SectionHead eyebrow="Portfolio" blue="Student" red="Project Showcase" text="A look at the kind of work students build during their courses." />
           <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
             {HOME_IMAGES.showcase.map((src, i) => (
-              <div key={src + i} className={`relative overflow-hidden rounded-md bg-grey1 group ${i === 3 ? 'sm:col-span-2 aspect-[2/1]' : 'aspect-square'}`}>
+              <div key={src + i} className={`relative overflow-hidden rounded-md bg-grey1 group ${i === 2 ? 'col-span-2 sm:col-span-1 aspect-[2/1] sm:aspect-square' : i === 3 ? 'aspect-square sm:col-span-2 sm:aspect-[2/1]' : 'aspect-square'}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt="Student project" loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <img src={src} alt={`Student project ${i + 1}`} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 <span className="absolute right-3 bottom-3 w-8 h-8 rounded-full bg-white/85 flex items-center justify-center text-ink">
-                  {i % 2 ? <Play className="w-4 h-4 ml-0.5" /> : <ImageIcon className="w-4 h-4" />}
+                  <ImageIcon className="w-4 h-4" />
                 </span>
               </div>
             ))}
@@ -830,40 +848,34 @@ function InstructorsGraphic({ instructors }: { instructors: PublicInstructor[] }
   );
 }
 
-/** "Offer of the month" admissions banner (home and courses pages). */
+/** "Offer of the month" admissions banner (home and courses pages), built from the client's artwork. */
 export function OfferBanner() {
+  if (!OFFER.image) return null;
   return (
-  <section className="relative">
-    <div className="absolute inset-x-0 top-0 h-1/2 bg-grey1" aria-hidden />
-    <div className="absolute inset-x-0 bottom-0 h-1/2 bg-adblue" aria-hidden />
-    <div className={`${WRAP} relative py-10`}>
-      <p className="text-sm text-slate-400 mb-3">Offer of the month</p>
-      <div className="relative overflow-hidden rounded-lg bg-white shadow-lift grid grid-cols-1 md:grid-cols-[0.8fr_1.2fr] min-h-[220px]">
-        <div className="p-6 sm:p-8 flex flex-col justify-center">
-          <h3 className="text-2xl sm:text-[32px] leading-[1.1] font-extrabold text-adblue">Transform Future Through Online Skill Building.</h3>
-          <p className="mt-3 text-sm text-slate-400">Admissions are open for the next batches, with scholarships through the entrance test.</p>
-        </div>
-        <div className="relative min-h-[200px] md:[clip-path:polygon(12%_0,100%_0,100%_100%,0_100%)] bg-adblue">
-          {HOME_IMAGES.offerBanner && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={HOME_IMAGES.offerBanner} alt="" className="absolute inset-0 w-full h-full object-cover opacity-35 mix-blend-luminosity" />
-          )}
-          <div className="relative h-full p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-end gap-5 text-white">
-            <div className="w-28 h-28 shrink-0 rounded-full border-2 border-amber-300 flex flex-col items-center justify-center text-center leading-tight">
-              <span className="text-[10px] font-semibold">year online subscription</span>
-              <span className="font-display font-extrabold text-2xl text-amber-300">1 Free</span>
-            </div>
-            <div className="text-left sm:text-right">
-              <p className="text-xs font-semibold uppercase tracking-wider">Admissions</p>
-              <p className="font-display font-extrabold text-4xl leading-none">OPEN 2027</p>
-              <Link href="/contact?topic=Admissions%202027" className="mt-3 inline-flex items-center h-10 px-6 rounded-full bg-white text-adred font-button font-bold hover:bg-grey1">
-                Apply Now
-              </Link>
-            </div>
+    <section className="relative">
+      <div className="absolute inset-x-0 top-0 h-1/2 bg-grey1" aria-hidden />
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-adblue" aria-hidden />
+      <div className={`${WRAP} relative py-10`}>
+        <p className="text-sm text-slate-400 mb-3">Offer of the month</p>
+        <Link
+          href={OFFER.href}
+          className="group relative overflow-hidden rounded-lg bg-white shadow-lift grid grid-cols-1 md:grid-cols-[minmax(0,0.42fr)_minmax(0,1fr)] items-stretch hover:shadow-[0_16px_40px_rgba(0,0,0,0.25)] transition-shadow"
+        >
+          <div className="p-5 sm:p-7 flex flex-col justify-center gap-4">
+            <h3 className="text-2xl sm:text-[30px] leading-[1.1] font-extrabold text-adblue">{OFFER.title}</h3>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={OFFER.logo} alt={OFFER.logoAlt} loading="lazy" width={241} height={89} className="h-12 sm:h-14 w-auto self-start" />
+            <span className="md:hidden self-start inline-flex items-center h-9 px-5 rounded-full bg-adred text-white text-sm font-button font-bold">Apply Now</span>
           </div>
-        </div>
+          <div className="relative bg-adblue md:[clip-path:polygon(9%_0,100%_0,100%_100%,0_100%)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={OFFER.image} alt={OFFER.imageAlt} loading="lazy" width={947} height={332} className="w-full h-full object-cover object-right aspect-[947/332] md:aspect-auto" />
+            <span className="hidden md:inline-flex absolute right-5 bottom-4 items-center h-9 px-5 rounded-full bg-white text-adred text-sm font-button font-bold shadow-soft group-hover:bg-grey1">
+              Apply Now
+            </span>
+          </div>
+        </Link>
       </div>
-    </div>
-  </section>
+    </section>
   );
 }

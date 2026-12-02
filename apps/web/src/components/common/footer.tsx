@@ -76,7 +76,7 @@ export function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] gap-x-6">
           <div className="col-span-2 md:col-span-1 py-10 md:py-14 pr-4 space-y-5">
             <Link href="/" className="inline-flex">
-              <BrandLogo size="lg" caption="Skill & Art Academy" />
+              <BrandLogo variant="lockup" size="lg" />
             </Link>
             <p className="text-[13px] leading-relaxed text-slate-400 max-w-xs">
               Job-ready programs in design, development, marketing and AI, with mentor-reviewed projects and certificates employers can

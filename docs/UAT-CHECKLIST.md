@@ -88,6 +88,8 @@ Demo logins are on the sign-in page ("One-click demo accounts"). The main admin 
 | P5 | Reports | Reports → each tab → filter by course and dates → CSV | Figures match the console; CSV opens in Excel with ₹ and names intact | ☐ |
 | P6 | Instructor reports | Sign in as Instructor → Reports | Only own courses; no Revenue, Enquiries or Events tabs | ☐ |
 | P7 | Certificate template | Certificates → add the director's name and signature → Preview PDF | ADSIGN certificate with logo, student ID, score, signatures and QR code | ☐ |
+| D1 | Client assets | Open the home page on a computer and a phone | Client logo, header icons, hero, WOW, features, instructor photos, MIIT offer banner, learner photos and project showcase all show, nothing cut off | ☐ |
+| D2 | Instructor profile | Instructors → open a profile → View Courses tab; Personal Mentorship Request | Bio, expertise, experience and achievements; course list; contact form opens with the instructor's name | ☐ |
 
 ## Operations
 
