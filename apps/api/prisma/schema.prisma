@@ -393,6 +393,7 @@ model Course {
   feedbacks       Feedback[]
   invoices        Invoice[]
   videoViews      VideoViewLog[]
+  events          Event[]
 
   @@index([slug])
   @@index([status])
@@ -421,6 +422,7 @@ model Batch {
   enrollments   Enrollment[]
   liveSessions  LiveSession[]
   registrations Registration[]
+  assignmentDistributions AssignmentDistribution[]
 
   @@index([courseId])
   @@index([instructorId])
@@ -506,6 +508,9 @@ model Inquiry {
   courseId     String?
   message      String
   source       String        @default("WEBSITE")
+  /// Landing page or ad campaign the lead came from, plus utm_* parameters
+  campaign     String?
+  utm          Json?
   status       InquiryStatus @default(NEW)
   assignedToId String?
   notes        String?
@@ -518,6 +523,7 @@ model Inquiry {
   @@index([status])
   @@index([courseId])
   @@index([assignedToId])
+  @@index([campaign])
 }
 
 model Module {
@@ -888,8 +894,9 @@ model Assignment {
   updatedAt   DateTime @updatedAt
   deletedAt   DateTime?
 
-  module      Module                 @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  submissions AssignmentSubmission[]
+  module        Module                   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  submissions   AssignmentSubmission[]
+  distributions AssignmentDistribution[]
 
   @@index([moduleId])
 }
@@ -1458,4 +1465,128 @@ model SeoEntry {
   noindex     Boolean  @default(false)
   updatedById String?
   updatedAt   DateTime @updatedAt
+}
+
+// ==========================================
+// Phase 2: events & programmes, landing pages, assignment distribution
+// ==========================================
+
+enum EventType {
+  WORKSHOP
+  SEMINAR
+  WEBINAR
+  PROGRAMME
+  BOOTCAMP
+}
+
+enum EventMode {
+  ONLINE
+  OFFLINE
+  HYBRID
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum EventRegistrationStatus {
+  REGISTERED
+  WAITLISTED
+  CANCELLED
+  ATTENDED
+}
+
+/// Workshops, seminars, webinars and programmes that people register for on the website.
+model Event {
+  id                   String      @id @default(uuid())
+  slug                 String      @unique
+  title                String
+  type                 EventType   @default(WORKSHOP)
+  summary              String
+  description          String      @default("")
+  coverImage           String?
+  mode                 EventMode   @default(ONLINE)
+  venue                String?
+  /// Sent to registered people only, never shown publicly
+  joinUrl              String?
+  startsAt             DateTime
+  endsAt               DateTime
+  /// null = unlimited seats
+  capacity             Int?
+  fee                  Float       @default(0)
+  registrationDeadline DateTime?
+  status               EventStatus @default(DRAFT)
+  courseId             String?
+  speakerName          String?
+  speakerTitle         String?
+  createdById          String?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  course        Course?             @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  registrations EventRegistration[]
+
+  @@index([status, startsAt])
+}
+
+model EventRegistration {
+  id        String                  @id @default(uuid())
+  eventId   String
+  name      String
+  email     String
+  phone     String
+  city      String?
+  message   String?
+  userId    String?
+  status    EventRegistrationStatus @default(REGISTERED)
+  createdAt DateTime                @default(now())
+  updatedAt DateTime                @updatedAt
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, email])
+  @@unique([eventId, phone])
+  @@index([eventId, status])
+}
+
+enum LandingStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// Marketing landing page assembled from ready-made blocks in the admin console.
+model LandingPage {
+  id             String        @id @default(uuid())
+  slug           String        @unique
+  title          String
+  status         LandingStatus @default(DRAFT)
+  blocks         Json          @default("[]")
+  seoTitle       String?
+  seoDescription String?
+  ogImage        String?
+  views          Int           @default(0)
+  createdById    String?
+  updatedById    String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+/// An assignment handed out to a batch, with an optional due date.
+model AssignmentDistribution {
+  id              String    @id @default(uuid())
+  assignmentId    String
+  batchId         String
+  dueAt           DateTime?
+  note            String?
+  distributedById String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  batch      Batch      @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, batchId])
+  @@index([batchId])
 }

@@ -13,7 +13,7 @@ interface Entry { key: string; title: string | null; description: string | null;
 interface Target { key: string; label: string; group: string; path: string }
 
 const MAIN_PAGES: [string, string][] = [
-  ['/', 'Home'], ['/courses', 'All courses'], ['/instructors', 'Instructors'], ['/about', 'About us'],
+  ['/', 'Home'], ['/courses', 'All courses'], ['/events', 'Events'], ['/instructors', 'Instructors'], ['/about', 'About us'],
   ['/career', 'Career support'], ['/ai', 'AI & Labs'], ['/contact', 'Contact'],
   ['/terms', 'Terms & Conditions'], ['/privacy', 'Privacy Policy'], ['/refund-policy', 'Refund & Cancellation'],
 ];

@@ -15,7 +15,7 @@ const STUDENTS: FooterLink[] = [
   { href: '/student/dashboard', label: 'Students Portal' },
   { href: '/#plans', label: 'Subscription' },
   { href: '/#plans', label: 'Learning Plan' },
-  { href: '/#live-classes', label: 'Upcoming Events' },
+  { href: '/events', label: 'Upcoming Events' },
   { href: '/#testimonials', label: 'Student Feedback' },
   { href: '/instructors', label: 'Instructors' },
   { href: '/#showcase', label: 'Portfolio' },

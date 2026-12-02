@@ -103,8 +103,26 @@ export function AssignmentSubmitter({
     }
   };
 
+  const due = assignment.due;
   return (
     <div className="w-full space-y-6">
+      {due?.dueAt && (
+        <div
+          role="status"
+          className={`rounded-xl border px-4 py-3 text-sm ${
+            due.isOverdue ? 'border-rose-800 bg-rose-50 text-rose-300' : due.submittedLate ? 'border-amber-800 bg-amber-50 text-amber-300' : 'border-indigo-800 bg-indigo-50 text-indigo-300'
+          }`}
+        >
+          <p className="font-semibold">
+            {due.isOverdue ? 'Overdue: ' : 'Due: '}
+            {new Date(due.dueAt).toLocaleString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}
+            {due.batchName ? ` · ${due.batchName}` : ''}
+          </p>
+          {due.isOverdue && <p className="text-xs mt-0.5">You can still submit; it will be marked as late for your instructor.</p>}
+          {due.submittedLate && !due.isOverdue && <p className="text-xs mt-0.5">Your first submission arrived after the due date.</p>}
+          {due.note && <p className="text-xs mt-1">Note from your instructor: {due.note}</p>}
+        </div>
+      )}
       {/* Assignment Description Card */}
       <Card className="border-indigo-500/20 bg-slate-900/80">
         <CardHeader>

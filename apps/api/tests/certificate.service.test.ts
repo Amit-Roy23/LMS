@@ -1,17 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { CertificateService } from '../src/services/certificate.service.js';
+import { certificateTemplateService, DEFAULT_TEMPLATE } from '../src/services/certificate-template.service.js';
 import { PDFDocument } from 'pdf-lib';
 
 describe('Certificate Service - PDF & Verification', () => {
-  const certificateService = new CertificateService();
-
   it('generates a valid, parseable PDF buffer with QR code and metadata', async () => {
-    const pdfBuffer = await certificateService.generateCertificatePdf({
+    const pdfBuffer = await certificateTemplateService.render({
       certificateId: 'CERT-2026-TEST01',
       studentName: 'John Doe',
       courseTitle: 'Full-Stack Web Development & Modern AI Engineering',
       issueDate: new Date(),
       verificationUrl: 'http://localhost:3000/verify/CERT-2026-TEST01',
+      template: DEFAULT_TEMPLATE,
     });
 
     expect(pdfBuffer).toBeInstanceOf(Buffer);

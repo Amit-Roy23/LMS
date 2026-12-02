@@ -33,7 +33,7 @@ import { BrandLogo } from './brand-logo';
 const NAV_LINKS = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/courses', label: 'Courses', icon: BookOpen },
-  { href: '/#live-classes', label: 'Live Session', icon: Radio },
+  { href: '/events', label: 'Live Session', icon: Radio },
   { href: '/career', label: 'Career', icon: Briefcase },
 ];
 

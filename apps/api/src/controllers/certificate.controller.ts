@@ -13,7 +13,7 @@ export class CertificateController {
         },
         orderBy: { issuedAt: 'desc' },
       });
-      return sendSuccess(res, certificates);
+      return sendSuccess(res, certificates.map((c) => ({ ...c, pdfUrl: certificateService.pdfUrl(c.certificateId) })));
     } catch (err) {
       next(err);
     }

@@ -406,3 +406,17 @@ Home page text and photos are set in `apps/web/src/lib/home-content.ts`. To use 
 there, for example `hero: '/site/hero.jpg'`. Until a photo is set, a built-in brand graphic is shown.
 The partner logo strip and the student project showcase appear once their images are listed.
 Testimonials come from real student reviews; live classes from the scheduled sessions.
+
+
+## Phase 2 features
+
+- **Events & programmes:** `/events` and `/events/<slug>`; seats, waiting list with automatic
+  promotion, confirmation emails; console screen with registrations and CSV export.
+- **Landing pages:** block-based pages at `/lp/<slug>` built in the console; views, leads and UTM
+  tracking per page.
+- **Assignment distribution:** assignments handed to batches with due dates, notifications,
+  overdue/late flags.
+- **Reports:** eight filterable reports with CSV export (`GET /api/v1/admin/reports/:type?format=csv`),
+  scoped to the instructor's own courses.
+- **Certificates:** ADSIGN template with signatures, rendered on demand at
+  `/api/v1/certificates/<id>/pdf` (no stored files needed on serverless hosting).

@@ -40,7 +40,12 @@ export class ReviewService {
         },
       }),
       prisma.projectSubmission.findMany({
-        where: { status: SubmissionStatus.PENDING },
+        // Instructors see only projects from their own courses
+        where: {
+          status: SubmissionStatus.PENDING,
+          ...(params.courseId ? { project: { courseId: params.courseId } } : {}),
+          ...(params.instructorId ? { project: { course: { instructorId: params.instructorId }, ...(params.courseId ? { courseId: params.courseId } : {}) } } : {}),
+        },
         orderBy: { createdAt: 'asc' },
         include: {
           student: { select: { id: true, name: true, email: true, avatar: true } },
@@ -53,8 +58,31 @@ export class ReviewService {
       }),
     ]);
 
+    // Batch, due date and "late" flag for each pending assignment submission
+    const pairs = assignmentSubmissions.map((sub) => ({ studentId: sub.studentId, courseId: sub.assignment.module.courseId }));
+    const [enrolments, distributions, firsts] = await Promise.all([
+      pairs.length
+        ? prisma.enrollment.findMany({
+            where: { OR: pairs.map((p) => ({ studentId: p.studentId, courseId: p.courseId })), batchId: { not: null } },
+            select: { studentId: true, courseId: true, batch: { select: { id: true, name: true } } },
+          })
+        : [],
+      prisma.assignmentDistribution.findMany({ where: { assignmentId: { in: assignmentSubmissions.map((x) => x.assignmentId) } } }),
+      prisma.assignmentSubmission.groupBy({
+        by: ['assignmentId', 'studentId'],
+        where: { assignmentId: { in: assignmentSubmissions.map((x) => x.assignmentId) }, studentId: { in: assignmentSubmissions.map((x) => x.studentId) } },
+        _min: { createdAt: true },
+      }),
+    ]);
+    const enriched = assignmentSubmissions.map((sub) => {
+      const batch = enrolments.find((e) => e.studentId === sub.studentId && e.courseId === sub.assignment.module.courseId)?.batch || null;
+      const dist = batch ? distributions.find((d) => d.assignmentId === sub.assignmentId && d.batchId === batch.id) : null;
+      const first = firsts.find((f) => f.assignmentId === sub.assignmentId && f.studentId === sub.studentId)?._min.createdAt || sub.createdAt;
+      return { ...sub, batch, dueAt: dist?.dueAt || null, submittedLate: !!dist?.dueAt && first > dist.dueAt };
+    });
+
     return {
-      assignmentSubmissions,
+      assignmentSubmissions: enriched,
       projectSubmissions,
       totalPending: assignmentSubmissions.length + projectSubmissions.length,
     };

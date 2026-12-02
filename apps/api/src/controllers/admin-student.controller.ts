@@ -42,6 +42,16 @@ async function alertAdmissionsTeam(inquiry: { id: string; name: string; phone: s
   }
 }
 
+/** Keeps only utm_* keys with short plain values. */
+function cleanUtm(raw: unknown) {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (/^utm_(source|medium|campaign|term|content)$/.test(k) && typeof v === 'string' && v.trim()) out[k] = v.trim().slice(0, 120);
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 export class AdminStudentController {
   /**
    * R7: Filter students with section, class, batch, schedule, payment status, performance level
@@ -129,6 +139,8 @@ export class AdminStudentController {
           courseId: course?.id || null,
           message: String(req.body.message).trim(),
           source: String(req.body.source || 'WEBSITE').toUpperCase().replace(/[^A-Z_]/g, '').slice(0, 40) || 'WEBSITE',
+          campaign: req.body.campaign ? String(req.body.campaign).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 100) || null : null,
+          utm: cleanUtm(req.body.utm),
         },
       });
       alertAdmissionsTeam(inquiry, course?.title).catch((err) => logger.error({ err }, 'Enquiry alert failed'));

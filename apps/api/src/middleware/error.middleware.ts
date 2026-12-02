@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { AppError } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
 import { sendError } from '../lib/utils.js';
+import { ZodError } from 'zod';
 
 export function errorHandler(
   err: any,
@@ -24,6 +25,12 @@ export function errorHandler(
   );
   let message = err?.message || 'An unexpected error occurred. Please try again later.';
   const details = err?.details;
+
+  // Validation errors raised inside services: show the first problem in plain words
+  if (err instanceof ZodError) {
+    const details = err.errors.map((e) => ({ path: e.path.join('.'), message: e.message }));
+    return sendError(res, details[0]?.message || 'Please check the details you entered', 400, 'BAD_REQUEST', details);
+  }
 
   // 2. Upload errors (file too large, too many files) are the client's to fix
   if (err?.name === 'MulterError') {

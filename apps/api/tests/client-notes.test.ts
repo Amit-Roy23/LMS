@@ -118,17 +118,15 @@ describe('Client review items', { timeout: 30000 }, () => {
 
   describe('Assignment pass mark (80%)', () => {
     it('a grade below 80% of the marks is returned for resubmission', async () => {
-      const submission = await prisma.assignmentSubmission.findFirst({
-        where: { status: 'PENDING' },
-        include: { assignment: { include: { module: { include: { course: true } } } } },
-      });
-      if (!submission) return; // seed has pending submissions; nothing to check otherwise
-      const reviewer = submission.assignment.module.course.instructorId || admin.id;
-      const max = (submission.assignment as any).maxScore ?? 100;
+      // A private student and submission, so parallel test files never grade the same row
+      const assignment = await prisma.assignment.findFirstOrThrow({ where: { deletedAt: null }, include: { module: { include: { course: true } } } });
+      const student = await prisma.user.create({ data: { name: 'Pass Mark Test', email: `t_pass_${Date.now()}@example.com`, passwordHash: 'x', role: 'STUDENT' } });
+      const submission = await prisma.assignmentSubmission.create({ data: { assignmentId: assignment.id, studentId: student.id, version: 1, textContent: 'test', status: 'PENDING' } });
+      const max = assignment.maxScore ?? 100;
       try {
         const res: any = await reviewService.reviewAssignmentSubmission({
           submissionId: submission.id,
-          reviewerId: reviewer,
+          reviewerId: admin.id,
           reviewerRole: 'ADMIN',
           status: SubmissionStatus.APPROVED,
           feedback: 'Nice work',
@@ -138,7 +136,8 @@ describe('Client review items', { timeout: 30000 }, () => {
         expect(res.passMark.belowPassMark).toBe(true);
         expect(res.submission.feedback).toMatch(/below the pass mark/);
       } finally {
-        await prisma.assignmentSubmission.update({ where: { id: submission.id }, data: { status: 'PENDING', grade: null, feedback: null, reviewedAt: null, reviewedById: null } });
+        await prisma.notification.deleteMany({ where: { userId: student.id } });
+        await prisma.user.delete({ where: { id: student.id } }).catch(() => undefined);
       }
     });
   });

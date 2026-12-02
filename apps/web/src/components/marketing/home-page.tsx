@@ -7,6 +7,7 @@ import { Footer } from '../common/footer';
 import { Reveal } from '../motion/reveal';
 import { CourseCard, CourseCardSkeleton } from '../course/course-card';
 import { EnquiryForm } from './enquiry-form';
+import { EventCard, PublicEvent } from '../events/event-bits';
 import { apiClient } from '../../lib/api';
 import { useCatalog, categoriesOf } from '../../lib/catalog';
 import { useSiteConfig, contactFrom, whatsappLink } from '../../lib/site-config';
@@ -123,11 +124,13 @@ export function HomePage() {
   const categories = useMemo(() => categoriesOf(catalog || []), [catalog]);
   const [sessions, setSessions] = useState<UpcomingSession[] | null>(null);
   const [reviews, setReviews] = useState<FeaturedReview[]>([]);
+  const [events, setEvents] = useState<PublicEvent[]>([]);
   const [instructors, setInstructors] = useState<PublicInstructor[]>([]);
 
   useEffect(() => {
     apiClient<UpcomingSession[]>('/live-sessions/upcoming').then(setSessions).catch(() => setSessions([]));
     apiClient<FeaturedReview[]>('/reviews/featured').then(setReviews).catch(() => setReviews([]));
+    apiClient<{ upcoming: PublicEvent[] }>('/events').then((r) => setEvents(r.upcoming.filter((e) => e.status === 'PUBLISHED'))).catch(() => setEvents([]));
     apiClient<PublicInstructor[]>('/instructors').then(setInstructors).catch(() => setInstructors([]));
   }, []);
 
@@ -505,16 +508,17 @@ export function HomePage() {
         <div className={WRAP}>
           <SectionHead eyebrow="Programme schedule" blue="Upcoming" red="Live Classes & Events" text="Live classes run every week for batch students. Book your seat to join the next one." />
           <div className="mt-10 space-y-5 max-w-4xl mx-auto">
+            {events.slice(0, 2).map((e) => <EventCard key={e.id} e={e} />)}
             {sessions === null ? (
               [1, 2].map((n) => <div key={n} className="h-40 rounded-lg skeleton" />)
-            ) : sessions.length === 0 ? (
-              <p className="text-center text-sm text-slate-500">New live classes will be announced soon.</p>
+            ) : sessions.length === 0 && events.length === 0 ? (
+              <p className="text-center text-sm text-slate-500">New live classes and events will be announced soon.</p>
             ) : (
-              sessions.slice(0, 2).map((s) => <LiveEventCard key={s.id} s={s} />)
+              sessions.slice(0, Math.max(0, 3 - Math.min(events.length, 2))).map((s) => <LiveEventCard key={s.id} s={s} />)
             )}
           </div>
           <div className="mt-8 text-center">
-            <Link href="/courses" className="inline-flex items-center h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
+            <Link href="/events" className="inline-flex items-center h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
               View All Schedule
             </Link>
           </div>

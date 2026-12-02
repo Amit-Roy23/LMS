@@ -7,6 +7,7 @@ import {
   DeliveryMode,
 } from '@academy/shared';
 import { prisma } from '../lib/prisma.js';
+import { dueFacts } from './distribution.service.js';
 import {
   ProgressionLockedError,
   NotFoundError,
@@ -713,7 +714,11 @@ export class ProgressionService {
               },
             },
             assignment: {
-              include: { submissions: { where: { studentId }, orderBy: { version: 'desc' } } },
+              include: {
+                submissions: { where: { studentId }, orderBy: { version: 'desc' } },
+                // Due date set for the student's batch, if the assignment was handed out to it
+                distributions: { where: { batch: { enrollments: { some: { studentId } } } }, include: { batch: { select: { name: true } } } },
+              },
             },
             liveSessions: { orderBy: { startsAt: 'asc' } },
             moduleProgress: mine,
@@ -993,6 +998,13 @@ export class ProgressionService {
               submissionHistory: modSubmissions,
               isApproved: modAssignmentApproved,
               isLocked: isAssignmentLocked,
+              due: (() => {
+                const dist = mod.assignment.distributions?.[0];
+                if (!dist) return null;
+                const first = modSubmissions.length ? modSubmissions[modSubmissions.length - 1].createdAt : null;
+                const pending = modSubmissions[0]?.status === 'PENDING';
+                return { ...dueFacts(dist.dueAt, first, modAssignmentApproved, pending), note: dist.note, batchName: dist.batch.name };
+              })(),
             }
           : null,
       });
