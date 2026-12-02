@@ -93,6 +93,51 @@ export const SEED_TEMPLATES: DefaultNotificationTemplate[] = [
     locale: 'en',
     body: 'New ADSIGN enquiry: {{name}} ({{phone}}) about {{courseTitle}}. "{{messageShort}}" Open: {{inboxUrl}}',
   },
+  // Events and programmes
+  {
+    key: 'event_registered',
+    channel: 'EMAIL',
+    locale: 'en',
+    subject: "You're registered: {{eventTitle}}",
+    body: `<p>Dear {{name}},</p>
+<p>Your seat for the {{eventType}} <strong>{{eventTitle}}</strong> is confirmed.</p>
+<p><strong>When:</strong> {{when}}<br/>{{access}}</p>
+<p><a href="{{eventUrl}}">Event details</a></p>
+<p>See you there,<br/>ADSIGN Skill Academy</p>`,
+  },
+  {
+    key: 'event_waitlisted',
+    channel: 'EMAIL',
+    locale: 'en',
+    subject: 'Waiting list: {{eventTitle}}',
+    body: `<p>Dear {{name}},</p>
+<p><strong>{{eventTitle}}</strong> is full at the moment, so you are on the waiting list. If a seat opens we will confirm it by email straight away.</p>
+<p><strong>When:</strong> {{when}}</p>
+<p><a href="{{eventUrl}}">Event details</a></p>
+<p>ADSIGN Skill Academy</p>`,
+  },
+  {
+    key: 'event_cancelled',
+    channel: 'EMAIL',
+    locale: 'en',
+    subject: 'Cancelled: {{eventTitle}}',
+    body: `<p>Dear {{name}},</p>
+<p>We are sorry: <strong>{{eventTitle}}</strong> ({{when}}) has been cancelled. If you paid a fee, our team will contact you about the refund.</p>
+<p>ADSIGN Skill Academy</p>`,
+  },
+  // Assignment handed out to a batch
+  {
+    key: 'assignment_distributed',
+    channel: 'EMAIL',
+    locale: 'en',
+    subject: 'New assignment: {{assignmentTitle}}',
+    body: `<p>Dear {{name}},</p>
+<p>A new assignment has been given to your batch <strong>{{batchName}}</strong> in <strong>{{courseTitle}}</strong>: <strong>{{assignmentTitle}}</strong>.</p>
+<p>{{dueLine}}</p>
+<p>{{note}}</p>
+<p><a href="{{assignmentUrl}}">Open the assignment</a></p>
+<p>ADSIGN Skill Academy</p>`,
+  },
   // GST invoice issued after a successful payment
   {
     key: 'invoice_issued',

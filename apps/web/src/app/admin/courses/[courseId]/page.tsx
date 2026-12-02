@@ -25,15 +25,18 @@ import {
   SlidersHorizontal,
   Trash2,
   Upload,
+  ClipboardList,
 } from 'lucide-react';
+import { AssignmentDistributionTab } from '../../../../components/admin/assignment-distribution';
 
-type Tab = 'details' | 'rules' | 'curriculum' | 'live';
+type Tab = 'details' | 'rules' | 'curriculum' | 'live' | 'assignments';
 
 const TABS: { key: Tab; label: string; icon: any }[] = [
   { key: 'curriculum', label: 'Curriculum & materials', icon: BookOpen },
   { key: 'rules', label: 'Pass marks & rules', icon: SlidersHorizontal },
   { key: 'details', label: 'Course details', icon: FileText },
   { key: 'live', label: 'Live classes', icon: Radio },
+  { key: 'assignments', label: 'Assignments & batches', icon: ClipboardList },
 ];
 
 const DEFAULT_RULES = {
@@ -114,6 +117,7 @@ export default function CourseEditorPage() {
         <CurriculumTab course={course} onChanged={load} isAdmin={isAdmin} canDeleteMaterial={canDeleteMaterial} notify={{ success, toastError }} />
       )}
       {tab === 'live' && <LiveTab course={course} onChanged={load} isAdmin={isAdmin} />}
+      {tab === 'assignments' && <AssignmentDistributionTab courseId={course.id} />}
     </div>
   );
 }

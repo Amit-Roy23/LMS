@@ -186,6 +186,11 @@ export const createInquirySchema = z.object({
   courseId: z.string().uuid().optional().nullable(),
   message: z.string().min(5, 'Message must be at least 5 characters').max(1000),
   source: z.string().default('WEBSITE'),
+  /** Landing page or ad campaign, and utm_* parameters from the visitor's link */
+  campaign: z.string().max(100).optional().nullable(),
+  utm: z.record(z.string().max(200)).optional().nullable(),
+  /** Honeypot: hidden from people, filled by bots */
+  website: z.string().optional(),
 });
 
 export const updateInquirySchema = z.object({

@@ -331,6 +331,8 @@ export interface AssignmentDetail {
   submissionHistory?: AssignmentSubmissionDetail[];
   isApproved?: boolean;
   isLocked?: boolean;
+  /** Set when the assignment was handed out to the student's batch */
+  due?: { dueAt: string | Date | null; isOverdue: boolean; submittedLate: boolean; note?: string | null; batchName?: string } | null;
 }
 
 export interface ModuleDetail {

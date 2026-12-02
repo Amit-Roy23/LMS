@@ -3,36 +3,151 @@
     "slug": "alex-morgan",
     "headline": "Senior Full-Stack Engineer · AI product builder",
     "bio": "Alex has spent 12 years building web platforms for start-ups and enterprises, most recently shipping AI features used by millions. He teaches by building real products end to end: modern React, typed APIs, databases, and the AI tooling teams now expect.",
-    "skills": ["Next.js", "TypeScript", "Node.js", "PostgreSQL", "Python", "LLM apps"],
+    "skills": [
+      "Next.js",
+      "TypeScript",
+      "Node.js",
+      "PostgreSQL",
+      "Python",
+      "LLM apps"
+    ],
     "experienceYears": 12,
-    "socials": { "linkedin": "https://www.linkedin.com/", "github": "https://github.com/" },
-    "displayOrder": 1
+    "socials": {
+      "linkedin": "https://www.linkedin.com/",
+      "github": "https://github.com/"
+    },
+    "displayOrder": 1,
+    "experience": [
+      {
+        "role": "Senior Full-Stack Engineer",
+        "company": "Fintech product company, Bengaluru",
+        "period": "2019 – Present",
+        "summary": "Leads a team building web platforms and LLM features used by millions of customers."
+      },
+      {
+        "role": "Full-Stack Developer",
+        "company": "SaaS start-up, Pune",
+        "period": "2015 – 2019",
+        "summary": "Built the billing, reporting and API layers of a B2B analytics product."
+      },
+      {
+        "role": "Software Engineer",
+        "company": "IT services firm, Kolkata",
+        "period": "2012 – 2015",
+        "summary": "Delivered web applications for retail and logistics clients."
+      }
+    ],
+    "achievements": [
+      "Best Mentor 2025",
+      "500+ projects reviewed"
+    ]
   },
   "priya.design@creativeit.academy": {
     "slug": "priya-nair",
     "headline": "Lead Product Designer · UX researcher",
     "bio": "Priya leads product design for consumer apps and has mentored more than 300 designers. Her classes move from research and wireframes to polished, tested Figma prototypes, with honest portfolio feedback along the way.",
-    "skills": ["Figma", "UX research", "Design systems", "Prototyping", "Brand identity"],
+    "skills": [
+      "Figma",
+      "UX research",
+      "Design systems",
+      "Prototyping",
+      "Brand identity"
+    ],
     "experienceYears": 9,
-    "socials": { "linkedin": "https://www.linkedin.com/", "behance": "https://www.behance.net/" },
-    "displayOrder": 2
+    "socials": {
+      "linkedin": "https://www.linkedin.com/",
+      "behance": "https://www.behance.net/"
+    },
+    "displayOrder": 2,
+    "experience": [
+      {
+        "role": "Lead Product Designer",
+        "company": "Consumer apps studio, Bengaluru",
+        "period": "2020 – Present",
+        "summary": "Leads design for shopping and payments apps, from research to design systems."
+      },
+      {
+        "role": "UX Designer",
+        "company": "Design agency, Mumbai",
+        "period": "2016 – 2020",
+        "summary": "Designed websites and mobile apps for brands in retail, travel and education."
+      }
+    ],
+    "achievements": [
+      "Best Teacher 2025",
+      "Most Favourite Mentor"
+    ]
   },
   "daniel.marketing@creativeit.academy": {
     "slug": "daniel-brooks",
     "headline": "Growth Marketing Lead · performance & analytics",
     "bio": "Daniel has run paid, SEO and lifecycle campaigns for D2C and EdTech brands. He teaches marketing as a measurable system: research, content, ads, analytics and experiments you can show to an employer.",
-    "skills": ["SEO", "Meta & Google Ads", "Analytics", "Content strategy", "Email marketing"],
+    "skills": [
+      "SEO",
+      "Meta & Google Ads",
+      "Analytics",
+      "Content strategy",
+      "Email marketing"
+    ],
     "experienceYears": 10,
-    "socials": { "linkedin": "https://www.linkedin.com/" },
-    "displayOrder": 3
+    "socials": {
+      "linkedin": "https://www.linkedin.com/"
+    },
+    "displayOrder": 3,
+    "experience": [
+      {
+        "role": "Growth Marketing Lead",
+        "company": "D2C brand, Delhi",
+        "period": "2019 – Present",
+        "summary": "Runs paid, SEO and lifecycle marketing with a monthly budget of over ₹50 lakh."
+      },
+      {
+        "role": "Performance Marketer",
+        "company": "Digital agency, Gurugram",
+        "period": "2014 – 2019",
+        "summary": "Managed Google and Meta campaigns for e-commerce and education clients."
+      }
+    ],
+    "achievements": [
+      "Google Ads certified",
+      "Top-rated course 2025"
+    ]
   },
   "arjun.cloud@creativeit.academy": {
     "slug": "arjun-mehta",
     "headline": "Principal DevOps Engineer · cloud & security",
     "bio": "Arjun designs cloud platforms and CI/CD for engineering teams, and teaches practical security alongside DevOps. Expect hands-on labs with Docker, Kubernetes, pipelines and monitoring.",
-    "skills": ["Docker", "Kubernetes", "AWS", "CI/CD", "Linux", "Security"],
+    "skills": [
+      "Docker",
+      "Kubernetes",
+      "AWS",
+      "CI/CD",
+      "Linux",
+      "Security"
+    ],
     "experienceYears": 11,
-    "socials": { "linkedin": "https://www.linkedin.com/", "github": "https://github.com/" },
-    "displayOrder": 4
+    "socials": {
+      "linkedin": "https://www.linkedin.com/",
+      "github": "https://github.com/"
+    },
+    "displayOrder": 4,
+    "experience": [
+      {
+        "role": "Principal DevOps Engineer",
+        "company": "Cloud consultancy, Hyderabad",
+        "period": "2018 – Present",
+        "summary": "Designs Kubernetes platforms and CI/CD pipelines for engineering teams."
+      },
+      {
+        "role": "Systems Engineer",
+        "company": "Data centre operator, Chennai",
+        "period": "2013 – 2018",
+        "summary": "Ran Linux fleets, monitoring and security hardening."
+      }
+    ],
+    "achievements": [
+      "AWS Solutions Architect",
+      "Kubernetes certified (CKA)"
+    ]
   }
 }

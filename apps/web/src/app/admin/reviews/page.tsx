@@ -153,11 +153,16 @@ export default function AdminReviewsPage() {
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-ink">{sub.student?.name}</h4>
-                    <p className="text-[11px] text-slate-400">{sub.assignment?.module?.course?.title}</p>
+                    <p className="text-[11px] text-slate-400">
+                      {sub.assignment?.module?.course?.title}
+                      {sub.batch?.name ? ` · ${sub.batch.name}` : ''}
+                      {sub.dueAt ? ` · due ${new Date(sub.dueAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''}
+                    </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
+                  {sub.submittedLate && <Badge variant="danger">Late</Badge>}
                   <Badge variant="warning">Pending Review (v{sub.version})</Badge>
                   <Button
                     variant="primary"

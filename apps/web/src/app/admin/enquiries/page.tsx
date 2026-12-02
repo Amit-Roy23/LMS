@@ -16,6 +16,8 @@ interface Enquiry {
   email: string;
   message: string;
   source: string;
+  campaign?: string | null;
+  utm?: Record<string, string> | null;
   status: 'NEW' | 'CONTACTED' | 'CONVERTED' | 'CLOSED';
   notes?: string | null;
   createdAt: string;
@@ -95,7 +97,7 @@ export default function EnquiriesPage() {
                     {e.course && <Badge variant="outline">{e.course.title}</Badge>}
                   </div>
                   <p className="text-xs text-slate-500 mt-1">
-                    {formatDateTime(e.createdAt)} · {e.source.replace(/_/g, ' ').toLowerCase()}
+                    {formatDateTime(e.createdAt)} · {e.source.replace(/_/g, ' ').toLowerCase()}{e.campaign ? ` · page /lp/${e.campaign}` : ''}{e.utm?.utm_source ? ` · from ${e.utm.utm_source}` : ''}
                     {e.assignedTo ? ` · handled by ${e.assignedTo.name}` : ''}
                   </p>
                 </div>

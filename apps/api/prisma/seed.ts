@@ -1531,6 +1531,10 @@ async function main() {
   }
   console.log(`✅ Open demo live class on ${liveBatches.length} live batches`);
 
+  // Phase 2: events, landing page, assignment distribution, quiz answers
+  const { seedPhase2 } = await import('./seed-phase2');
+  await seedPhase2(prisma, admin.id);
+
   // Website pages (version 1 of each) and website settings
   const { DEFAULT_PAGES } = await import('../src/services/site-defaults');
   await prisma.sitePageVersion.deleteMany();

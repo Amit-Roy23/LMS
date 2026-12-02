@@ -10,6 +10,8 @@ interface BrandLogoProps {
   caption?: React.ReactNode | null;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
+  /** 'lockup': the client's full logo artwork (mark + ADSIGN + Skill & Art Academy) for light surfaces. */
+  variant?: 'stack' | 'lockup';
 }
 
 const SIZES = {
@@ -19,8 +21,17 @@ const SIZES = {
 };
 
 /** ADSIGN mark + wordmark lockup. */
-export function BrandLogo({ tone = 'light', caption, size = 'md', className }: BrandLogoProps) {
+const LOCKUP = { sm: 'h-9', md: 'h-9 xl:h-11', lg: 'h-14' };
+
+export function BrandLogo({ tone = 'light', caption, size = 'md', className, variant = 'stack' }: BrandLogoProps) {
   const s = SIZES[size];
+  if (variant === 'lockup') {
+    return (
+      <span className={cn('flex items-center', tone === 'dark' && 'bg-white rounded-lg px-2 py-1', className)}>
+        <img src={BRAND.lockup} alt={BRAND.name} width={640} height={149} className={cn('w-auto', LOCKUP[size])} />
+      </span>
+    );
+  }
   const text = caption === undefined ? BRAND.tagline : caption;
   return (
     <span className={cn('flex items-center gap-2.5', className)}>

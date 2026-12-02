@@ -401,8 +401,34 @@ See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for full matrix and open decisi
 The public pages follow the client's design: Bricolage Grotesque headings, Montserrat body text and
 Roboto buttons (served from the site itself), brand blue `#0064AE` and red `#DC290C`.
 
-Home page text and photos are set in `apps/web/src/lib/home-content.ts`. To use the client's photos
-(exported from the PSD files as JPG or PNG), copy them to `apps/web/public/site/` and set the paths
-there, for example `hero: '/site/hero.jpg'`. Until a photo is set, a built-in brand graphic is shown.
-The partner logo strip and the student project showcase appear once their images are listed.
+The client's assets (Google Drive, December 2026) are optimised to WebP in `apps/web/public/site/`:
+
+| Folder | Used for |
+|---|---|
+| `site/home/` | hero, "WOW" categories photo, features photo, red instructors panel |
+| `site/icons/` | navbar icons (Home, Courses, Categories, Live Session, Career, Search, Login, Join now) |
+| `site/offer/` | "Offer of the month" banner (MIIT admissions 2027) |
+| `site/learners/` | testimonial photos (demo learners' profile photos) |
+| `site/showcase/` | Student Project Showcase |
+| `site/courses/`, `site/events/` | demo course and event images (set by the seed) |
+| `site/common/connect.webp` | "Please connect us" band |
+| `brand/adsign-lockup.png`, `app/icon.png`, `app/favicon.ico` | logo and favicons |
+
+Paths and texts live in `apps/web/src/lib/home-content.ts` (`HOME_IMAGES`, `OFFER`,
+`PARTNER_LOGOS`). To change a photo, replace the file or point the path at a new one. The partner logo
+strip stays hidden until real institute logos are listed (the design's logos are placeholders).
 Testimonials come from real student reviews; live classes from the scheduled sessions.
+
+
+## Phase 2 features
+
+- **Events & programmes:** `/events` and `/events/<slug>`; seats, waiting list with automatic
+  promotion, confirmation emails; console screen with registrations and CSV export.
+- **Landing pages:** block-based pages at `/lp/<slug>` built in the console; views, leads and UTM
+  tracking per page.
+- **Assignment distribution:** assignments handed to batches with due dates, notifications,
+  overdue/late flags.
+- **Reports:** eight filterable reports with CSV export (`GET /api/v1/admin/reports/:type?format=csv`),
+  scoped to the instructor's own courses.
+- **Certificates:** ADSIGN template with signatures, rendered on demand at
+  `/api/v1/certificates/<id>/pdf` (no stored files needed on serverless hosting).

@@ -20,6 +20,10 @@ For main admins, office staff and instructors. Sign in at `/login`; the console 
 | Website contact details, WhatsApp alert number | ✔ | view | ✖ |
 | Users & roles, settings, revoke certificates | ✔ PIN + OTP | ✖ | ✖ |
 | Activity log and undo | ✔ | ✖ | ✖ |
+| Events, landing pages | ✔ (delete) | ✔ | ✖ |
+| Hand out assignments to batches | ✔ | ✔ | ✔ own courses |
+| Reports and CSV exports | ✔ all | ✔ all | ✔ own courses (no revenue or leads) |
+| Certificate template and signatures | ✔ | view | ✖ |
 
 ## Security PIN and OTP (main admins)
 
@@ -80,6 +84,54 @@ Open **Courses** and press **Manage** on a course. The course editor has four ta
   default). Real WhatsApp messages start once a WhatsApp Business provider is connected (see the
   deployment guide); until then the alerts are recorded in **Notifications** and sent by email.
 
+## Events and programmes
+
+**Events** lists workshops, seminars, webinars, bootcamps and programmes. Press **New event**, fill in
+the title, summary, date and time, where it happens (online, in person or both) and the number of
+seats, and set the status to **Published** to show it on the website's Events page.
+
+- People register on the event page. When the seats are full they join a **waiting list**; when a
+  seat is cancelled, the next person gets it automatically and is emailed.
+- The online join link is emailed only to registered people and never shown on the website.
+- Open **Registrations** to mark people as attended, give a seat to someone waiting, cancel, or
+  download the list (CSV). Cancelling an event emails everyone registered.
+- Paid events show the fee; your team collects it (online payment for events is not built yet).
+
+## Landing pages
+
+**Landing Pages** builds campaign pages for ads and social media at `/lp/your-link`. A new page starts
+with a ready-made layout. Open a block to edit it, use the arrows to reorder, and **Add block** for
+more (headline, benefits, numbers, courses, reviews, questions, enquiry form, call to action, image,
+YouTube video, event). The preview on the right shows what visitors see.
+
+- **Publish** makes the page live; **Unpublish** hides it again.
+- Every enquiry from the page is tagged with it, so the list shows visits, leads and conversion.
+- Add `?utm_source=facebook&utm_campaign=dec-admissions` to the link in your ads; each lead then shows
+  which ad it came from (also in **Enquiries** and the **Enquiries** report).
+
+## Assignments for batches
+
+In **Courses → Manage → Assignments & batches**, give each module assignment to a batch with a due
+date and an optional note. Students in that batch get an email and an in-app notice, see the due
+date on the assignment, and see it marked **Overdue** if they miss it. Work that arrives after the
+due date is marked **Late** in the Review queue. Students without a batch can still submit at any time.
+
+## Reports
+
+**Reports** has an Overview (8-week trends and best-selling courses) and detailed reports: Enrolments,
+Student progress (with **At risk** learners who have been inactive for 14 days), Assessments (best
+quiz, mock and final results), Hardest questions, Live attendance, Revenue, Enquiries and Events.
+Filter by dates, course, batch and status, sort any column, and press **CSV** to open the report in
+Excel. Instructors see only their own courses; revenue, enquiries and events are for admins and staff.
+
+## Certificates
+
+**Certificates** sets the ADSIGN certificate: heading, completion statement and the two signatures
+(name, title and an optional signature image; signature 2 can print each course's own instructor).
+Press **Preview PDF** to check it. New certificates use the saved template; certificates already
+issued keep the signatures they were issued with. The list below shows every certificate with its
+PDF, and a main admin can **Revoke** one (PIN + OTP); the verify page then shows it as revoked.
+
 ## Undoing mistakes (Activity log)
 
 Every change in the console is recorded with the old and new values. A main admin can press **Undo** to:
@@ -106,6 +158,13 @@ on the website". The profile appears on the Instructors page and on their course
   to pick the square, then **Save photo**. It is saved at 512 × 512.
 - **Links:** new or changed links show **Waiting for approval** until a main admin approves them in
   **Approvals**; removing a link takes effect at once. A main admin's own links go live straight away.
+- **Experience and achievements:** press **Add role** for each job (role, company, period, one line
+  about the work; up to 8), and list awards in **Achievements**, separated by commas (for example
+  "Best Teacher 2025"). They show on the profile under **Professional Experience** and **Achievements**.
+- The profile page also shows figures worked out automatically: rating, learners, lessons, quiz sets,
+  assignments and live-class hours from the instructor's published courses. The **View Courses** tab
+  lists those courses, and **Personal Mentorship Request** opens the contact form with the
+  instructor's name filled in.
 
 ## Student IDs
 

@@ -5,12 +5,17 @@ import { prisma } from '../lib/prisma.js';
 import { config } from '../config/env.js';
 import { BadRequestError, ForbiddenError, NotFoundError, UnauthorizedError } from '../lib/errors.js';
 
-export type FilePurpose = 'AVATAR' | 'MATERIAL';
+export type FilePurpose = 'AVATAR' | 'MATERIAL' | 'SIGNATURE';
 
 const RULES: Record<FilePurpose, { maxBytes: number; types: Record<string, string[]> }> = {
   AVATAR: {
     maxBytes: 2 * 1024 * 1024,
     types: { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'] },
+  },
+  /** Signature images for certificates: private, read only by the server when drawing PDFs */
+  SIGNATURE: {
+    maxBytes: 1024 * 1024,
+    types: { 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'] },
   },
   MATERIAL: {
     // Vercel functions accept request bodies up to about 4.5 MB; a VPS allows larger files

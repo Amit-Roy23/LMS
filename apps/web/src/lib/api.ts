@@ -235,3 +235,25 @@ export async function fetchPublic<T>(endpoint: string, revalidate = 60): Promise
     return null;
   }
 }
+
+/** Downloads a file (e.g. a CSV export) with the same sign-in as apiClient and saves it in the browser. */
+export async function downloadFile(endpoint: string, fallbackName: string): Promise<void> {
+  const url = endpoint.startsWith('http') ? endpoint : `${getApiBase()}${endpoint}`;
+  const headers = authHeaders();
+  headers.delete('Content-Type');
+  const response = await fetch(url, { headers, credentials: 'include' });
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new ApiError(body?.error?.message || response.statusText || 'Download failed', response.status, body?.error?.code || `HTTP_${response.status}`);
+  }
+  const name = response.headers.get('Content-Disposition')?.match(/filename="([^"]+)"/)?.[1] || fallbackName;
+  const blob = await response.blob();
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+}

@@ -3,6 +3,7 @@ import { prisma } from '../lib/prisma.js';
 import { publicRouter } from './public.routes.js';
 import { studentRouter } from './student.routes.js';
 import { adminRouter } from './admin.routes.js';
+import { growthPublicRouter, growthAdminRouter } from './growth.routes.js';
 
 const router = Router();
 
@@ -41,6 +42,9 @@ router.get('/health', async (req, res) => {
 // Layer 1: Public Marketing & Auth Routes
 // ==========================================
 router.use('/', publicRouter);
+// Phase 2: events & programmes, landing pages (public and console routes carry their own auth)
+router.use('/', growthPublicRouter);
+router.use('/', growthAdminRouter);
 
 // ==========================================
 // Layer 2: Student LMS Routes

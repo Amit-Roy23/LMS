@@ -4,6 +4,8 @@ export const BRAND = {
   shortName: 'ADSIGN',
   tagline: 'Creative | Digital | Studio',
   logo: '/brand/adsign-logo.png',
+  /** Client artwork: mark + ADSIGN + Skill & Art Academy */
+  lockup: '/brand/adsign-lockup.png',
   mark: '/brand/adsign-mark.png',
   wordmark: '/brand/adsign-wordmark.png',
 } as const;

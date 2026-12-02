@@ -81,7 +81,7 @@ router.get('/reviews/featured', async (req, res, next) => {
     const rows = await prisma.feedback.findMany({
       where: { rating: { gte: 4 }, comment: { not: null }, course: { status: 'PUBLISHED', deletedAt: null } },
       orderBy: [{ rating: 'desc' }, { createdAt: 'desc' }],
-      take: 12,
+      take: 60, // a wide pool, so the most detailed reviews can be chosen
       select: {
         id: true,
         rating: true,

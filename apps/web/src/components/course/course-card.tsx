@@ -47,16 +47,18 @@ export function formatDurationShort(seconds?: number | null) {
 const titleCase = (v: string) => v.charAt(0) + v.slice(1).toLowerCase();
 
 /** Course card from the client design: ribbon, category pill, level, rating, lessons, duration, red "View Course". */
-export function CourseCard({ course }: { course: CourseCardData }) {
+/** `row`: image on the left from the sm breakpoint (instructor profile course list). */
+export function CourseCard({ course, layout = 'grid' }: { course: CourseCardData; layout?: 'grid' | 'row' }) {
+  const row = layout === 'row';
   const level = (course.level || '').toUpperCase();
   const free = !course.price;
   const duration = formatDurationShort(course.totalDurationSeconds);
   return (
     <Link
       href={`/courses/${course.slug}`}
-      className="group flex flex-col h-full rounded-xl bg-white border border-grey3 overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:shadow-[0_12px_28px_rgba(0,100,174,0.16)] hover:-translate-y-0.5 transition-all duration-300"
+      className={`group flex flex-col ${row ? 'sm:flex-row' : ''} h-full rounded-xl bg-white border border-grey3 overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:shadow-[0_12px_28px_rgba(0,100,174,0.16)] hover:-translate-y-0.5 transition-all duration-300`}
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-grey1">
+      <div className={`relative aspect-[16/10] overflow-hidden bg-grey1 ${row ? 'sm:aspect-auto sm:w-56 sm:shrink-0' : ''}`}>
         {course.thumbnail ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={course.thumbnail} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -84,8 +86,8 @@ export function CourseCard({ course }: { course: CourseCardData }) {
           </span>
         </div>
 
-        <h3 className="text-[17px] font-bold leading-snug text-adblue line-clamp-2">{course.title}</h3>
-        {course.description && <p className="text-xs leading-relaxed text-slate-400 line-clamp-3">{course.description}</p>}
+        <h3 className={`${row ? 'text-lg' : 'text-[17px]'} font-bold leading-snug text-adblue line-clamp-2`}>{course.title}</h3>
+        {course.description && <p className={`text-xs leading-relaxed text-slate-400 ${row ? 'line-clamp-2' : 'line-clamp-3'}`}>{course.description}</p>}
 
         <div className="flex items-center gap-4 text-xs text-slate-500 mt-auto pt-1">
           <span className="inline-flex items-center gap-1">

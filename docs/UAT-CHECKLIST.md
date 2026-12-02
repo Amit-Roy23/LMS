@@ -77,6 +77,20 @@ Demo logins are on the sign-in page ("One-click demo accounts"). The main admin 
 | 28a | SEO editor | SEO & Analytics → edit a course title; tick Hide from Google on another | Page title changes; hidden page drops out of the sitemap | ☐ |
 | 29 | Mobile layout | Every page above on a phone | No sideways scrolling; buttons easy to tap | ☐ |
 
+## Phase 2
+
+| # | Test | Steps | Expected | Pass? |
+|---|---|---|---|---|
+| P1 | Event registration | Events page → open the workshop → register | Confirmation on screen and by email; appears in Console → Events → Registrations | ☐ |
+| P2 | Waiting list | Set an event to 1 seat, register two people, cancel the first | Second person moves from waiting to registered and is emailed | ☐ |
+| P3 | Landing page | Console → Landing Pages → New → edit blocks → Publish → open /lp/… with ?utm_source=test | Page shows; an enquiry from it is tagged with the page and "test" | ☐ |
+| P4 | Assignment to batch | Courses → Manage → Assignments & batches → give to a batch with a due date | Students in the batch see the due date and get a notice; late work marked in the Review queue | ☐ |
+| P5 | Reports | Reports → each tab → filter by course and dates → CSV | Figures match the console; CSV opens in Excel with ₹ and names intact | ☐ |
+| P6 | Instructor reports | Sign in as Instructor → Reports | Only own courses; no Revenue, Enquiries or Events tabs | ☐ |
+| P7 | Certificate template | Certificates → add the director's name and signature → Preview PDF | ADSIGN certificate with logo, student ID, score, signatures and QR code | ☐ |
+| D1 | Client assets | Open the home page on a computer and a phone | Client logo, header icons, hero, WOW, features, instructor photos, MIIT offer banner, learner photos and project showcase all show, nothing cut off | ☐ |
+| D2 | Instructor profile | Instructors → open a profile → View Courses tab; Personal Mentorship Request | Bio, expertise, experience and achievements; course list; contact form opens with the instructor's name | ☐ |
+
 ## Operations
 
 | # | Test | Steps | Expected | Pass? |

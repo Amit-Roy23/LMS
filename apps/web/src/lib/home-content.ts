@@ -1,21 +1,44 @@
 /**
  * Home page content from the client design. Text lives here so it can be changed in one place.
  *
- * Images: paths under apps/web/public. To use the client's photos (exported from the PSD files as
- * JPG/PNG), put them in apps/web/public/site/ and set the path here, e.g. hero: '/site/hero.jpg'.
- * While a photo is `null`, a built-in brand graphic is shown instead.
+ * Images: the client's photos, optimised to WebP in apps/web/public/site/. To swap a photo, replace the
+ * file (same name) or point the path at a new file. A `null` photo shows a built-in brand graphic instead.
  */
 export const HOME_IMAGES = {
-  hero: null as string | null, // two students with a laptop
-  categoriesPerson: null as string | null, // the "WOW!!" photo above the categories
-  features: null as string | null, // students at computers
-  instructors: null as string | null, // instructor at a computer (red section)
-  offerBanner: null as string | null, // "Offer of the month" banner background
-  /** Student project images for "Student Project Showcase". The section is hidden while empty. */
-  showcase: [] as string[],
+  /** Two students with a laptop (cut-out PNG on white) */
+  hero: '/site/home/hero.webp' as string | null,
+  /** The "WOW!!" photo above the categories (cut-out with speech bubble) */
+  categoriesPerson: '/site/home/categories-person.webp' as string | null,
+  /** Students at computers */
+  features: '/site/home/features.webp' as string | null,
+  /** Red instructors panel: background photo plus the instructor cut-out in front */
+  instructorsBg: '/site/home/instructors-bg.webp' as string | null,
+  instructorsPerson: '/site/home/instructors-person.webp' as string | null,
+  /** Student project images for "Student Project Showcase" (the 4th is shown wide). Hidden while empty. */
+  showcase: [
+    '/site/showcase/project-1.webp',
+    '/site/showcase/project-2.webp',
+    '/site/showcase/project-3.webp',
+    '/site/showcase/project-5.webp',
+    '/site/showcase/project-4.webp',
+  ] as string[],
 };
 
-/** Partner institute logos ("Trusted by more than 14+ institutes"). The section is hidden while empty. */
+/** "Offer of the month" banner (home and courses pages). Set `image` to null to hide the banner. */
+export const OFFER = {
+  title: 'Transform Future Through Online Skill Building.',
+  logo: '/site/offer/logo.webp',
+  logoAlt: 'MIIT, Mastertech Institute of Information Technology',
+  /** Right-hand artwork: "get 1 year online subscription free", "Admissions open 2027", campuses */
+  image: '/site/offer/banner.webp' as string | null,
+  imageAlt: 'Get 1 year online subscription free. Admissions open 2027. Serampore, Hooghly, Chandannagar, Bankura, Haridwar.',
+  href: '/contact?topic=Admissions%202027',
+};
+
+/**
+ * Partner institute logos ("Trusted by more than 14+ institutes"). The section is hidden while empty.
+ * The logos in the design are template placeholders; add the real institutes' logos here.
+ */
 export const PARTNER_LOGOS: { name: string; logo: string }[] = [];
 
 export const BENEFITS = [

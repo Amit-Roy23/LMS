@@ -26,6 +26,9 @@ import {
   FileText,
   Search,
   LifeBuoy,
+  CalendarDays,
+  LayoutTemplate,
+  Award,
 } from 'lucide-react';
 import { StepUpProvider } from '../../components/admin/step-up-provider';
 
@@ -90,6 +93,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       : []),
     ...(is(Role.ADMIN, Role.STAFF)
       ? [
+          { href: '/admin/certificates', label: 'Certificates', icon: Award },
+          { href: '/admin/events', label: 'Events', icon: CalendarDays },
+          { href: '/admin/landing-pages', label: 'Landing Pages', icon: LayoutTemplate },
           { href: '/admin/website', label: 'Website & Pages', icon: FileText },
           { href: '/admin/seo', label: 'SEO & Analytics', icon: Search },
         ]

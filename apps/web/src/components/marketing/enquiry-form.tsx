@@ -16,10 +16,24 @@ interface EnquiryFormProps {
   compact?: boolean;
   /** Pre-filled question, e.g. the plan a visitor chose */
   initialMessage?: string;
+  /** Landing page / campaign the lead belongs to (shown in the Enquiries inbox) */
+  campaign?: string;
+}
+
+/** utm_* parameters from the visitor's link, so ad campaigns can be measured per lead. */
+function readUtm(): Record<string, string> | undefined {
+  if (typeof window === 'undefined') return undefined;
+  const sp = new URLSearchParams(window.location.search);
+  const out: Record<string, string> = {};
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']) {
+    const v = sp.get(k);
+    if (v) out[k] = v.slice(0, 120);
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 /** Website enquiry form: saved to the admin Enquiries inbox and announced to the admissions team. */
-export function EnquiryForm({ courseId, courseTitle, source, compact, initialMessage }: EnquiryFormProps) {
+export function EnquiryForm({ courseId, courseTitle, source, compact, initialMessage, campaign }: EnquiryFormProps) {
   const [courses, setCourses] = useState<{ id: string; title: string }[]>([]);
   const [form, setForm] = useState({ name: '', phone: '', email: '', courseId: courseId || '', message: initialMessage || '', website: '' });
   const [busy, setBusy] = useState(false);
@@ -45,6 +59,8 @@ export function EnquiryForm({ courseId, courseTitle, source, compact, initialMes
           courseId: form.courseId || undefined,
           message: form.message || (courseTitle ? `Please call me about ${courseTitle}.` : 'Please call me back.'),
           source,
+          campaign: campaign || undefined,
+          utm: readUtm(),
         }),
       });
       track('generate_lead', { source, course: courseTitle || form.courseId || undefined });
