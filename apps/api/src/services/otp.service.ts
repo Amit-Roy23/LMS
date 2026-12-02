@@ -109,8 +109,10 @@ export class OtpService {
    * attempts left on a wrong code; locks the challenge after too many attempts.
    */
   async verify(params: { challengeId: string; code: string; purpose: OtpPurpose; target?: string; userId?: string }) {
-    const challenge = await prisma.otpChallenge.findUnique({ where: { id: params.challengeId } });
     const invalid = () => new BadRequestError('This code is invalid or has expired. Please request a new one.', { reason: 'OTP_INVALID' });
+    // A missing or malformed challenge id (e.g. a hand-made request) is an invalid code, not a server error
+    if (typeof params.challengeId !== 'string' || !/^[0-9a-f-]{36}$/i.test(params.challengeId) || !params.code) throw invalid();
+    const challenge = await prisma.otpChallenge.findUnique({ where: { id: params.challengeId } });
 
     if (!challenge || challenge.purpose !== params.purpose || challenge.consumedAt) throw invalid();
     if (params.target && challenge.target !== params.target.trim().toLowerCase()) throw invalid();
