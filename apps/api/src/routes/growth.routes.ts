@@ -196,7 +196,9 @@ growthAdminRouter.get('/admin/report-filters', ...anyConsole, h(async (req, res)
   return sendSuccess(res, { courses, types });
 }));
 
-growthAdminRouter.get('/admin/reports/:type', ...anyConsole, h(async (req, res) => {
+// "analytics" is the dashboard summary served by the console router (mounted after this one)
+const notDashboardAnalytics = (req: Request, _res: Response, next: NextFunction) => (req.params.type === 'analytics' ? next('route') : next());
+growthAdminRouter.get('/admin/reports/:type', notDashboardAnalytics, ...anyConsole, h(async (req, res) => {
   const type = param(req, 'type') as ReportType;
   const report = await advancedReportService.run(type, parseFilters(req.query as Record<string, unknown>), await scopedCourseIds(req));
   if (req.query.format === 'csv') {
