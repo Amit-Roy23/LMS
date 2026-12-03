@@ -32,7 +32,7 @@ export function CreativesGallery({ items }: { items: HomeContent['creatives'] })
           ))}
         </div>
       )}
-      <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
         {shown.map((c) => <CreativeTile key={c.id} c={c} className="aspect-square" onOpen={setMedia} />)}
       </div>
     </>
