@@ -161,7 +161,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
 
       {/* ───────── Hero (template at 1920: text | play button at the page centre | "learn from anywhere anytime" + photo standing on the red band) ───────── */}
       <section className="relative bg-grey1 overflow-hidden">
-        <div className={`${WIDE} relative lg:min-h-[560px] xl:min-h-[600px] 2xl:min-h-[680px]`}>
+        <div className={`${WIDE} relative lg:min-h-[560px] xl:min-h-[600px] 2xl:min-h-[674px]`}>
           <div className="relative z-10 animate-fade-up pt-10 lg:pt-14 2xl:pt-16 lg:pb-16 2xl:pb-[60px] lg:max-w-[46%] xl:max-w-[500px] 2xl:max-w-[540px]">
             <p className="inline-flex items-center gap-2 text-xs sm:text-sm 2xl:text-[19px] font-medium text-ink">
               <span className="w-2 h-2 2xl:w-2.5 2xl:h-2.5 rounded-full bg-adred" /> New programs in Design, Marketing &amp; Cloud
@@ -188,24 +188,27 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
 
           {/* Play button: centred on the page on wide screens; on the photo below that */}
           {hero.videoUrl && (
-            <div className="hidden xl:block absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 z-10">
+            <div className="hidden xl:block absolute left-1/2 top-[52%] 2xl:top-[55%] -translate-x-1/2 -translate-y-1/2 z-10">
               <PlayButton onClick={playHero} label={`Play video: ${hero.videoTitle || 'ADSIGN Skill Academy'}`} />
             </div>
           )}
 
-          {/* Right column: big "learn" watermark with the photo standing on the band below (no gap) */}
-          <div className="relative mt-8 lg:mt-0 lg:absolute lg:inset-y-0 lg:right-0 lg:left-[52%] xl:left-[57.5%] flex flex-col">
-            <div className="relative z-10 lg:pl-[11%] lg:pt-4 2xl:pt-5">
-              <p aria-hidden className="font-display font-extrabold text-[84px] sm:text-[120px] xl:text-[150px] 2xl:text-[190px] leading-[0.78] tracking-[-0.02em] text-ink/[0.06] select-none">learn</p>
-              <p aria-hidden className="mt-1 font-extrabold text-[26px] sm:text-[34px] xl:text-[44px] 2xl:text-[52px] leading-none text-ink/[0.12] select-none">from anywhere</p>
-              <p className="font-extrabold text-[32px] sm:text-[42px] xl:text-[48px] 2xl:text-[54px] leading-tight text-adred">anytime</p>
+          {/* Right block, as in the template: the words sit at 62% of the content box and the photo is a separate
+              600 px panel at the box's right edge, standing on the red band with its top just below "Know more". */}
+          <div className="relative mt-8 lg:mt-0 lg:static">
+            <div className="relative z-10 lg:absolute lg:top-3 xl:top-2 2xl:top-[6px] lg:left-[57%] xl:left-[62%]">
+              <p aria-hidden className="font-display font-extrabold text-[84px] sm:text-[120px] xl:text-[150px] 2xl:text-[202px] leading-[0.78] tracking-[-0.02em] text-ink/[0.06] select-none">learn</p>
+              <p aria-hidden className="mt-1 2xl:mt-0 font-extrabold text-[26px] sm:text-[34px] xl:text-[38px] 2xl:text-[48px] leading-none text-ink/[0.12] select-none">from anywhere</p>
+              <p className="font-extrabold text-[32px] sm:text-[42px] xl:text-[42px] 2xl:text-[50px] leading-tight text-adred">anytime</p>
               <Link href={hero.knowMoreLink || '/about'} className="mt-1 inline-flex items-center gap-2 text-sm 2xl:text-[19px] font-medium text-ink hover:text-adred">
                 <span className="w-4 h-4 2xl:w-5 2xl:h-5 rounded-full border-2 border-adred text-adred inline-flex items-center justify-center"><ArrowRight className="w-2.5 h-2.5" /></span> Know more
               </Link>
             </div>
-            <div className="relative -mt-4 sm:-mt-10 lg:mt-0 lg:absolute lg:bottom-0 lg:right-0 ml-auto w-[88%] sm:w-[70%] lg:w-full xl:w-[108%] max-w-[640px]">
+            <div className="relative -mt-4 sm:-mt-10 lg:mt-0 lg:absolute lg:bottom-0 lg:right-0 ml-auto w-[88%] sm:w-[70%] lg:w-[46%] xl:w-[44%] 2xl:w-[600px]">
+              {/* the template photo's soft white backdrop, fading out to the left */}
+              <div aria-hidden className="hidden lg:block absolute left-[9%] right-0 -top-[14%] bottom-0 bg-gradient-to-r from-white/0 via-white/70 to-white [mask-image:linear-gradient(to_bottom,transparent,#000_28%)]" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={hero.image} alt={hero.imageAlt || 'Students learning online'} fetchPriority="high" width={559} height={400} className="block w-full h-auto object-contain object-bottom" />
+              <img src={hero.image} alt={hero.imageAlt || 'Students learning online'} fetchPriority="high" width={559} height={400} className="relative block w-full h-auto object-contain object-bottom" />
               {hero.videoUrl && (
                 <div className="xl:hidden absolute inset-0 flex items-center justify-center">
                   <PlayButton onClick={playHero} label={`Play video: ${hero.videoTitle || 'ADSIGN Skill Academy'}`} small />

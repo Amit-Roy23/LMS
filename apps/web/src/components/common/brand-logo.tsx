@@ -21,7 +21,7 @@ const SIZES = {
 };
 
 /** ADSIGN mark + wordmark lockup. */
-const LOCKUP = { sm: 'h-9', md: 'h-9 xl:h-14 2xl:h-[76px]', lg: 'h-14' };
+const LOCKUP = { sm: 'h-9', md: 'h-9 xl:h-[clamp(44px,3.96vw,76px)]', lg: 'h-14' };
 
 export function BrandLogo({ tone = 'light', caption, size = 'md', className, variant = 'stack' }: BrandLogoProps) {
   const s = SIZES[size];
