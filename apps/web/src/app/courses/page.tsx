@@ -88,13 +88,14 @@ function Catalogue() {
       <Navbar />
 
       {/* Hero with search */}
-      <section className="relative overflow-hidden bg-[#1d232c] text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(60%_80%_at_80%_20%,rgba(0,100,174,0.55)_0%,transparent_60%),radial-gradient(50%_70%_at_10%_90%,rgba(220,41,12,0.25)_0%,transparent_60%)]" aria-hidden />
-        <div className="absolute inset-0 grid-lines opacity-60 pointer-events-none" aria-hidden />
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-36 lg:pt-20 lg:pb-44 text-center animate-fade-up">
-          <p className="text-sm font-semibold text-white/85">Popular programs</p>
-          <h1 className="mt-2 text-[32px] sm:text-[48px] lg:text-[56px] leading-[1.05] font-extrabold text-white">Find the program that fits your goals</h1>
-          <p className="mt-4 text-white/80 max-w-xl mx-auto text-sm sm:text-base">
+      <section className="relative overflow-hidden bg-[#2b2b2b] text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/site/courses/hero-bg.webp" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-black/25" aria-hidden />
+        <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-36 lg:pt-20 lg:pb-44 2xl:pt-[88px] 2xl:pb-[180px] text-center animate-fade-up">
+          <p className="text-sm 2xl:text-[19px] font-medium text-white/90">Popular programs</p>
+          <h1 className="mt-2 font-display text-[32px] sm:text-[48px] lg:text-[52px] 2xl:text-[58px] leading-[1.05] font-extrabold text-white">Find the program that fits your goals</h1>
+          <p className="mt-3 text-white/90 max-w-xl 2xl:max-w-[640px] mx-auto text-sm sm:text-base 2xl:text-[19px]">
             Technology, design and marketing programs with video lessons, projects, mentor reviews and verifiable certificates.
           </p>
           <form
@@ -103,18 +104,18 @@ function Catalogue() {
               e.preventDefault();
               update({ q: query.trim() || null });
             }}
-            className="mt-8 max-w-2xl mx-auto flex items-center gap-2 rounded-lg bg-white p-2 shadow-lift"
+            className="mt-8 max-w-2xl xl:max-w-[1030px] mx-auto flex items-center gap-2 rounded-lg bg-white p-2 2xl:p-2.5 shadow-lift"
           >
-            <Search className="w-6 h-6 text-slate-500 ml-2 shrink-0" />
+            <Search className="w-6 h-6 2xl:w-9 2xl:h-9 text-slate-400 ml-2 2xl:ml-4 shrink-0" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by Course / Skills / Categories / Softwares / Application"
               aria-label="Search courses"
-              className="flex-1 min-w-0 h-11 bg-transparent text-sm text-ink placeholder:text-slate-500 focus:outline-none"
+              className="flex-1 min-w-0 h-11 2xl:h-[60px] bg-transparent text-sm 2xl:text-[16px] text-ink placeholder:text-slate-500 focus:outline-none"
             />
-            <button type="submit" className="h-11 px-5 sm:px-8 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
+            <button type="submit" className="h-11 2xl:h-[64px] px-5 sm:px-8 2xl:px-12 2xl:text-[21px] rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
               Search
             </button>
           </form>
@@ -123,16 +124,16 @@ function Catalogue() {
 
       {/* Catalogue panel overlapping the hero */}
       <section id="catalogue" className="relative scroll-mt-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-28 lg:-mt-32 relative z-10">
-          <div className="rounded-xl bg-white shadow-lift border-b-[6px] border-adblue p-4 sm:p-6 lg:p-8">
-            <div className="grid grid-cols-1 lg:grid-cols-[210px_1fr] gap-6">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-0 -mt-28 lg:-mt-32 2xl:-mt-[90px] relative z-10">
+          <div className="rounded-xl bg-white shadow-lift border-b-[6px] 2xl:border-b-[10px] border-adblue p-4 sm:p-6 lg:p-8 2xl:px-20 2xl:pt-16 2xl:pb-20">
+            <div className="grid grid-cols-1 lg:grid-cols-[210px_1fr] 2xl:grid-cols-[190px_1fr] gap-6 2xl:gap-5">
               {/* Categories */}
               <aside>
                 <button
                   type="button"
                   onClick={() => setShowCats((v) => !v)}
                   aria-expanded={showCats}
-                  className="w-full flex items-center justify-between gap-2 rounded-md bg-adblue px-3 py-2.5 text-sm font-button font-bold text-white lg:cursor-default"
+                  className="w-full flex items-center justify-between gap-2 rounded-md bg-adblue px-3 py-2.5 2xl:py-3 text-sm 2xl:text-[14px] font-button font-bold text-white lg:cursor-default"
                 >
                   <span className="flex items-center gap-2">
                     <SlidersHorizontal className="w-4 h-4 lg:hidden" /> All Categories
@@ -140,11 +141,11 @@ function Catalogue() {
                   </span>
                   <ChevronDown className={`w-4 h-4 lg:hidden transition-transform ${showCats ? 'rotate-180' : ''}`} />
                 </button>
-                <ul className={`mt-2 space-y-1.5 ${showCats ? 'block' : 'hidden'} lg:block`}>
+                <ul className={`mt-2 2xl:mt-3 space-y-1.5 2xl:space-y-2 ${showCats ? 'block' : 'hidden'} lg:block`}>
                   {(categories.length ? categories : Array.from({ length: 6 }, () => null)).map((c, i) =>
                     c ? (
                       <li key={c.name}>
-                        <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 text-xs font-semibold cursor-pointer transition-colors ${selected.includes(c.name) ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
+                        <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${selected.includes(c.name) ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
                           <input type="checkbox" checked={selected.includes(c.name)} onChange={() => toggleCategory(c.name)} className="w-4 h-4 accent-[#0064ae]" />
                           <span className="flex-1">{c.name}</span>
                           <span className="text-[10px] font-medium text-slate-500">{c.count}</span>
@@ -209,7 +210,7 @@ function Catalogue() {
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                      {visible.map((c) => <CourseCard key={c.id} course={c} />)}
+                      {visible.map((c) => <CourseCard key={c.id} course={c} compact />)}
                     </div>
                   )}
                 </div>

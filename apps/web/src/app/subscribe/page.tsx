@@ -19,15 +19,17 @@ export default function SubscribePage() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-ink">
       <Navbar />
-      <section className="relative overflow-hidden bg-[#1d232c] text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(60%_80%_at_80%_20%,rgba(0,100,174,0.55)_0%,transparent_60%),radial-gradient(50%_70%_at_10%_90%,rgba(220,41,12,0.25)_0%,transparent_60%)]" aria-hidden />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-36 lg:pb-28">
-          <nav aria-label="Breadcrumb" className="text-[13px] text-white/75">
+      <section className="relative overflow-hidden bg-[#2b2b2b] text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/site/courses/hero-bg.webp" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/30 to-black/10" aria-hidden />
+        <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 2xl:pt-16 pb-36 lg:pb-28 2xl:pb-[180px]">
+          <nav aria-label="Breadcrumb" className="text-[13px] 2xl:text-[15px] text-white/80">
             <Link href="/" className="hover:text-white">Home</Link> <span aria-hidden>›</span> <Link href="/courses" className="hover:text-white">Courses</Link>{' '}
             <span aria-hidden>›</span> <span className="text-white font-semibold">Subscription</span>
           </nav>
-          <h1 className="mt-2 text-[32px] sm:text-[48px] leading-[1.05] font-extrabold text-white">Choose Your Learning Plan</h1>
-          <p className="mt-3 max-w-xl text-white/85">Technology, design and marketing programs with video lessons, projects, mentor reviews and verifiable certificates.</p>
+          <h1 className="mt-2 2xl:mt-4 font-display text-[32px] sm:text-[48px] 2xl:text-[56px] leading-[1.05] font-extrabold text-white">Choose Your Learning Plan</h1>
+          <p className="mt-3 max-w-xl 2xl:max-w-[640px] 2xl:text-[18px] text-white/90">Technology, design and marketing programs with video lessons, projects, mentor reviews and verifiable certificates.</p>
         </div>
       </section>
       <Suspense fallback={<div className="h-96" />}>

@@ -47,11 +47,11 @@ const CAREER: FooterLink[] = [
 function Column({ title, links, className = '' }: { title: string; links: FooterLink[]; className?: string }) {
   return (
     <div className={`space-y-4 ${className}`}>
-      <h4 className="text-[15px] font-bold text-ink">{title}</h4>
-      <ul className="space-y-2 text-[13px]">
+      <h4 className="text-[15px] 2xl:text-[18px] font-bold text-ink">{title}</h4>
+      <ul className="space-y-2 2xl:space-y-2.5 text-[13px] 2xl:text-[15px]">
         {links.map((l) => (
           <li key={l.label}>
-            <Link href={l.href} className={`transition-colors ${l.accent ? 'text-adred font-semibold' : 'text-slate-400 hover:text-adblue'}`}>
+            <Link href={l.href} className={`transition-colors ${l.accent ? 'text-adred font-semibold' : 'text-ink/70 hover:text-adblue'}`}>
               {l.label}
             </Link>
           </li>
@@ -72,17 +72,17 @@ export function Footer() {
 
   return (
     <footer className="bg-white border-t border-grey3">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] gap-x-6">
           <div className="col-span-2 md:col-span-1 py-10 md:py-14 pr-4 space-y-5">
             <Link href="/" className="inline-flex">
               <BrandLogo variant="lockup" size="lg" />
             </Link>
-            <p className="text-[13px] leading-relaxed text-slate-400 max-w-xs">
+            <p className="text-[13px] 2xl:text-[15px] leading-relaxed text-ink/75 max-w-xs 2xl:max-w-[340px]">
               Job-ready programs in design, development, marketing and AI, with mentor-reviewed projects and certificates employers can
               verify in seconds.
             </p>
-            <div className="space-y-2 text-[13px]">
+            <div className="space-y-2 text-[13px] 2xl:text-[15px]">
               {contact.email && (
                 <a href={`mailto:${contact.email}`} className="flex items-center gap-2.5 text-ink hover:text-adblue">
                   <Mail className="w-4 h-4 text-adblue" /> {contact.email}
@@ -107,7 +107,7 @@ export function Footer() {
         </div>
       </div>
       <div className="bg-grey1 border-t border-grey3">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+        <div className="max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs 2xl:text-[14px] text-ink/70">
           <p>© {new Date().getFullYear()} {BRAND.name}. All rights reserved.</p>
           <p className="flex gap-4">
             <Link href="/terms" className="hover:text-adblue">Copyright &amp; Brand Policy</Link>

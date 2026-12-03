@@ -9,7 +9,7 @@ import { MediaModal } from '../common/media-modal';
 import { Reveal } from '../motion/reveal';
 import { CourseCard, CourseCardSkeleton } from '../course/course-card';
 import { EnquiryForm } from './enquiry-form';
-import { EventCard, PublicEvent } from '../events/event-bits';
+import { PublicEvent } from '../events/event-bits';
 import { apiClient } from '../../lib/api';
 import { useCatalog, categoriesOf, catalogFailed } from '../../lib/catalog';
 import { useSiteConfig, contactFrom, whatsappLink } from '../../lib/site-config';
@@ -17,8 +17,8 @@ import { useHomeContent } from '../../lib/home-content-client';
 import { BENEFITS, PATH_STEPS, FEATURES, INSTRUCTOR_POINTS, PLANS, FAQS } from '../../lib/home-content';
 import {
   ArrowRight,
+  ExternalLink,
   Play,
-  Lightbulb,
   PlayCircle,
   ClipboardCheck,
   MessageSquareText,
@@ -56,7 +56,10 @@ import {
   BookOpen,
 } from 'lucide-react';
 
-const WRAP = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
+const WRAP = 'max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8';
+/** Template grid at 1920: bands and white cards are 1400px wide, text inside them starts 80px in. */
+const WIDE = 'max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-20';
+const CARD = 'max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-0';
 /** Body copy: dark enough to read comfortably (the client found the light grey too faint). */
 const BODY = 'text-ink/75';
 
@@ -64,11 +67,11 @@ const BODY = 'text-ink/75';
 export function SectionHead({ eyebrow, blue, red, text, light = false, align = 'center' }: { eyebrow: string; blue: string; red?: string; text?: string; light?: boolean; align?: 'center' | 'left' }) {
   return (
     <div className={align === 'center' ? 'text-center mx-auto max-w-5xl' : 'max-w-xl'}>
-      <p className={`text-xs sm:text-sm font-semibold ${light ? 'text-white/85' : 'text-ink'}`}>{eyebrow}</p>
-      <h2 className={`mt-1.5 text-[28px] sm:text-[36px] lg:text-[40px] leading-[1.12] font-extrabold tracking-[-0.01em] ${light ? 'text-white' : 'text-adblue'}`}>
+      <p className={`text-xs sm:text-sm 2xl:text-[19px] font-medium ${light ? 'text-white/85' : 'text-ink'}`}>{eyebrow}</p>
+      <h2 className={`mt-1.5 2xl:mt-2 font-display text-[28px] sm:text-[36px] lg:text-[40px] 2xl:text-[46px] leading-[1.12] font-extrabold tracking-[-0.01em] ${light ? 'text-white' : 'text-adblue'}`}>
         {blue} {red && <span className={light ? 'text-white' : 'text-adred'}>{red}</span>}
       </h2>
-      {text && <p className={`mt-3 text-[15px] sm:text-base leading-relaxed ${align === 'center' ? 'max-w-2xl mx-auto' : ''} ${light ? 'text-white/90' : BODY}`}>{text}</p>}
+      {text && <p className={`mt-3 2xl:mt-4 text-[15px] sm:text-base xl:text-[17px] 2xl:text-[19px] leading-relaxed 2xl:leading-[1.6] ${align === 'center' ? 'max-w-2xl 2xl:max-w-[780px] mx-auto' : ''} ${light ? 'text-white/90' : BODY}`}>{text}</p>}
     </div>
   );
 }
@@ -156,54 +159,55 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       <Navbar />
       <MediaModal open={!!media} onClose={() => setMedia(null)} title={media?.title || ''} videoUrl={media?.videoUrl} imageUrl={media?.imageUrl} />
 
-      {/* ───────── Hero: text | play button | "learn from anywhere anytime" + photo (template grid) ───────── */}
+      {/* ───────── Hero (template at 1920: text | play button at the page centre | "learn from anywhere anytime" + photo standing on the red band) ───────── */}
       <section className="relative bg-grey1 overflow-hidden">
-        <div className={`${WRAP} grid grid-cols-1 lg:grid-cols-[minmax(0,1.08fr)_auto_minmax(0,1fr)] lg:gap-6 items-center pt-10 lg:pt-12`}>
-          <div className="relative z-10 animate-fade-up lg:pb-16">
-            <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-ink">
-              <span className="w-2 h-2 rounded-full bg-adred" /> New programs in design, marketing &amp; cloud
+        <div className={`${WIDE} relative lg:min-h-[560px] xl:min-h-[600px] 2xl:min-h-[680px]`}>
+          <div className="relative z-10 animate-fade-up pt-10 lg:pt-14 2xl:pt-16 lg:pb-16 2xl:pb-[60px] lg:max-w-[46%] xl:max-w-[500px] 2xl:max-w-[540px]">
+            <p className="inline-flex items-center gap-2 text-xs sm:text-sm 2xl:text-[19px] font-medium text-ink">
+              <span className="w-2 h-2 2xl:w-2.5 2xl:h-2.5 rounded-full bg-adred" /> New programs in Design, Marketing &amp; Cloud
             </p>
-            <h1 className="mt-4 text-[36px] sm:text-[48px] xl:text-[56px] leading-[1.02] font-extrabold">
+            <h1 className="mt-4 2xl:mt-5 text-[36px] sm:text-[48px] lg:text-[46px] xl:text-[54px] 2xl:text-[60px] leading-[0.9] font-extrabold tracking-[-0.01em]">
               <span className="text-adblue">Build job-ready skills.</span>
               <br />
               <span className="text-adred">Prove them with a certificate.</span>
             </h1>
-            <p className="mt-4 text-2xl sm:text-[32px] leading-tight font-display font-medium text-ink/80">Entrance Test and Scholarship</p>
-            <p className={`mt-4 max-w-lg text-[15px] sm:text-base leading-relaxed ${BODY}`}>
+            <p className="mt-4 2xl:mt-5 text-[28px] sm:text-[36px] xl:text-[44px] 2xl:text-[50px] leading-[0.95] font-light text-ink">Entrance Test and Scholarship</p>
+            <p className={`mt-4 2xl:mt-6 max-w-lg 2xl:max-w-[520px] text-[15px] sm:text-base xl:text-[17px] 2xl:text-[18px] leading-relaxed 2xl:leading-[1.6] ${BODY}`}>
               Structured courses in technology, design and marketing, with video lessons, quizzes, mentor-reviewed projects and
               certificates employers can verify instantly.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/courses" className="inline-flex items-center gap-2 h-12 px-6 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
-                Explore Courses <ArrowRight className="w-4 h-4" />
+            <div className="mt-7 2xl:mt-10 flex flex-wrap gap-3">
+              <Link href="/courses" className="inline-flex items-center justify-center gap-2 h-12 px-6 2xl:min-w-[192px] rounded-md bg-adblue text-white font-button font-medium text-[15px] 2xl:text-[17px] border-2 border-white/40 shadow-soft hover:brightness-110">
+                Explore Courses
               </Link>
-              <Link href="/login" className="inline-flex items-center gap-2 h-12 px-6 rounded-md bg-white text-adblue border border-adblue font-button font-bold hover:bg-adblue hover:text-white transition-colors">
+              <Link href="/login" className="inline-flex items-center justify-center gap-2 h-12 px-6 2xl:min-w-[192px] rounded-md bg-adblue text-white font-button font-medium text-[15px] 2xl:text-[17px] border-2 border-white/40 shadow-soft hover:brightness-110">
                 Try a Live Demo
               </Link>
             </div>
           </div>
 
-          {/* Play button: centred between the text and the photo on computers */}
+          {/* Play button: centred on the page on wide screens; on the photo below that */}
           {hero.videoUrl && (
-            <div className="hidden lg:flex items-center justify-center lg:pb-16">
+            <div className="hidden xl:block absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 z-10">
               <PlayButton onClick={playHero} label={`Play video: ${hero.videoTitle || 'ADSIGN Skill Academy'}`} />
             </div>
           )}
 
-          <div className="relative mt-10 lg:mt-0 self-stretch flex flex-col">
-            <div className="relative">
-              <p aria-hidden className="font-display font-extrabold text-[84px] sm:text-[120px] leading-[0.8] text-ink/[0.07] select-none">learn</p>
-              <p aria-hidden className="-mt-3 sm:-mt-5 font-display font-extrabold text-[26px] sm:text-[34px] leading-none text-ink/[0.14] select-none">from anywhere</p>
-              <p className="font-display font-extrabold text-[32px] sm:text-[42px] leading-tight text-adred">anytime</p>
-              <Link href={hero.knowMoreLink || '/about'} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-adred">
-                <span className="w-4 h-4 rounded-full border border-adred text-adred inline-flex items-center justify-center"><ArrowRight className="w-2.5 h-2.5" /></span> Know more
+          {/* Right column: big "learn" watermark with the photo standing on the band below (no gap) */}
+          <div className="relative mt-8 lg:mt-0 lg:absolute lg:inset-y-0 lg:right-0 lg:left-[52%] xl:left-[57.5%] flex flex-col">
+            <div className="relative z-10 lg:pl-[11%] lg:pt-4 2xl:pt-5">
+              <p aria-hidden className="font-display font-extrabold text-[84px] sm:text-[120px] xl:text-[150px] 2xl:text-[190px] leading-[0.78] tracking-[-0.02em] text-ink/[0.06] select-none">learn</p>
+              <p aria-hidden className="mt-1 font-extrabold text-[26px] sm:text-[34px] xl:text-[44px] 2xl:text-[52px] leading-none text-ink/[0.12] select-none">from anywhere</p>
+              <p className="font-extrabold text-[32px] sm:text-[42px] xl:text-[48px] 2xl:text-[54px] leading-tight text-adred">anytime</p>
+              <Link href={hero.knowMoreLink || '/about'} className="mt-1 inline-flex items-center gap-2 text-sm 2xl:text-[19px] font-medium text-ink hover:text-adred">
+                <span className="w-4 h-4 2xl:w-5 2xl:h-5 rounded-full border-2 border-adred text-adred inline-flex items-center justify-center"><ArrowRight className="w-2.5 h-2.5" /></span> Know more
               </Link>
             </div>
-            <div className="relative mt-2 lg:-mt-16 ml-auto w-[88%] sm:w-[70%] lg:w-[94%] max-w-[520px]">
+            <div className="relative -mt-4 sm:-mt-10 lg:mt-0 lg:absolute lg:bottom-0 lg:right-0 ml-auto w-[88%] sm:w-[70%] lg:w-full xl:w-[108%] max-w-[640px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={hero.image} alt={hero.imageAlt || 'Students learning online'} fetchPriority="high" width={559} height={400} className="w-full h-auto object-contain object-bottom" />
+              <img src={hero.image} alt={hero.imageAlt || 'Students learning online'} fetchPriority="high" width={559} height={400} className="block w-full h-auto object-contain object-bottom" />
               {hero.videoUrl && (
-                <div className="lg:hidden absolute inset-0 flex items-center justify-center">
+                <div className="xl:hidden absolute inset-0 flex items-center justify-center">
                   <PlayButton onClick={playHero} label={`Play video: ${hero.videoTitle || 'ADSIGN Skill Academy'}`} small />
                 </div>
               )}
@@ -214,11 +218,11 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
 
       {/* ───────── Stats band ───────── */}
       <section className="bg-adred text-white">
-        <div className={`${WRAP} grid grid-cols-3 lg:grid-cols-6 divide-x divide-white/25 py-8 lg:py-10`}>
+        <div className={`${CARD} grid grid-cols-3 lg:grid-cols-6 gap-y-4 lg:divide-x divide-white/25 py-8 lg:pt-10 lg:pb-12 2xl:pt-11 2xl:pb-[52px]`}>
           {stats.map((s) => (
             <div key={s.label} className="px-2 py-2 text-center">
-              <p className="font-display font-extrabold text-3xl sm:text-[44px] leading-none">{statsReady ? s.value : '—'}</p>
-              <p className="mt-2 text-xs sm:text-[13px] leading-snug text-white/95 max-w-[9rem] mx-auto">{s.label}</p>
+              <p className="font-display font-extrabold text-[34px] sm:text-[48px] xl:text-[64px] 2xl:text-[86px] leading-[0.85] tracking-[-0.02em]">{statsReady ? s.value : '—'}</p>
+              <p className="mt-2 2xl:mt-1 text-xs sm:text-[14px] xl:text-[17px] 2xl:text-[21px] leading-tight text-white max-w-[11rem] mx-auto">{s.label}</p>
             </div>
           ))}
         </div>
@@ -226,10 +230,10 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
 
       {/* ───────── Popular programs (white card over red/blue band) ───────── */}
       <section id="programs" className="relative">
-        <div className="absolute inset-x-0 top-0 h-16 bg-adred" aria-hidden />
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-adblue" aria-hidden />
-        <div className={`${WRAP} relative`}>
-          <div className="rounded-xl bg-white shadow-lift px-4 sm:px-10 py-10 sm:py-12">
+        <div className="absolute inset-x-0 top-0 h-16 lg:h-40 2xl:h-[225px] bg-adred" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-16 lg:h-40 2xl:h-[190px] bg-adblue" aria-hidden />
+        <div className={`${CARD} relative`}>
+          <div className="rounded-xl bg-white shadow-lift px-4 sm:px-10 2xl:px-20 py-10 sm:py-12 2xl:pt-[78px] 2xl:pb-16">
             <SectionHead
               eyebrow="Popular programs"
               blue="Learn What"
@@ -238,7 +242,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
             />
             <PopularCarousel courses={catalog} />
             <div className="mt-8 text-center">
-              <Link href="/courses" className="inline-flex items-center gap-2 h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
+              <Link href="/courses" className="inline-flex items-center gap-2 h-11 2xl:h-[52px] px-7 2xl:px-9 2xl:text-[18px] rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
                 <Plus className="w-4 h-4" /> Explore all courses
               </Link>
             </div>
@@ -250,11 +254,13 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       <section id="categories" className="relative bg-adblue text-white overflow-hidden">
         {content.categories.background && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={content.categories.background} alt="" aria-hidden loading="lazy" className="hidden md:block absolute inset-x-0 top-0 w-full h-[560px] lg:h-[640px] object-cover object-top" />
+          <img src={content.categories.background} alt="" aria-hidden loading="lazy" className="hidden md:block absolute inset-x-0 top-0 w-full h-[560px] lg:h-[680px] 2xl:h-[1000px] object-cover object-top" />
         )}
-        <div className={`${WRAP} relative pt-10`}>
+        {/* The blue band stops part-way down the card, as in the design */}
+        <div className="absolute inset-x-0 bottom-0 h-10 lg:h-14 bg-grey1" aria-hidden />
+        <div className={`${CARD} relative pt-10`}>
           {/* Phones: the model cut-out (the wide background would be cropped); computers: space for the background */}
-          <div className={`relative mx-auto flex items-end justify-center ${content.categories.background ? 'h-60 sm:h-72 md:h-[330px] lg:h-[390px]' : 'h-60 sm:h-72'}`}>
+          <div className={`relative mx-auto flex items-end justify-center ${content.categories.background ? 'h-60 sm:h-72 md:h-[330px] lg:h-[440px] 2xl:h-[600px]' : 'h-60 sm:h-72'}`}>
             {content.categories.person && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -266,44 +272,17 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
               />
             )}
           </div>
-          <div className="relative -mt-2 rounded-t-xl bg-[#0a5a9c]/95 px-4 sm:px-10 pt-10 pb-12 shadow-lift">
+          <div className="relative -mt-2 rounded-xl bg-adblue px-4 sm:px-10 2xl:px-20 pt-10 pb-12 2xl:pt-16 2xl:pb-20 shadow-[0_14px_36px_rgba(0,0,0,0.28)]">
             <SectionHead
               light
               eyebrow="Course categories"
               blue={`${Math.max(categories.length, 1)}+ Skills. One Platform. One Subscription.`}
               text="Pick a category to see its courses. One subscription covers learning across categories."
             />
-            <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              {catalog !== null && categories.length === 0 ? (
-                <p className="col-span-2 lg:col-span-4 text-center text-[15px] text-white/90 py-6">Categories appear here as soon as courses are published.</p>
-              ) : (
-                (categories.length ? categories : Array.from({ length: 4 }, () => null)).slice(0, 8).map((c, i) =>
-                  c ? (
-                    <Link
-                      key={c.name}
-                      href={`/courses?category=${encodeURIComponent(c.name)}`}
-                      className="group rounded-lg bg-white text-ink overflow-hidden flex flex-col shadow-soft hover:-translate-y-0.5 transition-transform"
-                    >
-                      <div className="flex items-start justify-between gap-2 p-4">
-                        <div className="min-w-0">
-                          <h3 className="font-bold text-base leading-tight">{c.name}</h3>
-                          <p className="mt-2 text-[13px] text-ink/70">{String(c.count).padStart(2, '0')} Course{c.count === 1 ? '' : 's'}</p>
-                        </div>
-                        {React.createElement(iconFor(c.name), { className: 'w-8 h-8 text-adblue shrink-0', strokeWidth: 1.5 })}
-                      </div>
-                      <span className="mt-auto flex items-center gap-1.5 bg-grey1 px-4 py-2 text-[13px] font-semibold text-ink/75 group-hover:bg-adred group-hover:text-white transition-colors">
-                        <ArrowRight className="w-3.5 h-3.5" /> Start learning
-                      </span>
-                    </Link>
-                  ) : (
-                    <div key={i} className="h-28 rounded-lg bg-white/20 animate-pulse" />
-                  )
-                )
-              )}
-            </div>
+            <CategoryPager categories={catalog === null ? null : categories} />
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link href="/subscribe" className="inline-flex items-center h-11 px-7 rounded-md bg-white text-adblue font-button font-bold hover:bg-grey1">Subscribe Skills</Link>
-              <Link href="/courses" className="inline-flex items-center gap-1.5 h-11 px-7 rounded-md border border-white text-white font-button font-bold hover:bg-white/10">
+              <Link href="/subscribe" className="inline-flex items-center justify-center h-11 2xl:h-[60px] px-7 2xl:min-w-[222px] rounded 2xl:text-[21px] bg-white text-adblue font-button font-bold hover:bg-grey1">Subscribe Skills</Link>
+              <Link href="/courses" className="inline-flex items-center justify-center gap-1.5 h-11 2xl:h-[60px] px-7 2xl:min-w-[222px] rounded 2xl:text-[21px] border border-white text-white font-button font-bold hover:bg-white/10">
                 <Plus className="w-4 h-4" /> All Categories
               </Link>
             </div>
@@ -312,7 +291,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       </section>
 
       {/* ───────── One subscription, more ways to grow ───────── */}
-      <section className="bg-grey1 py-16 lg:py-20">
+      <section className="bg-grey1 py-16 lg:py-20 2xl:pt-20 2xl:pb-24">
         <div className={WRAP}>
           <SectionHead
             eyebrow="Learning access"
@@ -320,13 +299,13 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
             red="More Ways to Grow."
             text="Everything you need to learn a skill, practise it and prove it, in one place."
           />
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+          <div className="mt-10 2xl:mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
             {BENEFITS.map((b, i) => (
-              <Reveal key={b.title} delay={i * 100} className="rounded-lg bg-white p-6 sm:p-7">
-                <Lightbulb className="w-12 h-12 text-ink" strokeWidth={1.2} />
-                <p className="mt-3 font-display font-extrabold text-6xl text-grey3 leading-none">{String(i + 1).padStart(2, '0')}</p>
-                <h3 className="mt-3 text-lg font-bold leading-snug">{b.title}</h3>
-                <p className={`mt-2 text-sm leading-relaxed ${BODY}`}>{b.text}</p>
+              <Reveal key={b.title} delay={i * 100} className="rounded-sm bg-white p-6 sm:p-7 2xl:px-6 2xl:pt-3 2xl:pb-10">
+                <BulbIcon className="w-14 h-14 xl:w-20 xl:h-20 2xl:w-[100px] 2xl:h-[100px] text-ink" />
+                <p className="mt-3 2xl:mt-5 font-display font-extrabold text-6xl xl:text-[88px] 2xl:text-[112px] text-[#e6e2db] leading-[0.8] tracking-[-0.03em]">{String(i + 1).padStart(2, '0')}</p>
+                <h3 className="mt-3 2xl:mt-6 font-display text-lg xl:text-[22px] 2xl:text-[26px] font-extrabold leading-[1.05] 2xl:max-w-[290px]">{b.title}</h3>
+                <p className={`mt-2 2xl:mt-5 text-sm 2xl:text-[15px] leading-relaxed ${BODY}`}>{b.text}</p>
               </Reveal>
             ))}
           </div>
@@ -334,7 +313,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       </section>
 
       {/* ───────── A clear path ───────── */}
-      <section className="py-16 lg:py-20">
+      <section className="py-16 lg:py-20 2xl:py-[100px]">
         <div className={WRAP}>
           <SectionHead
             eyebrow="How it works"
@@ -342,15 +321,15 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
             red="first lesson to certificate"
             text="Every course follows the same simple steps, and the platform makes sure each one is really done."
           />
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="mt-10 2xl:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 2xl:gap-5">
             {PATH_STEPS.map((s, i) => {
               const Icon = STEP_ICONS[i];
               return (
-                <Reveal key={s.title} delay={i * 80} className="relative rounded-lg bg-grey2 border border-grey3/60 p-5 shadow-[0_2px_10px_rgba(15,23,42,0.05)]">
-                  <span className="absolute top-3 right-4 font-display font-extrabold text-5xl text-grey3 leading-none">{String(i + 1).padStart(2, '0')}</span>
-                  <Icon className="w-8 h-8 text-adblue" strokeWidth={1.5} />
-                  <h3 className="mt-5 text-lg font-bold text-adblue">{s.title}</h3>
-                  <p className={`mt-1.5 text-sm leading-relaxed ${BODY}`}>{s.text}</p>
+                <Reveal key={s.title} delay={i * 80} className="relative rounded-lg bg-[#f4f7fb] border border-[#e3e9f1] p-5 2xl:px-7 2xl:pt-9 2xl:pb-8 2xl:min-h-[228px]">
+                  <span className="absolute top-3 right-4 2xl:top-4 2xl:right-6 font-display font-extrabold text-5xl xl:text-[68px] 2xl:text-[88px] text-[#dcdcdc] leading-none tracking-[-0.03em]">{String(i + 1).padStart(2, '0')}</span>
+                  <Icon className="w-8 h-8 2xl:w-11 2xl:h-11 text-adblue" strokeWidth={1.4} />
+                  <h3 className="mt-5 2xl:mt-9 font-display text-lg 2xl:text-[21px] font-extrabold text-adblue">{s.title}</h3>
+                  <p className={`mt-1.5 text-sm 2xl:text-[16px] leading-snug ${BODY}`}>{s.text}</p>
                 </Reveal>
               );
             })}
@@ -369,32 +348,32 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={content.features.image} alt={content.features.imageAlt || 'Students learning together'} loading="lazy" className="w-full h-full object-cover" />
           </picture>
-          <div className="px-6 sm:px-12 lg:pl-[max(3rem,calc((100vw-72rem)/2+2rem))] py-10 lg:py-12">
-            <p className="text-xs sm:text-sm font-semibold">Built for academies</p>
-            <h2 className="mt-1.5 text-[28px] sm:text-[36px] lg:text-[40px] leading-[1.12] font-extrabold text-adblue">
+          <div className="px-6 sm:px-12 lg:pl-[max(3rem,calc((100vw-1240px)/2))] py-10 lg:py-12 2xl:pt-16 2xl:pb-20">
+            <p className="text-xs sm:text-sm 2xl:text-[19px] font-medium">Built for academies</p>
+            <h2 className="mt-1.5 font-display text-[28px] sm:text-[36px] lg:text-[40px] 2xl:text-[44px] leading-[1.08] font-extrabold text-adblue max-w-[600px]">
               Everything You Need to Succeed in <span className="text-adred">Online Learning</span>
             </h2>
-            <p className={`mt-3 text-[15px] leading-relaxed max-w-md ${BODY}`}>
+            <p className={`mt-3 2xl:mt-5 text-[15px] 2xl:text-[19px] leading-relaxed max-w-md 2xl:max-w-[520px] ${BODY}`}>
               Students get a focused learning experience. Admins and instructors get the tools to run courses, review work and grow
               enrolments.
             </p>
           </div>
         </div>
-        <div className="bg-adblue px-6 sm:px-12 py-10 lg:py-14 flex items-center">
+        <div className="bg-adblue px-6 sm:px-12 2xl:pl-[100px] py-10 lg:py-14 2xl:py-[60px] flex items-center">
           {/* White cards; the one under the pointer turns blue (highlight only, not a link) */}
-          <ol className="w-full max-w-md mx-auto lg:mx-0 space-y-3">
+          <ol className="w-full max-w-md 2xl:max-w-[504px] mx-auto lg:mx-0 space-y-3 2xl:space-y-2.5">
             {FEATURES.map((f, i) => {
               const Icon = FEATURE_ICONS[i];
               return (
                 <li
                   key={f.title}
-                  className="group relative rounded-md p-4 pr-14 bg-white text-ink border border-transparent transition-colors duration-200 hover:bg-adblue hover:border-white/50 hover:text-white"
+                  className="group relative rounded-md p-4 2xl:px-5 2xl:py-[18px] pr-14 2xl:pr-20 bg-white text-ink border border-transparent transition-colors duration-200 hover:bg-adblue hover:border-white/50 hover:text-white"
                 >
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 font-display font-extrabold text-3xl text-grey3 group-hover:text-white/40 transition-colors">{String(i + 1).padStart(2, '0')}</span>
-                  <p className="flex items-center gap-2 text-[15px] font-bold text-adblue group-hover:text-white transition-colors">
-                    <Icon className="w-4 h-4 shrink-0" /> {f.title}
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 font-display font-extrabold text-3xl 2xl:text-[58px] text-grey3 group-hover:text-white/40 transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                  <p className="flex items-center gap-2 font-display text-[15px] 2xl:text-[22px] font-extrabold text-adblue group-hover:text-white transition-colors">
+                    <Icon className="w-4 h-4 2xl:w-6 2xl:h-6 shrink-0" /> {f.title}
                   </p>
-                  <p className="mt-1 text-[13px] leading-relaxed text-ink/75 group-hover:text-white/90 transition-colors">{f.text}</p>
+                  <p className="mt-1 text-[13px] 2xl:text-[15px] 2xl:pl-8 leading-snug text-ink/75 group-hover:text-white/90 transition-colors">{f.text}</p>
                 </li>
               );
             })}
@@ -408,8 +387,8 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       <Testimonials items={content.testimonials.filter((t) => t.showOnHome).slice(0, 5)} reviews={reviews} onPlay={(t) => setMedia({ title: `${t.name}'s story`, videoUrl: t.videoUrl })} total={content.testimonials.length} />
 
       {/* ───────── Expert instructors ───────── */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 border-y border-grey3/60">
-        <div className="relative min-h-[360px] lg:min-h-[460px] bg-adred overflow-hidden">
+      <section className="grid grid-cols-1 lg:grid-cols-[44%_56%] border-y border-grey3/60">
+        <div className="relative min-h-[360px] lg:min-h-[520px] 2xl:min-h-[720px] bg-adred overflow-hidden">
           {content.instructors.background && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={content.instructors.background} alt="" aria-hidden loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
@@ -432,7 +411,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
             <button
               onClick={() => setMedia({ title: 'Meet our instructors', videoUrl: content.instructors.videoUrl })}
               aria-label="Play video: meet our instructors"
-              className="absolute left-[12%] lg:left-[24%] bottom-[12%] w-20 h-20 rounded-full bg-white flex items-center justify-center text-adred shadow-lift ring-4 ring-white/40 hover:scale-105 transition-transform"
+              className="absolute left-[12%] lg:left-[24%] bottom-[12%] w-20 h-20 2xl:w-24 2xl:h-24 rounded-full bg-adred flex items-center justify-center text-white shadow-lift ring-[6px] ring-white hover:brightness-110 hover:scale-105 transition-transform"
             >
               <Play className="w-8 h-8 ml-1 fill-current" />
             </button>
@@ -440,32 +419,32 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
             <Link
               href="/instructors"
               aria-label="Meet our instructors"
-              className="absolute left-[12%] lg:left-[24%] bottom-[12%] w-20 h-20 rounded-full bg-white flex items-center justify-center text-adred shadow-lift ring-4 ring-white/40 hover:scale-105 transition-transform"
+              className="absolute left-[12%] lg:left-[24%] bottom-[12%] w-20 h-20 2xl:w-24 2xl:h-24 rounded-full bg-adred flex items-center justify-center text-white shadow-lift ring-[6px] ring-white hover:brightness-110 hover:scale-105 transition-transform"
             >
               <Play className="w-8 h-8 ml-1 fill-current" />
             </Link>
           )}
         </div>
-        <div className="bg-grey2 px-6 sm:px-10 lg:pl-12 lg:pr-[max(2rem,calc((100vw-72rem)/2+2rem))] py-12 lg:py-14 flex flex-col justify-center">
-          <div className="max-w-xl">
-            <p className="text-xs sm:text-sm font-semibold">Research team</p>
-            <h2 className="mt-1.5 text-[28px] sm:text-[36px] lg:text-[40px] leading-[1.12] font-extrabold text-adblue">
+        <div className="bg-grey2 px-6 sm:px-10 lg:pl-12 lg:pr-[max(2rem,calc((100vw-1240px)/2))] 2xl:pl-12 py-12 lg:py-14 flex flex-col justify-center">
+          <div className="max-w-xl 2xl:max-w-[640px]">
+            <p className="text-xs sm:text-sm 2xl:text-[17px] font-medium">Research team</p>
+            <h2 className="mt-1.5 font-display text-[28px] sm:text-[36px] lg:text-[40px] 2xl:text-[46px] leading-[1.05] font-extrabold text-adblue">
               Learn From Our <br />
               <span className="text-adred">Expert Instructors</span>
             </h2>
-            <p className={`mt-3 text-[15px] leading-relaxed ${BODY}`}>
+            <p className={`mt-3 2xl:mt-5 text-[15px] 2xl:text-[17px] leading-relaxed ${BODY}`}>
               Learn from industry-experienced mentors through practical lessons, interactive live sessions, real-world projects and
               personalised guidance. Develop in-demand skills, build your portfolio and earn certificates that move your career forward.
             </p>
-            <p className="mt-6 text-[15px] font-bold text-adblue">Key Features &amp; Opportunities:</p>
+            <p className="mt-6 text-[15px] 2xl:text-[18px] font-bold text-adblue">Key Features &amp; Opportunities:</p>
             <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
               {INSTRUCTOR_POINTS.map((p) => (
-                <li key={p} className={`flex items-start gap-2 text-sm ${BODY}`}>
-                  <CheckCircle2 className="w-4 h-4 text-adblue shrink-0 mt-0.5" /> {p}
+                <li key={p} className={`flex items-start gap-2 text-sm 2xl:text-[15px] ${BODY}`}>
+                  <CheckCircle2 className="w-4 h-4 2xl:w-5 2xl:h-5 text-adblue shrink-0 mt-0.5" /> {p}
                 </li>
               ))}
             </ul>
-            <Link href="/instructors" className="mt-7 inline-flex items-center gap-1.5 h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
+            <Link href="/instructors" className="mt-7 inline-flex items-center gap-1.5 h-11 2xl:h-[52px] px-7 2xl:px-9 2xl:text-[18px] rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
               <Plus className="w-4 h-4" /> View All Instructors
             </Link>
           </div>
@@ -479,38 +458,42 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       <Plans />
 
       {/* ───────── Upcoming live classes ───────── */}
-      <section id="live-classes" className="py-16 lg:py-20 scroll-mt-20 border-t border-grey3/60">
-        <div className={WRAP}>
+      <section id="live-classes" className="relative pt-16 lg:pt-20 2xl:pt-24 scroll-mt-20 border-t border-grey3/60">
+        {/* The schedule sits in a white card that runs into the blue FAQ band, as in the design */}
+        <div className="absolute inset-x-0 bottom-0 h-16 2xl:h-24 bg-[#2a8fbd]" aria-hidden />
+        <div className={`${CARD} relative`}>
+          <div className="rounded-b-xl bg-white px-0 sm:px-4 2xl:px-20 pb-12 2xl:pb-16 shadow-[0_10px_20px_-10px_rgba(0,0,0,0.25)]">
           <SectionHead eyebrow="Programme schedule" blue="Upcoming" red="Live Classes & Events" text="Live classes run every week for batch students. Book your seat to join the next one." />
-          <div className="mt-10 space-y-5 max-w-4xl mx-auto">
-            {events.slice(0, 2).map((e) => <EventCard key={e.id} e={e} />)}
+          <div className="mt-10 2xl:mt-12 space-y-5 2xl:space-y-6 max-w-4xl xl:max-w-[1100px] 2xl:max-w-[1240px] mx-auto">
+            {events.slice(0, 2).map(eventCard)}
             {sessions === null ? (
               [1, 2].map((n) => <div key={n} className="h-40 rounded-lg skeleton" />)
             ) : sessions.length === 0 && events.length === 0 ? (
               <p className={`text-center text-[15px] ${BODY}`}>New live classes and events will be announced soon.</p>
             ) : (
-              sessions.slice(0, Math.max(0, 3 - Math.min(events.length, 2))).map((s) => <LiveEventCard key={s.id} s={s} />)
+              sessions.slice(0, Math.max(0, 3 - Math.min(events.length, 2))).map(sessionCard)
             )}
           </div>
           <div className="mt-8 text-center">
-            <Link href="/events" className="inline-flex items-center gap-1.5 h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
+            <Link href="/events" className="inline-flex items-center gap-1.5 h-11 2xl:h-[52px] px-7 2xl:px-9 2xl:text-[18px] rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
               <Plus className="w-4 h-4" /> View All Schedule
             </Link>
+          </div>
           </div>
         </div>
       </section>
 
       {/* ───────── FAQ + advisor ───────── */}
-      <section id="faq" className="bg-[#2a8fbd] py-14 scroll-mt-20">
-        <div className={WRAP}>
-          <div className="rounded-lg bg-white px-5 sm:px-10 py-10 grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10">
+      <section id="faq" className="bg-[#2a8fbd] pt-6 pb-14 2xl:pt-8 2xl:pb-20 scroll-mt-20">
+        <div className={CARD}>
+          <div className="rounded-lg bg-white px-5 sm:px-10 2xl:px-20 py-10 2xl:py-14 grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10 2xl:gap-16">
             <div>
-              <p className="text-xs sm:text-sm font-semibold">FAQ</p>
-              <h2 className="mt-1.5 text-[28px] sm:text-[36px] leading-[1.1] font-extrabold text-adblue">
+              <p className="text-xs sm:text-sm 2xl:text-[17px] font-medium">FAQ</p>
+              <h2 className="mt-1.5 font-display text-[28px] sm:text-[36px] 2xl:text-[46px] leading-[1.05] font-extrabold text-adblue">
                 Got Questions? <br />
                 <span className="text-adred">We Have Answers.</span>
               </h2>
-              <p className={`mt-3 text-[15px] leading-relaxed ${BODY}`}>
+              <p className={`mt-3 text-[15px] 2xl:text-[17px] leading-relaxed ${BODY}`}>
                 Still not sure? Leave your number and an admissions advisor will call or WhatsApp you, usually within one working day.
               </p>
               <div className="mt-6 rounded-lg border border-grey3 p-4">
@@ -533,15 +516,77 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
   );
 }
 
+/** Light bulb with rays (the design's benefit icon). */
+function BulbIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d="M32 4v6M10 12l4.5 4.5M54 12l-4.5 4.5M4 32h6M54 32h6M13 50l3.5-3M51 50l-3.5-3" />
+      <path d="M22 41c-3.8-3.2-6-7.6-6-12.5C16 19.9 23.2 14 32 14s16 5.9 16 14.5c0 4.9-2.2 9.3-6 12.5-1.7 1.4-2.5 3.2-2.5 5.2V48h-15v-1.8c0-2-.8-3.8-2.5-5.2Z" />
+      <path d="M26.5 48v4h11v-4M28 56h8M28.5 40l3.5-11 3.5 11M29.5 35h5" />
+    </svg>
+  );
+}
+
 /** Red-ring play button from the design. */
+/** Course categories, four at a time on computers (two on phones) with page dots, as in the design. */
+function CategoryPager({ categories }: { categories: { name: string; count: number }[] | null }) {
+  const [page, setPage] = useState(0);
+  const [perPage, setPerPage] = useState(4);
+  useEffect(() => {
+    const update = () => setPerPage(window.innerWidth < 1024 ? 2 : 4);
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+  if (categories && categories.length === 0) {
+    return <p className="mt-8 text-center text-[15px] text-white/90 py-6">Categories appear here as soon as courses are published.</p>;
+  }
+  const pages = categories ? Math.max(1, Math.ceil(categories.length / perPage)) : 1;
+  const current = Math.min(page, pages - 1);
+  const visible = categories ? categories.slice(current * perPage, current * perPage + perPage) : null;
+  return (
+    <>
+      <div className="mt-8 2xl:mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {visible
+          ? visible.map((c) => (
+              <Link
+                key={c.name}
+                href={`/courses?category=${encodeURIComponent(c.name)}`}
+                className="group rounded-md bg-white text-ink overflow-hidden flex flex-col shadow-[0_4px_10px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 transition-transform"
+              >
+                <div className="flex items-start justify-between gap-2 p-4 2xl:px-6 2xl:pt-6 2xl:pb-5">
+                  <div className="min-w-0">
+                    <h3 className={`font-display font-extrabold text-base sm:text-lg leading-[1.05] ${c.name.split(' ').some((w) => w.length > 10) ? 'text-[15px] 2xl:text-[23px]' : '2xl:text-[29px]'}`}>{c.name}</h3>
+                    <p className="mt-2 2xl:mt-4 text-[13px] 2xl:text-[20px] text-ink/80">{String(c.count).padStart(2, '0')} Course{c.count === 1 ? '' : 's'}</p>
+                  </div>
+                  {React.createElement(iconFor(c.name), { className: 'w-8 h-8 2xl:w-[64px] 2xl:h-[64px] text-adblue shrink-0', strokeWidth: 1.4 })}
+                </div>
+                <span className="mt-auto flex items-center gap-2 bg-grey1 px-4 2xl:px-6 py-2 2xl:py-3.5 text-[13px] 2xl:text-[15px] font-medium text-ink group-hover:bg-adred group-hover:text-white transition-colors">
+                  <ExternalLink className="w-3.5 h-3.5 2xl:w-5 2xl:h-5 text-adred group-hover:text-white" /> Start Learning
+                </span>
+              </Link>
+            ))
+          : Array.from({ length: perPage }, (_, i) => <div key={i} className="h-28 2xl:h-[205px] rounded-md bg-white/20 animate-pulse" />)}
+      </div>
+      {pages > 1 && (
+        <div className="mt-6 2xl:mt-10 flex justify-center gap-1.5">
+          {Array.from({ length: pages }, (_, i) => (
+            <button key={i} aria-label={`Show categories page ${i + 1}`} aria-current={i === current} onClick={() => setPage(i)} className={`h-1.5 2xl:h-2 w-8 2xl:w-9 rounded-full transition-colors ${i === current ? 'bg-sky-300' : 'bg-white/80 hover:bg-white'}`} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
 function PlayButton({ onClick, label, small = false }: { onClick: () => void; label: string; small?: boolean }) {
   return (
     <button
       onClick={onClick}
       aria-label={label}
-      className={`group shrink-0 rounded-full border-[3px] border-adred bg-white/90 flex items-center justify-center text-adred shadow-soft hover:scale-105 hover:bg-white transition-transform ${small ? 'w-20 h-20' : 'w-24 h-24 xl:w-28 xl:h-28'}`}
+      className={`group shrink-0 rounded-full border-[3px] border-adred bg-white/90 flex items-center justify-center text-adred shadow-soft hover:scale-105 hover:bg-white transition-transform ${small ? 'w-20 h-20' : 'w-32 h-32 2xl:w-[146px] 2xl:h-[146px] !border-[7px] 2xl:!border-[8px] !bg-transparent !shadow-none'}`}
     >
-      <Play className={`${small ? 'w-8 h-8' : 'w-10 h-10 xl:w-12 xl:h-12'} ml-1`} />
+      <Play className={`${small ? 'w-8 h-8' : 'w-14 h-14 2xl:w-[68px] 2xl:h-[68px]'} ml-1.5`} strokeWidth={small ? 2 : 2.4} />
     </button>
   );
 }
@@ -553,10 +598,10 @@ function Partners({ partners }: { partners: HomeContent['partners'] }) {
   const tile = (p: HomeContent['partners']['logos'][number], key: string) => {
     const img = (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={p.logo} alt={p.name} loading="lazy" className="max-h-12 max-w-full w-auto object-contain" />
+      <img src={p.logo} alt={p.name} loading="lazy" className="max-h-12 2xl:max-h-14 max-w-full w-auto object-contain" />
     );
     return (
-      <div key={key} className="h-20 w-44 shrink-0 rounded-md bg-white border border-grey3/60 flex items-center justify-center px-4" title={p.name}>
+      <div key={key} className="h-20 w-44 2xl:h-[90px] 2xl:w-[200px] shrink-0 rounded-md bg-white border border-grey3/60 flex items-center justify-center px-4" title={p.name}>
         {p.link ? (
           <a href={p.link} target={p.link.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="flex items-center justify-center w-full h-full">
             {img}
@@ -568,7 +613,7 @@ function Partners({ partners }: { partners: HomeContent['partners'] }) {
     );
   };
   return (
-    <section id="partners" className="bg-grey2 py-14 border-y border-grey3/60">
+    <section id="partners" className="bg-grey2 py-14 2xl:py-24 border-y border-grey3/60">
       <div className={WRAP}>
         <SectionHead
           eyebrow="Associate Guideline"
@@ -605,10 +650,10 @@ export function OfferBanner({ offer: given }: { offer?: HomeContent['offer'] }) 
   );
   return (
     <section className="relative">
-      <div className="absolute inset-x-0 top-0 h-1/2 bg-grey1" aria-hidden />
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-adblue" aria-hidden />
-      <div className={`${WRAP} relative py-10`}>
-        <p className={`text-sm mb-3 ${BODY}`}>Offer of the month</p>
+      <div className="absolute inset-x-0 top-0 h-[42%] bg-grey1" aria-hidden />
+      <div className="absolute inset-x-0 bottom-0 h-[58%] bg-adblue" aria-hidden />
+      <div className={`${WRAP} relative py-10 2xl:pt-12 2xl:pb-[88px]`}>
+        <p className={`text-sm 2xl:text-[17px] mb-3 2xl:mb-4 ${BODY}`}>Offer of the month</p>
         <div className="rounded-lg bg-white shadow-lift overflow-hidden">
           {offer.link ? (
             <a
@@ -645,15 +690,15 @@ function Testimonials({
     : reviews.map((r) => ({ id: r.id, name: r.student.name, photo: r.student.avatar || '', quote: r.comment, program: r.course.title, year: '', videoUrl: '', showOnHome: true }));
   if (cards.length === 0) return null;
   return (
-    <section id="testimonials" className="bg-grey2 py-16 lg:py-20 scroll-mt-20">
+    <section id="testimonials" className="bg-grey2 py-16 lg:py-20 2xl:py-24 scroll-mt-20">
       <div className={WRAP}>
         <SectionHead eyebrow="Testimonial" blue="Learners" red="Experience" text="Stories from learners who built their skills and careers with ADSIGN." />
-        <div className={`mt-10 ${cards.length > 3 ? 'flex gap-5 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 sm:mx-0 sm:px-0' : 'grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl mx-auto'}`}>
+        <div className={`mt-10 ${cards.length > 3 ? 'flex gap-5 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 sm:mx-0 sm:px-0' : 'grid grid-cols-1 sm:grid-cols-3 gap-5 2xl:gap-6'}`}>
           {cards.map((t, i) => <TestimonialCard key={t.id} t={t} blue={i % 3 === 1} onPlay={() => onPlay(t)} wide={cards.length > 3} />)}
         </div>
         {total > items.length && items.length > 0 && (
           <div className="mt-8 text-center">
-            <Link href="/testimonials" className="inline-flex items-center gap-1.5 h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
+            <Link href="/testimonials" className="inline-flex items-center gap-1.5 h-11 2xl:h-[52px] px-7 2xl:px-9 2xl:text-[18px] rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
               <Plus className="w-4 h-4" /> View All Stories
             </Link>
           </div>
@@ -666,12 +711,12 @@ function Testimonials({
 export function TestimonialCard({ t, blue, onPlay, wide = false }: { t: HomeContent['testimonials'][number]; blue: boolean; onPlay: () => void; wide?: boolean }) {
   const [first, ...rest] = t.name.split(' ');
   return (
-    <article className={`relative min-h-[400px] rounded-xl overflow-hidden p-5 flex flex-col text-white shadow-lift ${blue ? 'bg-adblue' : 'bg-[#3a3a3a]'} ${wide ? 'snap-start shrink-0 w-[80%] sm:w-[calc((100%-2.5rem)/3)]' : ''}`}>
-      <p className="relative z-10 text-[13px] leading-relaxed text-white/90">“{t.quote}”</p>
-      <p className="relative z-10 mt-4 font-display font-extrabold text-[32px] leading-none">{first}</p>
-      {rest.length > 0 && <p className="relative z-10 font-display font-extrabold text-[26px] leading-tight">{rest.join(' ')}</p>}
+    <article className={`relative min-h-[400px] lg:min-h-[480px] 2xl:min-h-[588px] rounded-xl overflow-hidden p-5 2xl:p-6 flex flex-col text-white shadow-lift ${blue ? 'bg-adblue' : 'bg-[#3a3a3a]'} ${wide ? 'snap-start shrink-0 w-[80%] sm:w-[calc((100%-2.5rem)/3)]' : ''}`}>
+      <p className="relative z-10 text-[13px] 2xl:text-[16px] leading-snug text-white/90">“{t.quote}”</p>
+      <p className="relative z-10 mt-4 font-display font-extrabold text-[32px] 2xl:text-[44px] leading-none">{first}</p>
+      {rest.length > 0 && <p className="relative z-10 font-display font-extrabold text-[26px] 2xl:text-[38px] leading-[0.95]">{rest.join(' ')}</p>}
       {(t.program || t.year) && (
-        <p className="relative z-10 mt-3 max-w-[48%] text-[13px] font-bold leading-snug">
+        <p className="relative z-10 mt-3 2xl:mt-5 max-w-[48%] text-[13px] 2xl:text-[18px] font-bold leading-snug">
           {t.program}
           {t.year && <span className="block">{t.year}</span>}
         </p>
@@ -740,14 +785,14 @@ function Showcase({ items, onOpen }: { items: HomeContent['creatives']; onOpen: 
           : 'aspect-square'
       : 'aspect-square';
   return (
-    <section id="showcase" className="py-16 lg:py-20 scroll-mt-20">
+    <section id="showcase" className="py-16 lg:py-20 2xl:py-24 scroll-mt-20">
       <div className={WRAP}>
         <SectionHead eyebrow="Portfolio" blue="Student" red="Project Showcase" text="Work our students create during their courses: illustrations, photography, video and design." />
-        <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="mt-10 2xl:mt-12 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 2xl:gap-5">
           {items.map((c, i) => <CreativeTile key={c.id} c={c} className={shape(i)} onOpen={onOpen} />)}
         </div>
         <div className="mt-8 text-center">
-          <Link href="/creatives" className="inline-flex items-center gap-1.5 h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
+          <Link href="/creatives" className="inline-flex items-center gap-1.5 h-11 2xl:h-[52px] px-7 2xl:px-9 2xl:text-[18px] rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
             <Plus className="w-4 h-4" /> View All Creatives
           </Link>
         </div>
@@ -823,15 +868,13 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 export function Plans() {
   const [term, setTerm] = useState<Record<string, 'annual' | 'twoYear'>>({});
   return (
-    <section id="plans" className="relative py-16 lg:py-20 scroll-mt-20 overflow-hidden border-t border-grey3/60">
+    <section id="plans" className="relative py-16 lg:py-20 2xl:py-24 scroll-mt-20 overflow-hidden border-t border-grey3/60">
       {/* low-poly blue backdrop from the design */}
-      <div
-        aria-hidden
-        className="absolute inset-x-0 top-40 bottom-24 bg-[linear-gradient(135deg,#dbeefa_0%,#7cc0ea_25%,#1f7fc4_50%,#9bd0f0_75%,#e6f4fc_100%)] opacity-80 [clip-path:polygon(0_8%,20%_0,45%_10%,70%_2%,100%_9%,100%_92%,75%_100%,50%_93%,25%_100%,0_91%)]"
-      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/site/home/plans-lowpoly.webp" alt="" aria-hidden loading="lazy" className="absolute inset-x-0 top-24 lg:top-32 w-full h-[calc(100%-10rem)] object-cover" />
       <div className={`${WRAP} relative`}>
         <SectionHead eyebrow="Membership" blue="Choose Your" red="Learning Plan" text="The right learning experience for every stage of your journey." />
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto">
+        <div className="mt-10 2xl:mt-14 grid grid-cols-1 md:grid-cols-3 gap-5 2xl:gap-7 max-w-5xl 2xl:max-w-[1240px] mx-auto">
           {PLANS.map((p) => {
             const t = term[p.name] || 'annual';
             const price = t === 'annual' ? p.annual : p.twoYear;
@@ -839,39 +882,39 @@ export function Plans() {
             return (
               <div key={p.name} className={`rounded-xl bg-white overflow-hidden shadow-lift flex flex-col ${p.highlight ? 'ring-2 ring-adblue md:-translate-y-2' : ''}`}>
                 <div className={`px-5 pt-4 text-center ${p.highlight ? 'bg-adblue text-white' : 'bg-grey3/70 text-ink'}`}>
-                  <h3 className="text-2xl font-bold">{p.name}</h3>
-                  <p className={`text-[11px] ${p.highlight ? 'text-white/85' : 'text-slate-400'}`}>{p.tagline}</p>
-                  <div className="mt-3 grid grid-cols-2 text-xs font-semibold" role="tablist" aria-label={`${p.name} plan length`}>
+                  <h3 className="font-display text-2xl 2xl:text-[34px] font-extrabold">{p.name}</h3>
+                  <p className={`text-[11px] 2xl:text-[14px] ${p.highlight ? 'text-white/85' : 'text-slate-400'}`}>{p.tagline}</p>
+                  <div className="mt-3 grid grid-cols-2 text-xs 2xl:text-[15px] font-semibold" role="tablist" aria-label={`${p.name} plan length`}>
                     {(['annual', 'twoYear'] as const).map((k) => (
                       <button
                         key={k}
                         role="tab"
                         aria-selected={t === k}
                         onClick={() => setTerm({ ...term, [p.name]: k })}
-                        className={`py-2 rounded-t-md transition-colors ${t === k ? (p.highlight ? 'bg-white text-adblue' : 'bg-white text-ink') : p.highlight ? 'text-white/70 hover:text-white' : 'text-slate-500 hover:text-ink'}`}
+                        className={`py-2 2xl:py-3 rounded-t-md transition-colors ${t === k ? (p.highlight ? 'bg-white text-adblue' : 'bg-white text-ink') : p.highlight ? 'text-white/70 hover:text-white' : 'text-slate-500 hover:text-ink'}`}
                       >
                         {k === 'annual' ? 'Annual' : '24 Months'}
                       </button>
                     ))}
                   </div>
                 </div>
-                <div className="px-5 pt-5 pb-6 flex-1 flex flex-col">
+                <div className="px-5 pt-5 pb-6 2xl:px-8 2xl:pt-7 2xl:pb-8 flex-1 flex flex-col">
                   <p className="flex items-baseline gap-3">
-                    <span className={`font-display font-extrabold text-4xl ${p.highlight ? 'text-adblue' : 'text-ink'}`}>{inr(price)}</span>
-                    <span className="font-display font-bold text-2xl text-grey3">{inr(other)}</span>
+                    <span className={`font-display font-extrabold text-4xl 2xl:text-[52px] ${p.highlight ? 'text-adblue' : 'text-ink'}`}>{inr(price)}</span>
+                    <span className="font-display font-bold text-2xl 2xl:text-[32px] text-grey3 line-through decoration-2">{inr(other)}</span>
                   </p>
                   <p className="text-[11px] text-slate-500">{t === 'annual' ? 'per year' : 'for 24 months'}</p>
-                  <p className="mt-4 text-sm font-bold text-adblue">{p.heading}</p>
-                  <ul className="mt-2 divide-y divide-grey3/70 text-[13px] text-ink/75 flex-1">
-                    {p.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2 py-2">
+                  <p className="mt-4 text-sm 2xl:text-[18px] font-bold text-adblue">{p.heading}</p>
+                  <ul className="mt-2 divide-y divide-grey3/70 text-[13px] 2xl:text-[16px] text-ink/75 flex-1">
+                    {p.features.map((f, fi) => (
+                      <li key={f} className={`flex items-center gap-2 py-2 2xl:py-3 ${p.name === 'Master' && fi > 0 ? 'text-ink/35' : ''}`}>
                         <CheckCircle2 className="w-3.5 h-3.5 text-adblue shrink-0" /> {f}
                       </li>
                     ))}
                   </ul>
                   <Link
                     href={`/subscribe?plan=${encodeURIComponent(p.name.toLowerCase())}&term=${t === 'annual' ? '12' : '24'}`}
-                    className={`mt-5 inline-flex items-center justify-center gap-1.5 h-11 rounded-md font-button font-bold transition-colors ${p.highlight ? 'bg-adblue text-white hover:brightness-110' : 'border border-adblue text-adblue hover:bg-adblue hover:text-white'}`}
+                    className={`mt-5 inline-flex items-center justify-center gap-1.5 h-11 2xl:h-14 2xl:text-[18px] rounded-md font-button font-bold transition-colors ${p.highlight ? 'bg-adblue text-white hover:brightness-110' : 'border border-adblue text-adblue hover:bg-adblue hover:text-white'}`}
                   >
                     {p.name === 'Master' && <LockIcon className="w-4 h-4" />} {p.name === 'Master' ? 'Unlock' : 'Choose'} {p.name}
                   </Link>
@@ -880,7 +923,7 @@ export function Plans() {
             );
           })}
         </div>
-        <p className="mt-4 max-w-5xl mx-auto text-right text-[11px]">
+        <p className="mt-4 max-w-5xl 2xl:max-w-[1240px] mx-auto text-right text-[11px] 2xl:text-[14px]">
           <Link href="/refund-policy" className="text-adred hover:underline">*Subscription Policy</Link>
         </p>
       </div>
@@ -888,50 +931,103 @@ export function Plans() {
   );
 }
 
-function LiveEventCard({ s }: { s: UpcomingSession }) {
-  const d = new Date(s.startsAt);
-  const end = new Date(d.getTime() + s.durationMinutes * 60000);
+/** Schedule row from the design: picture | category, "Live", title, summary, mode and place | date block, More Details, Book Your Seat. */
+function ScheduleCard({
+  image,
+  tag,
+  live,
+  title,
+  text,
+  mode,
+  place,
+  startsAt,
+  endsAt,
+  href,
+}: {
+  image?: string | null;
+  tag: string;
+  live: boolean;
+  title: string;
+  text: string;
+  mode: string;
+  place?: string | null;
+  startsAt: string;
+  endsAt: string;
+  href: string;
+}) {
+  const d = new Date(startsAt);
   const time = (x: Date) => x.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-[170px_1fr_150px] gap-4 rounded-lg bg-grey2 border border-grey3/70 p-3 shadow-[0_2px_10px_rgba(15,23,42,0.06)]">
-      <div className="aspect-[16/10] sm:aspect-auto rounded-md overflow-hidden bg-adblue">
-        {s.course.thumbnail && (
+    <div className="grid grid-cols-1 sm:grid-cols-[170px_1fr_150px] xl:grid-cols-[230px_1fr_200px] 2xl:grid-cols-[280px_1fr_216px] gap-4 2xl:gap-6 rounded-lg bg-grey2 border border-grey3/70 p-3 2xl:p-4 shadow-[0_2px_10px_rgba(15,23,42,0.06)]">
+      <div className="aspect-[16/10] sm:aspect-auto sm:min-h-[150px] 2xl:min-h-[260px] rounded-md overflow-hidden bg-adblue">
+        {image && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={s.course.thumbnail} alt="" className="w-full h-full object-cover" />
+          <img src={image} alt="" loading="lazy" className="w-full h-full object-cover" />
         )}
       </div>
       <div className="min-w-0 py-1 flex flex-col">
-        <p className="flex items-center gap-2 text-[11px]">
-          <span className="rounded-full bg-adblue px-2.5 py-0.5 font-semibold text-white">{s.course.category}</span>
-          <span className="font-bold text-adred">Live</span>
+        <p className="flex items-center gap-2 text-[11px] 2xl:text-[14px]">
+          <span className="rounded-full bg-adblue px-2.5 2xl:px-4 py-0.5 font-semibold text-white truncate">{tag}</span>
+          {live && <span className="font-bold text-adred 2xl:text-[19px]">Live</span>}
         </p>
-        <h3 className="mt-2 text-lg font-bold leading-snug text-ink line-clamp-2">{s.title}</h3>
-        <p className="mt-1 text-xs text-slate-400 line-clamp-2">
-          {s.course.title}
-          {s.course.instructor?.name ? ` · with ${s.course.instructor.name}` : ''}
-        </p>
-        <p className="mt-auto pt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-400">
-          <span className="inline-flex items-center gap-1"><Video className="w-3.5 h-3.5" /> Online</span>
-          <span className="inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {s.batchName}</span>
-        </p>
-        <span className="mt-3 block h-1 rounded-full bg-adblue" aria-hidden />
+        <h3 className="mt-2 font-display text-lg xl:text-[22px] 2xl:text-[27px] font-bold leading-tight text-ink line-clamp-2">{title}</h3>
+        <p className="mt-1 2xl:mt-2 text-xs 2xl:text-[16px] text-slate-500 line-clamp-3">{text}</p>
+        <div className="mt-auto pt-3">
+          <p className="flex flex-wrap gap-x-10 gap-y-1 rounded-t-md bg-white px-4 py-2 2xl:py-3 text-xs 2xl:text-[18px] text-ink/85 shadow-[0_-2px_8px_rgba(15,23,42,0.05)]">
+            <span className="inline-flex items-center gap-1.5">{mode === 'Online' ? <Video className="w-3.5 h-3.5 2xl:w-4 2xl:h-4" /> : <MapPin className="w-3.5 h-3.5 2xl:w-4 2xl:h-4" />} {mode}</span>
+            {place && <span>Live from: {place}</span>}
+          </p>
+          <span className="block h-1.5 rounded-b bg-adblue" aria-hidden />
+        </div>
       </div>
-      <div className="grid grid-cols-[auto_1fr] sm:flex sm:flex-col items-center gap-3 sm:gap-2 sm:justify-center">
-        <div className="rounded-md bg-adblue text-white text-center px-4 py-2 sm:w-full">
-          <p className="font-display font-extrabold text-4xl leading-none">{d.toLocaleDateString('en-IN', { day: '2-digit', timeZone: 'Asia/Kolkata' })}</p>
-          <p className="text-sm font-semibold">{d.toLocaleDateString('en-IN', { month: 'long', timeZone: 'Asia/Kolkata' })}</p>
+      <div className="grid grid-cols-[auto_1fr] sm:flex sm:flex-col items-center gap-3 sm:gap-2 sm:justify-center sm:border-l sm:border-grey3 sm:pl-4">
+        <div className="rounded-md bg-adblue text-white text-center px-4 py-2 2xl:py-3 sm:w-full">
+          <p className="font-display font-extrabold text-4xl 2xl:text-[80px] leading-none">{d.toLocaleDateString('en-IN', { day: '2-digit', timeZone: 'Asia/Kolkata' })}</p>
+          <p className="text-sm 2xl:text-[26px] font-semibold">{d.toLocaleDateString('en-IN', { month: 'long', timeZone: 'Asia/Kolkata' })}</p>
         </div>
-        <div className="text-[11px] text-slate-500 sm:text-center">
-          <p className="inline-flex items-center gap-1"><Clock3 className="w-3 h-3" /> {time(d)} – {time(end)}</p>
-          <p className="inline-flex items-center gap-1"><CalendarDays className="w-3 h-3" /> {d.toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' })}</p>
+        <div className="text-[11px] 2xl:text-[16px] text-ink/80 sm:text-center">
+          <p className="inline-flex items-center gap-1 font-semibold text-adblue"><Clock3 className="w-3 h-3 2xl:w-4 2xl:h-4" /> {time(d)} – {time(new Date(endsAt))}</p>
+          <p className="flex sm:justify-center items-center gap-1"><CalendarDays className="w-3 h-3 2xl:w-4 2xl:h-4" /> {d.toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' })}</p>
+          <Link href={href} className="mt-1 inline-block font-medium text-ink hover:text-adblue hover:underline">More Details</Link>
         </div>
-        <Link href={`/courses/${s.course.slug}`} className="col-span-2 w-full inline-flex items-center justify-center h-10 px-4 rounded-md bg-adblue text-white text-sm font-button font-bold hover:brightness-110">
+        <Link href={href} className="col-span-2 w-full inline-flex items-center justify-center h-10 2xl:h-[52px] px-4 rounded-md bg-adblue text-white text-sm 2xl:text-[18px] font-button font-bold hover:brightness-110">
           Book Your Seat
         </Link>
       </div>
     </div>
   );
 }
+
+const eventCard = (e: PublicEvent) => (
+  <ScheduleCard
+    key={e.id}
+    image={e.coverImage}
+    tag={e.typeLabel}
+    live={e.mode !== 'OFFLINE'}
+    title={e.title}
+    text={e.summary}
+    mode={e.mode === 'ONLINE' ? 'Online' : e.mode === 'HYBRID' ? 'In person + online' : 'In person'}
+    place={e.mode === 'ONLINE' ? null : e.venue}
+    startsAt={e.startsAt}
+    endsAt={e.endsAt}
+    href={`/events/${e.slug}`}
+  />
+);
+
+const sessionCard = (s: UpcomingSession) => (
+  <ScheduleCard
+    key={s.id}
+    image={s.course.thumbnail}
+    tag={s.course.category}
+    live
+    title={s.title}
+    text={`${s.course.title}${s.course.instructor?.name ? ` · with ${s.course.instructor.name}` : ''} · ${s.batchName}`}
+    mode="Online"
+    startsAt={s.startsAt}
+    endsAt={new Date(new Date(s.startsAt).getTime() + s.durationMinutes * 60000).toISOString()}
+    href={`/courses/${s.course.slug}`}
+  />
+);
 
 function Faq() {
   const [open, setOpen] = useState(0);
@@ -942,12 +1038,12 @@ function Faq() {
           <button
             onClick={() => setOpen(open === i ? -1 : i)}
             aria-expanded={open === i}
-            className="w-full flex items-center justify-between gap-4 py-4 text-left text-sm font-bold text-adblue"
+            className="w-full flex items-center justify-between gap-4 py-4 2xl:py-5 text-left text-sm 2xl:text-[18px] font-bold text-adblue"
           >
             {f.q}
             {open === i ? <Minus className="w-4 h-4 shrink-0" /> : <Plus className="w-4 h-4 shrink-0" />}
           </button>
-          {open === i && <p className="pb-4 -mt-1 text-sm leading-relaxed text-ink/75 animate-fade-in">{f.a}</p>}
+          {open === i && <p className="pb-4 -mt-1 text-sm 2xl:text-[16px] leading-relaxed text-ink/75 animate-fade-in">{f.a}</p>}
         </li>
       ))}
     </ul>

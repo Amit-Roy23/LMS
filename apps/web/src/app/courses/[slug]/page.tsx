@@ -9,7 +9,7 @@ import { Navbar } from '../../../components/common/navbar';
 import { Footer } from '../../../components/common/footer';
 import { formatPrice, formatDurationShort } from '../../../components/course/course-card';
 import { apiClient } from '../../../lib/api';
-import { useSiteConfig, contactFrom, whatsappLink } from '../../../lib/site-config';
+import { ConnectBand } from '../../../components/common/connect-band';
 import {
   Award,
   BookOpen,
@@ -32,10 +32,6 @@ import {
   QrCode,
   ClipboardCheck,
   BadgeCheck,
-  Phone,
-  Mail,
-  MessageCircle,
-  AtSign,
   Minus,
   Plus,
   Lock,
@@ -63,21 +59,21 @@ function InfoAccordion({ title, intro, points, defaultOpen = true }: { title: st
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="w-full flex items-center justify-between gap-3 bg-adblue px-4 py-3 text-left text-sm font-button font-bold text-white"
+        className="w-full flex items-center justify-between gap-3 bg-adblue px-4 2xl:px-7 py-3 2xl:py-4 text-left text-sm 2xl:text-[18px] font-button font-bold text-white"
       >
         <span className="flex items-center gap-2">
-          <BadgeCheck className="w-5 h-5" /> {title}
+          <BadgeCheck className="w-5 h-5 2xl:w-7 2xl:h-7" /> {title}
         </span>
         {open ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
       </button>
       {open && (
-        <div className="px-5 py-5 sm:px-8 bg-white">
-          {intro && <p className="text-xs sm:text-sm leading-relaxed text-slate-400 whitespace-pre-line">{intro}</p>}
+        <div className="px-5 py-5 sm:px-8 2xl:px-12 2xl:py-8 bg-white">
+          {intro && <p className="text-xs sm:text-sm 2xl:text-[16px] leading-relaxed text-ink/70 whitespace-pre-line">{intro}</p>}
           {points && points.length > 0 && (
             <ul className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3 ${intro ? 'mt-5' : ''}`}>
               {points.map((p) => (
-                <li key={p} className="flex items-start gap-2 text-xs text-slate-400">
-                  <CheckCircle2 className="w-4 h-4 text-adblue shrink-0" /> {p}
+                <li key={p} className="flex items-start gap-2 text-xs 2xl:text-[15px] text-ink/75">
+                  <CheckCircle2 className="w-4 h-4 2xl:w-5 2xl:h-5 text-adblue shrink-0" /> {p}
                 </li>
               ))}
             </ul>
@@ -91,7 +87,6 @@ function InfoAccordion({ title, intro, points, defaultOpen = true }: { title: st
 export default function CourseDetailPage() {
   const params = useParams();
   const slug = (params?.slug as string) || '';
-  const contact = contactFrom(useSiteConfig().settings);
 
   const [course, setCourse] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -204,7 +199,7 @@ export default function CourseDetailPage() {
         type="button"
         disabled={!stats.previewLesson}
         onClick={() => stats.previewLesson && setPreview({ title: stats.previewLesson.title, videoUrl: stats.previewLesson.videoUrl })}
-        className="group relative block w-full aspect-video bg-grey1 overflow-hidden disabled:cursor-default"
+        className="group relative block w-full aspect-video 2xl:aspect-[410/235] bg-grey1 overflow-hidden disabled:cursor-default"
         aria-label={stats.previewLesson ? 'Watch the free preview' : undefined}
       >
         {course.thumbnail && (
@@ -220,33 +215,33 @@ export default function CourseDetailPage() {
           </span>
         )}
       </button>
-      <div className="p-5 space-y-3">
+      <div className="p-5 2xl:px-6 2xl:pb-7 space-y-3">
         <div>
-          <p className="text-[11px] text-slate-400">Get the individual course at</p>
-          <p className="font-display font-extrabold text-3xl text-adred leading-tight">{course.price ? formatPrice(course.price, course.currency) : 'FREE'}</p>
-          {course.price > 0 && <p className="text-[11px] text-slate-500">One-time payment · GST included</p>}
+          <p className="text-[11px] 2xl:text-[14px] text-ink/70">Get the individual course at</p>
+          <p className="font-display font-extrabold text-3xl 2xl:text-[34px] text-adred leading-tight">{course.price ? formatPrice(course.price, course.currency) : 'FREE'}</p>
+          {course.price > 0 && <p className="text-[11px] 2xl:text-[13px] text-slate-500">One-time payment · GST included</p>}
         </div>
         {hasLive && !course.isEnrolled && (
-          <label className="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
+          <label className="flex items-center gap-2 text-xs 2xl:text-[14px] font-medium text-ink cursor-pointer">
             <input type="checkbox" checked={wantsLive} onChange={(e) => setWantsLive(e.target.checked)} className="w-4 h-4 accent-[#0064ae]" />
             Live classes available at {formatPrice(livePrice, course.currency)}
           </label>
         )}
         <Link
           href={wantsLive ? `/contact?topic=${encodeURIComponent(`the live batch of ${course.title}`)}` : enrollHref}
-          className="flex items-center justify-center h-11 rounded-md bg-adblue text-white text-sm font-button font-bold hover:brightness-110"
+          className="flex items-center justify-center h-11 2xl:h-12 rounded-md bg-adblue text-white text-sm 2xl:text-[17px] font-button font-bold hover:brightness-110"
         >
           {course.isEnrolled ? 'Continue learning' : wantsLive ? 'Book a live batch seat' : 'Enrol Now'}
         </Link>
-        <a href="#ask" className="flex items-center justify-center h-11 rounded-md border border-adblue text-adblue text-sm font-button font-bold hover:bg-adblue hover:text-white transition-colors">
+        <a href="#ask" className="flex items-center justify-center h-11 2xl:h-12 rounded-md border border-adblue text-adblue text-sm 2xl:text-[17px] font-button font-bold hover:bg-adblue hover:text-white transition-colors">
           Ask an advisor
         </a>
         <div className="pt-2">
-          <p className="text-sm font-bold text-adblue">Course includes</p>
+          <p className="text-sm 2xl:text-[17px] font-bold text-adblue">Course includes</p>
           <ul className="mt-2 space-y-2">
             {includes.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-2.5 text-xs text-slate-400">
-                <Icon className="w-4 h-4 text-ink shrink-0" strokeWidth={1.6} /> {label}
+              <li key={label} className="flex items-center gap-2.5 text-xs 2xl:text-[15px] text-ink/75">
+                <Icon className="w-4 h-4 2xl:w-5 2xl:h-5 text-ink shrink-0" strokeWidth={1.6} /> {label}
               </li>
             ))}
           </ul>
@@ -256,8 +251,8 @@ export default function CourseDetailPage() {
   );
 
   const AskCard = (
-    <div id="ask" className="rounded-lg bg-white border border-grey3 shadow-lift p-5 scroll-mt-24">
-      <p className="text-sm font-bold text-ink">Questions about this course?</p>
+    <div id="ask" className="rounded-lg bg-white border border-grey3 shadow-lift p-5 2xl:p-6 scroll-mt-24">
+      <p className="text-sm 2xl:text-[16px] font-bold text-ink">Questions about this course?</p>
       <p className="text-[11px] text-slate-500 mb-3">Leave your number and an advisor will call you.</p>
       <EnquiryForm courseId={course.id} courseTitle={course.title} source="COURSE_PAGE" compact />
     </div>
@@ -268,32 +263,30 @@ export default function CourseDetailPage() {
       <Navbar />
 
       {/* Dark header */}
-      <section className="relative bg-[#1d232c] text-white overflow-hidden">
-        {course.thumbnail && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={course.thumbnail} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm scale-105" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#1d232c] via-[#1d232c]/90 to-[#1d232c]/40" aria-hidden />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 lg:pb-14">
-          <div className="lg:max-w-[calc(100%-360px)]">
-            <nav className="text-xs text-white/75" aria-label="Breadcrumb">
+      <section className="relative bg-[#2b2b2b] text-white overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/site/courses/hero-bg.webp" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/35 to-black/10" aria-hidden />
+        <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 2xl:pt-16 pb-10 lg:pb-14 2xl:pb-5 2xl:min-h-[680px] 2xl:flex 2xl:flex-col">
+          <div className="lg:max-w-[calc(100%-360px)] 2xl:max-w-[820px] 2xl:flex-1 2xl:flex 2xl:flex-col">
+            <nav className="text-xs 2xl:text-[15px] text-white/80" aria-label="Breadcrumb">
               <Link href="/" className="hover:text-white">Home</Link> › <Link href="/courses" className="hover:text-white">Courses</Link> ›{' '}
               <Link href={`/courses?category=${encodeURIComponent(course.category)}`} className="font-semibold text-white hover:underline">{course.category}</Link>
             </nav>
-            <h1 className="mt-5 text-[30px] sm:text-[40px] leading-[1.1] font-extrabold text-white">{course.title}</h1>
-            <p className="mt-4 text-sm leading-relaxed text-white/85 max-w-2xl">{course.description}</p>
-            <dl className="mt-6 space-y-1 text-xs text-white/80">
+            <h1 className="mt-5 2xl:mt-7 font-display text-[30px] sm:text-[40px] 2xl:text-[56px] leading-[1.1] font-extrabold text-white 2xl:max-w-[700px]">{course.title}</h1>
+            <p className="mt-4 2xl:mt-5 text-sm 2xl:text-[18px] leading-relaxed text-white/90 max-w-2xl 2xl:max-w-[700px]">{course.description}</p>
+            <dl className="mt-6 2xl:mt-auto 2xl:pt-10 space-y-1 text-xs 2xl:text-[15px] text-white/85">
               <div><dt className="inline">Created by: </dt><dd className="inline font-semibold text-white">{instructor?.name || 'Adsign Team'}</dd></div>
               <div><dt className="inline">Last updated on: </dt><dd className="inline font-semibold text-white">{updated}</dd></div>
               <div><dt className="inline">Language: </dt><dd className="inline font-semibold text-white">{course.language || 'English'}</dd></div>
             </dl>
-            <div className="mt-6 grid grid-cols-3 sm:grid-cols-5 rounded-md overflow-hidden bg-white text-ink shadow-lift">
+            <div className="mt-6 2xl:mt-5 grid grid-cols-3 sm:grid-cols-5 rounded-md overflow-hidden bg-white text-ink shadow-lift">
               {headerStats.map(({ icon: Icon, value, label, featured, stars }) => (
-                <div key={label} className={`flex flex-col items-center justify-center text-center px-2 py-3 border-r border-grey3 last:border-r-0 ${featured ? 'bg-adblue text-white' : ''}`}>
-                  <Icon className={`w-5 h-5 ${featured ? 'text-white' : 'text-slate-500'}`} strokeWidth={1.6} />
-                  <p className="mt-1 text-sm font-bold leading-none">{value}</p>
+                <div key={label} className={`flex flex-col items-center justify-center text-center px-2 py-3 2xl:py-4 border-r border-grey3 last:border-r-0 ${featured ? 'bg-adblue text-white' : ''}`}>
+                  <Icon className={`w-5 h-5 2xl:w-7 2xl:h-7 ${featured ? 'text-white' : 'text-slate-500'}`} strokeWidth={1.6} />
+                  <p className="mt-1 text-sm 2xl:text-[21px] font-bold leading-none">{value}</p>
                   {stars != null && <Stars value={Number(stars)} size="w-3 h-3" />}
-                  <p className={`text-[10px] ${featured ? 'text-white/85' : 'text-adblue'}`}>{label}</p>
+                  <p className={`text-[10px] 2xl:text-[13px] ${featured ? 'text-white/85' : 'text-adblue'}`}>{label}</p>
                 </div>
               ))}
             </div>
@@ -301,26 +294,26 @@ export default function CourseDetailPage() {
         </div>
       </section>
 
-      <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-12 grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8">
+      <main className="max-w-[1304px] mx-auto w-full px-4 sm:px-6 lg:px-8 pb-12 grid grid-cols-1 lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_360px] 2xl:grid-cols-[1fr_410px] gap-8 2xl:gap-5">
         {/* Right column: purchase card (overlaps the header on desktop) + enquiry */}
-        <aside className="lg:order-2 lg:-mt-[300px] space-y-5 relative z-10 pt-6 lg:pt-0">
+        <aside className="lg:order-2 lg:-mt-[300px] 2xl:-mt-[236px] space-y-5 relative z-10 pt-6 lg:pt-0">
           <div className="lg:sticky lg:top-24 space-y-5">
             {PurchaseCard}
             <div className="hidden lg:block">{AskCard}</div>
           </div>
         </aside>
 
-        <div className="lg:order-1 min-w-0 space-y-10 pt-2 lg:pt-10">
+        <div className="lg:order-1 min-w-0 space-y-10 2xl:space-y-12 pt-2 lg:pt-10 2xl:pt-12">
           {/* What you'll learn */}
           {outcomes.length > 0 && (
             <section>
-              <h2 className="text-[26px] sm:text-[32px] font-extrabold text-adblue">
+              <h2 className="font-display text-[26px] sm:text-[32px] 2xl:text-[40px] font-extrabold text-adblue">
                 What <span className="text-adred">you&apos;ll learn?</span>
               </h2>
-              <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 rounded-md border border-grey3 bg-grey2 p-5 sm:p-6">
+              <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 2xl:gap-x-8 gap-y-3 2xl:gap-y-4 rounded-md border border-grey3 bg-grey2 p-5 sm:p-6 2xl:p-8">
                 {outcomes.map((p) => (
-                  <li key={p} className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-400">
-                    <CheckCircle2 className="w-4 h-4 text-adblue shrink-0 mt-px" /> {p}
+                  <li key={p} className="flex items-start gap-2.5 text-xs 2xl:text-[15px] leading-relaxed text-ink/75">
+                    <CheckCircle2 className="w-4 h-4 2xl:w-5 2xl:h-5 text-adblue shrink-0 mt-px" /> {p}
                   </li>
                 ))}
               </ul>
@@ -329,10 +322,10 @@ export default function CourseDetailPage() {
 
           {/* Curriculum */}
           <section>
-            <h2 className="text-[26px] sm:text-[32px] font-extrabold text-adblue">
+            <h2 className="font-display text-[26px] sm:text-[32px] 2xl:text-[40px] font-extrabold text-adblue">
               Course <span className="text-adred">Curriculum</span>
             </h2>
-            <p className="text-xs text-slate-400">Modules unlock one after another as you complete each checkpoint.</p>
+            <p className="text-xs 2xl:text-[16px] text-ink/70">Modules unlock one after another as you complete each checkpoint.</p>
             <div className="mt-4 space-y-3">
               {(course.modules || []).map((m: any, idx: number) => {
                 const open = !!expanded[m.id];
@@ -351,19 +344,19 @@ export default function CourseDetailPage() {
                       type="button"
                       onClick={() => setExpanded({ ...expanded, [m.id]: !open })}
                       aria-expanded={open}
-                      className="w-full flex items-center gap-3 bg-grey2 px-3 py-2.5 text-left hover:bg-adblue/5"
+                      className="w-full flex items-center gap-3 2xl:gap-4 bg-grey2 px-3 py-2.5 2xl:py-3 text-left hover:bg-adblue/5"
                     >
-                      <span className="w-10 h-10 shrink-0 rounded border border-grey3 bg-white flex items-center justify-center font-display font-extrabold text-xl text-grey3">{pad(idx + 1)}</span>
+                      <span className="w-10 h-10 2xl:w-12 2xl:h-12 shrink-0 rounded border border-grey3 bg-white flex items-center justify-center font-display font-extrabold text-xl 2xl:text-[28px] text-grey3">{pad(idx + 1)}</span>
                       <span className="flex-1 min-w-0">
-                        <span className="block text-sm font-bold text-adblue">{m.title}</span>
-                        <span className="block text-[11px] text-slate-500">{meta.join(' · ')}</span>
+                        <span className="block text-sm 2xl:text-[19px] font-bold text-adblue">{m.title}</span>
+                        <span className="block text-[11px] 2xl:text-[14px] text-slate-500">{meta.join(' · ')}</span>
                       </span>
                       {open ? <ChevronUp className="w-5 h-5 text-adblue shrink-0" /> : <ChevronDown className="w-5 h-5 text-adblue shrink-0" />}
                     </button>
                     {open && (
                       <ul className="divide-y divide-grey3 bg-white">
                         {lessons.map((l: any) => (
-                          <li key={l.id} className="flex items-center gap-3 px-4 py-2.5 text-xs">
+                          <li key={l.id} className="flex items-center gap-3 px-4 py-2.5 2xl:py-3 text-xs 2xl:text-[14px]">
                             <PlayCircle className="w-4 h-4 text-ink shrink-0" strokeWidth={1.6} />
                             <span className="flex-1 min-w-0 truncate text-ink">{l.title}</span>
                             {l.isPreview && l.videoUrl ? (
@@ -377,13 +370,13 @@ export default function CourseDetailPage() {
                           </li>
                         ))}
                         {m.assignment && (
-                          <li className="flex items-center gap-3 px-4 py-2.5 text-xs">
+                          <li className="flex items-center gap-3 px-4 py-2.5 2xl:py-3 text-xs 2xl:text-[14px]">
                             <ClipboardList className="w-4 h-4 text-ink shrink-0" strokeWidth={1.6} />
                             <span className="text-ink">Assignment: {m.assignment.title}</span>
                           </li>
                         )}
                         {m.quiz && (
-                          <li className="flex items-center gap-3 px-4 py-2.5 text-xs">
+                          <li className="flex items-center gap-3 px-4 py-2.5 2xl:py-3 text-xs 2xl:text-[14px]">
                             <HelpCircle className="w-4 h-4 text-adred shrink-0" strokeWidth={1.6} />
                             <span><span className="font-bold text-adred">Quiz</span> : {m.quiz.title}</span>
                           </li>
@@ -398,8 +391,8 @@ export default function CourseDetailPage() {
                 <div className="flex flex-wrap items-center gap-4 rounded-md border border-grey3 bg-grey2 px-4 py-3">
                   <Trophy className="w-9 h-9 text-adblue shrink-0" strokeWidth={1.5} />
                   <div>
-                    <p className="text-sm font-bold text-adblue">Certifications</p>
-                    <p className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-slate-500">
+                    <p className="text-sm 2xl:text-[19px] font-bold text-adblue">Certifications</p>
+                    <p className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-[11px] 2xl:text-[14px] text-slate-500">
                       {certificationItems.map(({ icon: Icon, label }) => (
                         <span key={label} className="inline-flex items-center gap-1">
                           <Icon className="w-3.5 h-3.5 text-adblue" /> {label}
@@ -415,7 +408,7 @@ export default function CourseDetailPage() {
       </main>
 
       {/* Full-width accordions */}
-      <section className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-14 space-y-4">
+      <section className="max-w-[1304px] mx-auto w-full px-4 sm:px-6 lg:px-8 pb-14 2xl:pb-20 space-y-4 2xl:space-y-5">
         <InfoAccordion title="Requirements" intro="What you need before you start. Everything else is taught in the course." points={course.requirements} />
         <InfoAccordion title="Who this course is for" intro="This course is a good fit if you are one of these learners." points={course.audience} />
         <InfoAccordion title="About this course" intro={course.description} defaultOpen={false} />
@@ -424,45 +417,45 @@ export default function CourseDetailPage() {
 
       {/* Instructor + reviews */}
       <section className="grid grid-cols-1 lg:grid-cols-2">
-        <div className="bg-adblue text-white px-6 sm:px-12 py-12 lg:pl-[max(3rem,calc((100vw-72rem)/2+2rem))]">
+        <div className="bg-adblue text-white px-6 sm:px-12 py-12 lg:pl-[max(3rem,calc((100vw-1240px)/2))] 2xl:py-16">
           <div className="flex items-center gap-5">
             {instructorAvatar ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={instructorAvatar} alt={instructor?.name || ''} className="w-24 h-24 rounded object-cover ring-4 ring-white/20" />
+              <img src={instructorAvatar} alt={instructor?.name || ''} className="w-24 h-24 2xl:w-[150px] 2xl:h-[150px] rounded object-cover ring-4 ring-white/20" />
             ) : (
               <span className="w-24 h-24 rounded bg-white/15 flex items-center justify-center font-display font-extrabold text-4xl">
                 {(instructor?.name || 'A').replace(/^(Prof\.|Dr\.)\s*/, '').charAt(0)}
               </span>
             )}
             <div>
-              <p className="font-display font-extrabold text-2xl sm:text-3xl leading-tight">{instructor?.name || 'Adsign Team'}</p>
-              {profile?.headline && <p className="mt-1 text-xs text-white/85">{profile.headline}</p>}
+              <p className="font-display font-extrabold text-2xl sm:text-3xl 2xl:text-[44px] leading-tight">{instructor?.name || 'Adsign Team'}</p>
+              {profile?.headline && <p className="mt-1 text-xs 2xl:text-[15px] text-white/85">{profile.headline}</p>}
             </div>
           </div>
-          {profile?.bio && <p className="mt-5 text-sm leading-relaxed text-white/90 line-clamp-4 max-w-md">{profile.bio}</p>}
+          {profile?.bio && <p className="mt-5 text-sm 2xl:text-[16px] leading-relaxed text-white/90 line-clamp-4 max-w-md 2xl:max-w-[520px]">{profile.bio}</p>}
           {profile?.isPublic && profile.slug && (
             <Link href={`/instructors/${profile.slug}`} className="mt-6 inline-flex items-center h-10 px-6 rounded-md bg-white text-adblue text-sm font-button font-bold hover:bg-grey1">
               Visit Profile
             </Link>
           )}
         </div>
-        <div className="bg-grey1 px-6 sm:px-12 py-12">
-          <p className="text-xs font-semibold">Testimonial</p>
-          <h2 className="text-[28px] sm:text-[32px] font-extrabold text-adblue">
+        <div className="bg-grey1 px-6 sm:px-12 2xl:px-16 py-12 2xl:py-16">
+          <p className="text-xs 2xl:text-[16px] font-medium">Testimonial</p>
+          <h2 className="font-display text-[28px] sm:text-[32px] 2xl:text-[40px] font-extrabold text-adblue">
             Student <span className="text-adred">Reviews</span>
           </h2>
           {course.feedbacks?.length > 0 ? (
-            <div className="mt-5 space-y-4 max-w-md">
+            <div className="mt-5 space-y-4 max-w-md 2xl:max-w-[560px]">
               {course.feedbacks.slice(0, 2).map((f: any) => (
                 <figure key={f.id} className="rounded-md bg-white p-5 shadow-soft">
                   <div className="flex items-center gap-3">
                     <span className="w-11 h-11 rounded-full bg-adblue/10 text-adblue font-bold flex items-center justify-center">{f.student?.name?.charAt(0)}</span>
                     <div>
-                      <figcaption className="text-sm font-bold text-ink">{f.student?.name}</figcaption>
+                      <figcaption className="text-sm 2xl:text-[17px] font-bold text-ink">{f.student?.name}</figcaption>
                       <Stars value={f.rating} />
                     </div>
                   </div>
-                  {f.comment && <blockquote className="mt-3 text-xs leading-relaxed text-slate-400">{f.comment}</blockquote>}
+                  {f.comment && <blockquote className="mt-3 text-xs 2xl:text-[15px] leading-relaxed text-ink/70">{f.comment}</blockquote>}
                 </figure>
               ))}
             </div>
@@ -472,38 +465,7 @@ export default function CourseDetailPage() {
         </div>
       </section>
 
-      {/* Connect band */}
-      <section className="relative bg-[#15191f] text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(40%_80%_at_75%_50%,rgba(220,41,12,0.35)_0%,transparent_70%)]" aria-hidden />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 flex flex-col md:flex-row md:items-center justify-between gap-8">
-          <div>
-            <p className="text-sm text-white/80">For further queries</p>
-            <p className="font-display font-extrabold text-3xl sm:text-4xl">Please connect us</p>
-            <a
-              href={contact.whatsapp ? whatsappLink(contact.whatsapp, `Hi, I have a question about ${course.title}.`) : '#ask'}
-              target={contact.whatsapp ? '_blank' : undefined}
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex items-center gap-2 h-10 px-6 rounded-md bg-adblue text-white text-sm font-button font-bold hover:brightness-110"
-            >
-              <MessageCircle className="w-4 h-4" /> Message us
-            </a>
-          </div>
-          <div className="flex gap-4">
-            {[
-              contact.phone && { icon: Phone, href: `tel:${contact.phone.replace(/\s/g, '')}`, label: 'Call us' },
-              contact.email && { icon: Mail, href: `mailto:${contact.email}`, label: 'Email us' },
-              contact.whatsapp && { icon: MessageCircle, href: whatsappLink(contact.whatsapp), label: 'WhatsApp' },
-              { icon: AtSign, href: '/contact', label: 'Contact page' },
-            ]
-              .filter(Boolean)
-              .map((c: any) => (
-                <a key={c.label} href={c.href} aria-label={c.label} className="w-14 h-14 rounded-xl border-2 border-white/80 flex items-center justify-center hover:bg-white hover:text-ink transition-colors">
-                  <c.icon className="w-6 h-6" />
-                </a>
-              ))}
-          </div>
-        </div>
-      </section>
+      <ConnectBand message={`Hi, I have a question about ${course.title}.`} />
 
       <Footer />
 

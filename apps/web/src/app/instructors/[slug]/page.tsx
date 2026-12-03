@@ -76,10 +76,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function Heading({ blue, red, sub }: { blue: string; red: string; sub?: string }) {
   return (
     <div>
-      <h2 className="font-display font-extrabold text-2xl sm:text-[28px] leading-tight text-adblue">
+      <h2 className="font-display font-extrabold text-2xl sm:text-[28px] 2xl:text-[36px] leading-tight text-adblue">
         {blue} <span className="text-adred">{red}</span>
       </h2>
-      {sub && <p className="mt-0.5 text-[13px] text-slate-500">{sub}</p>}
+      {sub && <p className="mt-0.5 text-[13px] 2xl:text-[15px] text-slate-500">{sub}</p>}
     </div>
   );
 }
@@ -120,7 +120,7 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
   ];
 
   const tabClass = (active: boolean) =>
-    `inline-flex items-center h-10 px-6 text-[13px] font-semibold rounded-t-md border border-b-0 ${
+    `inline-flex items-center h-10 2xl:h-12 px-6 2xl:px-8 text-[13px] 2xl:text-[15px] font-semibold rounded-t-md border border-b-0 ${
       active ? 'bg-white text-adblue border-grey3 relative top-px' : 'bg-grey2 text-slate-500 border-transparent hover:text-adblue'
     }`;
 
@@ -131,29 +131,27 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
 
       {/* Dark hero with the instructor's photo in the background */}
       <section className="relative overflow-hidden bg-[#141414] text-white">
-        {p.avatar && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.avatar} alt="" aria-hidden className="absolute inset-y-0 right-0 w-full sm:w-2/3 h-full object-cover object-top opacity-30 blur-[2px] grayscale" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#141414] via-[#141414]/85 to-[#141414]/30" aria-hidden />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-36 lg:pb-32">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[13px] text-white/75">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/site/courses/hero-bg.webp" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/30 to-black/10" aria-hidden />
+        <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 2xl:pt-16 pb-36 lg:pb-32 2xl:pb-[260px]">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[13px] 2xl:text-[15px] text-white/80">
             <Link href="/" className="hover:text-white">Home</Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <Link href="/instructors" className="hover:text-white">Instructors</Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-white font-semibold">Instructor details</span>
           </nav>
-          <h1 className="mt-3 font-display font-extrabold text-3xl sm:text-[44px] leading-tight">{p.name}</h1>
-          <p className="mt-1 text-sm sm:text-base text-white/80">{p.headline}</p>
+          <h1 className="mt-3 2xl:mt-4 font-display font-extrabold text-3xl sm:text-[44px] 2xl:text-[52px] leading-tight">{p.name}</h1>
+          <p className="mt-1 text-sm sm:text-base 2xl:text-[18px] text-white/85">{p.headline}</p>
         </div>
       </section>
 
       <div className="flex-1 bg-[linear-gradient(to_bottom,#fff_0,#fff_calc(100%-200px),#0064AE_calc(100%-200px))] pb-14">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-28 lg:-mt-24 relative grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 lg:gap-8 items-start">
+        <div className="max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 -mt-28 lg:-mt-24 2xl:-mt-[225px] relative grid grid-cols-1 lg:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr] 2xl:grid-cols-[405px_1fr] gap-6 lg:gap-8 2xl:gap-4 items-start">
           {/* Left: photo, mentorship, what they teach, enquiry */}
           <aside className="lg:col-start-1 lg:row-start-1">
-            <div className="rounded-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.12)] p-3">
+            <div className="rounded-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.12)] p-3 2xl:p-5">
               <div className="aspect-square rounded-lg overflow-hidden bg-grey1">
                 {p.avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -164,16 +162,16 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
               </div>
               <Link
                 href={`/contact?topic=${encodeURIComponent(`1-on-1 mentorship with ${p.name}`)}`}
-                className="mt-3 flex items-center justify-center h-10 rounded-md bg-adblue text-white text-sm font-button font-bold hover:brightness-110"
+                className="mt-3 flex items-center justify-center h-10 2xl:h-12 rounded-md bg-adblue text-white text-sm 2xl:text-[17px] font-button font-bold hover:brightness-110"
               >
                 Personal Mentorship Request
               </Link>
               <div className="px-2 pt-4 pb-2">
-                <p className="text-[13px] font-bold text-adblue">Courses uploaded</p>
+                <p className="text-[13px] 2xl:text-[16px] font-bold text-adblue">Courses uploaded</p>
                 <ul className="mt-2.5 space-y-2">
                   {uploaded.map(([Icon, label]) => (
-                    <li key={label} className="flex items-center gap-2.5 text-xs text-slate-500">
-                      <Icon className="w-4 h-4 text-ink shrink-0" /> {label}
+                    <li key={label} className="flex items-center gap-2.5 text-xs 2xl:text-[14px] text-ink/75">
+                      <Icon className="w-4 h-4 2xl:w-5 2xl:h-5 text-ink shrink-0" /> {label}
                     </li>
                   ))}
                 </ul>
@@ -202,12 +200,12 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
           </aside>
 
           {/* Right: stats strip, tabs, content */}
-          <div className="min-w-0 lg:mt-[72px] space-y-6 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+          <div className="min-w-0 lg:mt-[72px] 2xl:mt-[110px] space-y-6 2xl:space-y-8 lg:col-start-2 lg:row-start-1 lg:row-span-2">
             <div className="rounded-lg bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.12)] grid grid-cols-2 sm:grid-cols-5 overflow-hidden">
-              <div className="col-span-2 sm:col-span-1 bg-adblue text-white flex flex-col items-center justify-center py-3 m-1.5 rounded-md">
-                <BadgeCheck className="w-5 h-5" />
-                <p className="mt-1 text-sm font-bold leading-none">Verified</p>
-                <p className="text-[11px] text-white/80">Instructor</p>
+              <div className="col-span-2 sm:col-span-1 bg-adblue text-white flex flex-col items-center justify-center py-3 2xl:py-4 m-1.5 rounded-md">
+                <BadgeCheck className="w-5 h-5 2xl:w-7 2xl:h-7" />
+                <p className="mt-1 text-sm 2xl:text-[19px] font-bold leading-none">Verified</p>
+                <p className="text-[11px] 2xl:text-[13px] text-white/80">Instructor</p>
               </div>
               {[
                 [p.averageRating != null ? p.averageRating.toFixed(1) : 'New', p.reviewsCount ? `${p.reviewsCount} reviews` : 'Rating', Star],
@@ -216,9 +214,9 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
                 [liveTime, 'Live sessions', Clock3],
               ].map(([value, label, Icon]: any, i) => (
                 <div key={label} className={`flex flex-col items-center justify-center text-center py-3 px-2 ${i ? 'sm:border-l border-grey3' : ''} ${i % 2 ? 'border-l sm:border-l' : ''} border-t sm:border-t-0 border-grey3`}>
-                  <Icon className={`w-5 h-5 ${i === 0 ? 'text-amber-400 fill-amber-400' : 'text-ink'}`} />
-                  <p className="mt-1 text-base font-bold text-ink leading-none">{value}</p>
-                  <p className="text-[11px] text-adblue">{label}</p>
+                  <Icon className={`w-5 h-5 2xl:w-7 2xl:h-7 ${i === 0 ? 'text-amber-400 fill-amber-400' : 'text-ink'}`} />
+                  <p className="mt-1 text-base 2xl:text-[22px] font-bold text-ink leading-none">{value}</p>
+                  <p className="text-[11px] 2xl:text-[13px] text-adblue">{label}</p>
                 </div>
               ))}
             </div>
@@ -232,7 +230,7 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
                   View Courses ({p.courses.length})
                 </Link>
               </div>
-              <div className="rounded-b-xl rounded-tr-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.10)] p-5 sm:p-7 space-y-8">
+              <div className="rounded-b-xl rounded-tr-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.10)] p-5 sm:p-7 2xl:p-9 space-y-8 2xl:space-y-10">
                 {showCourses ? (
                   <section>
                     <Heading blue="Courses by" red={first} sub="Every course has video lessons, quizzes, mentor-reviewed projects and a verifiable certificate." />
@@ -250,7 +248,7 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
                   <>
                     <section>
                       <Heading blue="Instructor" red="Bio" sub={p.experienceYears ? `${p.experienceYears}+ years in the industry` : p.headline} />
-                      <p className="mt-3 text-sm leading-relaxed text-slate-500 whitespace-pre-line sm:text-justify">{p.bio}</p>
+                      <p className="mt-3 text-sm 2xl:text-[16px] leading-relaxed text-ink/75 whitespace-pre-line sm:text-justify">{p.bio}</p>
                     </section>
 
                     {p.skills.length > 0 && (
@@ -258,7 +256,7 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
                         <Heading blue="Core" red="Expertise" sub="Tools and skills taught in the courses." />
                         <div className="mt-3 flex flex-wrap gap-2">
                           {p.skills.map((s) => (
-                            <span key={s} className="rounded-full bg-adblue px-3.5 py-1 text-xs font-semibold text-white">{s}</span>
+                            <span key={s} className="rounded-full bg-adblue px-3.5 2xl:px-5 py-1 2xl:py-1.5 text-xs 2xl:text-[14px] font-semibold text-white">{s}</span>
                           ))}
                         </div>
                       </section>
@@ -269,12 +267,12 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
                         <Heading blue="Professional" red="Experience" sub="Where the instructor has worked." />
                         <ol className="mt-3 space-y-2.5">
                           {experience.map((x, i) => (
-                            <li key={i} className="flex gap-3 rounded-md border border-grey3 px-4 py-3">
-                              <PlayCircle className="w-4 h-4 text-adblue shrink-0 mt-0.5" />
+                            <li key={i} className="flex gap-3 rounded-md border border-grey3 px-4 2xl:px-5 py-3 2xl:py-4">
+                              <PlayCircle className="w-4 h-4 2xl:w-5 2xl:h-5 text-adblue shrink-0 mt-0.5" />
                               <div className="min-w-0">
-                                <p className="text-sm font-bold text-adblue">{x.role}</p>
-                                <p className="text-xs text-ink">{[x.company, x.period].filter(Boolean).join(' · ')}</p>
-                                {x.summary && <p className="mt-0.5 text-xs text-slate-500">{x.summary}</p>}
+                                <p className="text-sm 2xl:text-[17px] font-bold text-adblue">{x.role}</p>
+                                <p className="text-xs 2xl:text-[14px] text-ink">{[x.company, x.period].filter(Boolean).join(' · ')}</p>
+                                {x.summary && <p className="mt-0.5 text-xs 2xl:text-[14px] text-slate-500">{x.summary}</p>}
                               </div>
                             </li>
                           ))}
@@ -286,10 +284,10 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
                       <section className="flex items-center gap-4 rounded-md border border-grey3 bg-grey2 px-4 py-3">
                         <Trophy className="w-9 h-9 text-adblue shrink-0" />
                         <div className="border-l border-grey3 pl-4">
-                          <p className="font-bold text-adblue">Achievements</p>
+                          <p className="font-bold text-adblue 2xl:text-[19px]">Achievements</p>
                           <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
                             {achievements.map((a) => (
-                              <li key={a} className="flex items-center gap-1.5 text-xs text-slate-500">
+                              <li key={a} className="flex items-center gap-1.5 text-xs 2xl:text-[14px] text-slate-500">
                                 <CheckCircle2 className="w-3.5 h-3.5 text-adblue" /> {a}
                               </li>
                             ))}
@@ -302,8 +300,8 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
               </div>
             </div>
           </div>
-            <div id="enquire" className="lg:col-start-1 lg:row-start-2 rounded-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.08)] p-4 scroll-mt-24">
-            <p className="font-bold text-ink text-sm">Questions about {first}&apos;s courses?</p>
+            <div id="enquire" className="lg:col-start-1 lg:row-start-2 rounded-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.08)] p-4 2xl:p-6 scroll-mt-24">
+            <p className="font-bold text-ink text-sm 2xl:text-[16px]">Questions about {first}&apos;s courses?</p>
             <p className="text-xs text-slate-500 mb-3">Leave your number and an advisor will call you.</p>
             <EnquiryForm source="INSTRUCTOR_PAGE" campaign={`instructor:${p.slug}`} initialMessage={`I have a question about ${p.name}'s courses.`} compact />
           </div>
