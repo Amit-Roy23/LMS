@@ -13,12 +13,12 @@ type FooterLink = { href: string; label: string; accent?: boolean };
 const STUDENTS: FooterLink[] = [
   { href: '/login', label: 'Students Login' },
   { href: '/student/dashboard', label: 'Students Portal' },
-  { href: '/#plans', label: 'Subscription' },
+  { href: '/subscribe', label: 'Subscription' },
   { href: '/#plans', label: 'Learning Plan' },
   { href: '/events', label: 'Upcoming Events' },
-  { href: '/#testimonials', label: 'Student Feedback' },
+  { href: '/testimonials', label: 'Student Feedback' },
   { href: '/instructors', label: 'Instructors' },
-  { href: '/#showcase', label: 'Portfolio' },
+  { href: '/creatives', label: 'Portfolio' },
   { href: '/verify/CERT-2026-AI-001', label: 'Verify Certificate' },
   { href: '/#faq', label: 'FAQ' },
 ];
@@ -39,7 +39,7 @@ const CAREER: FooterLink[] = [
   { href: '/career', label: 'Join us Faculty' },
   { href: '/career', label: 'Freelancer' },
   { href: '/career', label: 'Placements' },
-  { href: '/#testimonials', label: 'Success Stories' },
+  { href: '/testimonials', label: 'Success Stories' },
   { href: '/contact', label: 'Apply for the Post' },
   { href: '/contact', label: 'Contact us', accent: true },
 ];

@@ -63,10 +63,32 @@ router.get('/health/db', async (req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
     out.database = 'ok';
-    const rows = await prisma.$queryRaw<{ t: string | null }[]>`SELECT to_regclass('"SitePage"')::text AS t`;
-    out.schemaUpToDate = !!rows[0]?.t;
-    out.users = await prisma.user.count();
-    out.demoAdmin = !!(await prisma.user.findFirst({ where: { email: 'admin@creativeit.academy' }, select: { id: true } }));
+    // Tables and columns added by recent releases: anything missing means "npm run db:push" was not run
+    const needed: [string, string][] = [
+      ['SitePage', 'slug'],
+      ['Course', 'language'],
+      ['Course', 'outcomes'],
+      ['Event', 'slug'],
+      ['EventRegistration', 'status'],
+      ['LandingPage', 'blocks'],
+      ['AssignmentDistribution', 'dueAt'],
+      ['Inquiry', 'campaign'],
+      ['InstructorProfile', 'experience'],
+      ['InstructorProfile', 'achievements'],
+    ];
+    const cols = await prisma.$queryRaw<{ table_name: string; column_name: string }[]>`
+      SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = current_schema()`;
+    const have = new Set(cols.map((c) => `${c.table_name}.${c.column_name}`));
+    const missing = needed.map(([t, c]) => `${t}.${c}`).filter((k) => !have.has(k));
+    out.schemaUpToDate = missing.length === 0;
+    if (missing.length) {
+      out.missing = missing;
+      out.fix = 'Run "npm run db:push" against this database, then "npm run db:seed" for the demo data.';
+    }
+    if (missing.length === 0 || have.has('User.email')) {
+      out.users = await prisma.user.count().catch(() => null);
+      out.demoAdmin = !!(await prisma.user.findFirst({ where: { email: 'admin@creativeit.academy' }, select: { id: true } }).catch(() => null));
+    }
     res.status(200).json(out);
   } catch (err: any) {
     out.database = 'error';

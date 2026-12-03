@@ -5,11 +5,17 @@ import { prisma } from '../lib/prisma.js';
 import { config } from '../config/env.js';
 import { BadRequestError, ForbiddenError, NotFoundError, UnauthorizedError } from '../lib/errors.js';
 
-export type FilePurpose = 'AVATAR' | 'MATERIAL' | 'SIGNATURE';
+export type FilePurpose = 'AVATAR' | 'MATERIAL' | 'SIGNATURE' | 'SITE_IMAGE';
 
 const RULES: Record<FilePurpose, { maxBytes: number; types: Record<string, string[]> }> = {
   AVATAR: {
     maxBytes: 2 * 1024 * 1024,
+    types: { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'] },
+  },
+  /** Website photos, artwork and logos uploaded in Console → Home page (public) */
+  SITE_IMAGE: {
+    // Vercel functions accept request bodies up to about 4.5 MB
+    maxBytes: 3 * 1024 * 1024,
     types: { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'] },
   },
   /** Signature images for certificates: private, read only by the server when drawing PDFs */
@@ -89,7 +95,7 @@ export class FileService {
         filename: safeName,
         mimetype: params.mimetype,
         size: params.buffer.length,
-        isPublic: params.purpose === 'AVATAR',
+        isPublic: params.purpose === 'AVATAR' || params.purpose === 'SITE_IMAGE',
         data: diskPath ? null : new Uint8Array(params.buffer),
         diskPath,
         uploadedById: params.uploadedById || null,

@@ -5,14 +5,22 @@ import { apiClient } from './api';
 import type { CourseCardData } from '../components/course/course-card';
 
 let pending: Promise<CourseCardData[]> | null = null;
+let lastFailed = false;
+
+/** True when the last attempt to load the catalogue failed (server or network), not merely empty. */
+export const catalogFailed = () => lastFailed;
 
 /** Loads the public course catalogue once per page load and shares it between components. */
 export function loadCatalog(): Promise<CourseCardData[]> {
   if (!pending) {
     pending = apiClient<{ items: CourseCardData[] }>('/courses?limit=100')
-      .then((res) => res.items || [])
+      .then((res) => {
+        lastFailed = false;
+        return res.items || [];
+      })
       .catch(() => {
         pending = null;
+        lastFailed = true;
         return [];
       });
   }

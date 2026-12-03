@@ -1,46 +1,10 @@
 /**
- * Home page content from the client design. Text lives here so it can be changed in one place.
+ * Fixed text of the home page sections (from the client design).
  *
- * Images: the client's photos, optimised to WebP in apps/web/public/site/. To swap a photo, replace the
- * file (same name) or point the path at a new file. A `null` photo shows a built-in brand graphic instead.
+ * Photos, the hero video, "Offer of the month" artwork, partner logos, testimonials, student creatives
+ * and the headline numbers are managed in Console → Home page (stored by the API; defaults in
+ * packages/shared/src/home-content.ts).
  */
-export const HOME_IMAGES = {
-  /** Two students with a laptop (cut-out PNG on white) */
-  hero: '/site/home/hero.webp' as string | null,
-  /** The "WOW!!" photo above the categories (cut-out with speech bubble) */
-  categoriesPerson: '/site/home/categories-person.webp' as string | null,
-  /** Students at computers */
-  features: '/site/home/features.webp' as string | null,
-  /** Red instructors panel: background photo plus the instructor cut-out in front */
-  instructorsBg: '/site/home/instructors-bg.webp' as string | null,
-  instructorsPerson: '/site/home/instructors-person.webp' as string | null,
-  /** Student project images for "Student Project Showcase" (the 4th is shown wide). Hidden while empty. */
-  showcase: [
-    '/site/showcase/project-1.webp',
-    '/site/showcase/project-2.webp',
-    '/site/showcase/project-3.webp',
-    '/site/showcase/project-5.webp',
-    '/site/showcase/project-4.webp',
-  ] as string[],
-};
-
-/** "Offer of the month" banner (home and courses pages). Set `image` to null to hide the banner. */
-export const OFFER = {
-  title: 'Transform Future Through Online Skill Building.',
-  logo: '/site/offer/logo.webp',
-  logoAlt: 'MIIT, Mastertech Institute of Information Technology',
-  /** Right-hand artwork: "get 1 year online subscription free", "Admissions open 2027", campuses */
-  image: '/site/offer/banner.webp' as string | null,
-  imageAlt: 'Get 1 year online subscription free. Admissions open 2027. Serampore, Hooghly, Chandannagar, Bankura, Haridwar.',
-  href: '/contact?topic=Admissions%202027',
-};
-
-/**
- * Partner institute logos ("Trusted by more than 14+ institutes"). The section is hidden while empty.
- * The logos in the design are template placeholders; add the real institutes' logos here.
- */
-export const PARTNER_LOGOS: { name: string; logo: string }[] = [];
-
 export const BENEFITS = [
   { title: 'Learn Multiple Courses from Expert Mentors', text: 'One subscription opens courses across design, development, marketing and AI, taught by working professionals.' },
   { title: 'Best Guidance and Support', text: 'Mentors review your assignments and projects, and live classes let you ask questions as you learn.' },
@@ -64,7 +28,6 @@ export const FEATURES = [
 ];
 
 /** Optional YouTube links for testimonial cards, by student name (reviews come from the database). */
-export const TESTIMONIAL_VIDEOS: Record<string, string> = {};
 
 export const INSTRUCTOR_POINTS = [
   'Expert-led learning & mentorship',

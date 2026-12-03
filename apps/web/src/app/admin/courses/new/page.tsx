@@ -1,158 +1,113 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { CourseLevel, CourseStatus } from '@academy/shared';
 import { apiClient } from '../../../../lib/api';
-import { Card, CardHeader, CardTitle, CardContent } from '../../../../components/ui/card';
+import { Card } from '../../../../components/ui/card';
 import { Button } from '../../../../components/ui/button';
 import { Input, Textarea } from '../../../../components/ui/input';
+import { CategoryInput } from '../../../../components/admin/category-input';
 import { useToast } from '../../../../providers/toast-provider';
-import { CourseLevel, CourseStatus } from '@academy/shared';
-import { ArrowLeft, Save, Sparkles } from 'lucide-react';
-import Link from 'next/link';
+import { ArrowLeft, Save } from 'lucide-react';
+
+const slugify = (v: string) =>
+  v
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 80);
 
 export default function NewCoursePage() {
   const router = useRouter();
   const { success, error: toastError } = useToast();
-
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
+  const [slugTouched, setSlugTouched] = useState(false);
   const [description, setDescription] = useState('');
-  const [price, setPrice] = useState<number>(199);
-  const [category, setCategory] = useState('Software Engineering');
-  const [level, setLevel] = useState<CourseLevel>(CourseLevel.INTERMEDIATE);
-  const [status, setStatus] = useState<CourseStatus>(CourseStatus.PUBLISHED);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [price, setPrice] = useState('');
+  const [category, setCategory] = useState('');
+  const [level, setLevel] = useState<CourseLevel>(CourseLevel.BEGINNER);
+  const [busy, setBusy] = useState(false);
 
-  const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setTitle(val);
-    const autoSlug = val
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-    setSlug(autoSlug);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title || !slug || !description) {
-      toastError('Missing Fields', 'Please complete all required fields.');
-      return;
-    }
-
+    const amount = Number(price);
+    if (!Number.isFinite(amount) || amount < 0) return toastError('Check the price', 'Enter the price in rupees, for example 4999 (0 for a free course).');
+    setBusy(true);
     try {
-      setIsSubmitting(true);
-      await apiClient('/admin/courses', {
+      // New courses start as drafts: add modules and lessons in the editor, then publish
+      const course = await apiClient<{ id: string }>('/admin/courses', {
         method: 'POST',
-        body: JSON.stringify({
-          title,
-          slug,
-          description,
-          price: Number(price),
-          category,
-          level,
-          status,
-        }),
+        body: JSON.stringify({ title: title.trim(), slug: slug || slugify(title), description: description.trim(), price: amount, currency: 'INR', category: category.trim(), level, status: CourseStatus.DRAFT }),
       });
-
-      success('Course Created!', 'New course track was created successfully.');
-      router.push('/admin/courses');
+      success('Course created as a draft', 'Add modules and lessons, then publish it from the editor.');
+      router.push(course?.id ? `/admin/courses/${course.id}` : '/admin/courses');
     } catch (err: any) {
-      toastError('Creation Failed', err.message || 'Failed to create course');
+      toastError('Course not created', err.message || 'Please try again');
     } finally {
-      setIsSubmitting(false);
+      setBusy(false);
     }
   };
 
   return (
     <div className="space-y-6 max-w-4xl">
       <div className="flex items-center gap-3">
-        <Link href="/admin/courses">
-          <Button variant="ghost" size="sm" className="text-xs text-slate-400">
-            <ArrowLeft className="w-4 h-4 mr-1" /> Back
-          </Button>
+        <Link href="/admin/courses" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-400 hover:text-ink">
+          <ArrowLeft className="w-4 h-4" /> Courses
         </Link>
-        <h1 className="text-2xl font-extrabold text-ink">Create New Course Track</h1>
+      </div>
+      <div>
+        <h1 className="text-2xl font-bold text-ink">Create a course</h1>
+        <p className="text-sm text-slate-400">The course is saved as a draft (hidden from the website) until you publish it in the course editor.</p>
       </div>
 
-      <Card className="border-slate-800 bg-slate-900/90 p-6">
-        <form onSubmit={handleSubmit} className="space-y-4">
+      <Card className="p-6">
+        <form onSubmit={submit} className="space-y-4">
           <Input
-            label="Course Title"
-            placeholder="e.g. Distributed Cloud Systems & Kubernetes"
+            label="Course title"
+            placeholder="e.g. Professional Graphic & Visual Design"
             value={title}
-            onChange={handleTitleChange}
+            maxLength={150}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (!slugTouched) setSlug(slugify(e.target.value));
+            }}
             required
           />
-
-          <Input
-            label="URL Slug"
-            placeholder="distributed-cloud-systems"
-            value={slug}
-            onChange={(e) => setSlug(e.target.value)}
-            required
-          />
-
-          <Textarea
-            label="Course Description"
-            placeholder="Detailed overview of prerequisites, learning objectives, and curriculum scope..."
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={4}
-            required
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
             <Input
-              label="Tuition Price (USD)"
-              type="number"
-              min="0"
-              value={price}
-              onChange={(e) => setPrice(parseFloat(e.target.value) || 0)}
+              label="Web address (slug)"
+              placeholder="professional-graphic-visual-design"
+              value={slug}
+              onChange={(e) => {
+                setSlugTouched(true);
+                setSlug(slugify(e.target.value));
+              }}
               required
             />
-
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                Category
-              </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="flex h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100"
-              >
-                <option value="Software Engineering">Software Engineering</option>
-                <option value="Artificial Intelligence">Artificial Intelligence</option>
-                <option value="DevOps & Cloud">DevOps & Cloud</option>
-              </select>
+            <p className="mt-1 text-xs text-slate-500">The course page will be at /courses/{slug || 'your-course'}</p>
+          </div>
+          <Textarea label="Short description" placeholder="What students will learn and build in this course" value={description} rows={4} maxLength={2000} onChange={(e) => setDescription(e.target.value)} required />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+            <div>
+              <Input label="Price (₹, includes GST)" type="number" min={0} step={1} placeholder="4999" value={price} onChange={(e) => setPrice(e.target.value)} required />
+              <p className="mt-1 text-xs text-slate-500">0 makes the course free.</p>
             </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                Level
-              </label>
-              <select
-                value={level}
-                onChange={(e) => setLevel(e.target.value as CourseLevel)}
-                className="flex h-11 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100"
-              >
+            <CategoryInput value={category} onChange={setCategory} />
+            <label className="block">
+              <span className="block text-sm font-medium text-ink">Level</span>
+              <select value={level} onChange={(e) => setLevel(e.target.value as CourseLevel)} className="mt-1.5 w-full h-11 rounded-xl border border-[#e2e8f0] bg-white px-3 text-sm text-ink">
                 <option value={CourseLevel.BEGINNER}>Beginner</option>
                 <option value={CourseLevel.INTERMEDIATE}>Intermediate</option>
                 <option value={CourseLevel.ADVANCED}>Advanced</option>
               </select>
-            </div>
+            </label>
           </div>
-
-          <div className="pt-4 border-t border-slate-800 flex justify-end">
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              isLoading={isSubmitting}
-            >
-              <Save className="w-4 h-4 mr-2" />
-              <span>Publish Course Track</span>
+          <div className="pt-4 border-t border-[#e2e8f0] flex justify-end">
+            <Button type="submit" variant="primary" size="lg" isLoading={busy}>
+              <Save className="w-4 h-4" /> Create draft and open the editor
             </Button>
           </div>
         </form>
