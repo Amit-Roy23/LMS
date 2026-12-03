@@ -13,6 +13,7 @@ import { landingService } from '../services/landing.service.js';
 import { distributionService } from '../services/distribution.service.js';
 import { certificateService } from '../services/certificate.service.js';
 import { certificateTemplateService } from '../services/certificate-template.service.js';
+import { homeContentService } from '../services/home-content.service.js';
 import { config } from '../config/env.js';
 import { BadRequestError } from '../lib/errors.js';
 import { ownCourse, courseOf, scopedCourseIds } from '../lib/access.js';
@@ -48,6 +49,12 @@ growthPublicRouter.get('/landing-pages/:slug', h(async (req, res) => {
 growthPublicRouter.post('/landing-pages/:slug/view', authRateLimiter, h(async (req, res) => {
   await landingService.getPublic(param(req, 'slug'), true);
   return sendSuccess(res, { ok: true });
+}));
+
+/** Home page photos, offer artwork, partner logos, testimonials and creatives (Console → Home page). */
+growthPublicRouter.get('/home-content', h(async (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=300');
+  return sendSuccess(res, await homeContentService.get());
 }));
 
 // ==========================================
@@ -222,6 +229,28 @@ growthPublicRouter.get('/certificates/:certificateId/pdf', h(async (req, res) =>
   res.setHeader('Content-Disposition', `inline; filename="ADSIGN-certificate-${cert.certificateId}.pdf"`);
   res.setHeader('Cache-Control', cert.status === 'VALID' ? 'public, max-age=600' : 'no-store');
   return res.send(buffer);
+}));
+
+// Home page content: office staff and main admins
+const siteImageUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 3 * 1024 * 1024, files: 1 } });
+
+growthAdminRouter.get('/admin/home-content', ...office, h(async (req, res) => sendSuccess(res, await homeContentService.get())));
+
+growthAdminRouter.put('/admin/home-content', ...office, h(async (req, res) => {
+  const { before, after } = await homeContentService.save(req.body);
+  await recordAudit(req, { action: 'HOME_CONTENT_UPDATED', entityType: 'Setting', entityId: 'home.content', before, after });
+  return sendSuccess(res, after);
+}));
+
+growthAdminRouter.delete('/admin/home-content', ...mainAdmin, h(async (req, res) => {
+  const { before, after } = await homeContentService.reset();
+  await recordAudit(req, { action: 'HOME_CONTENT_RESET', entityType: 'Setting', entityId: 'home.content', before, after });
+  return sendSuccess(res, after);
+}));
+
+growthAdminRouter.post('/admin/home-content/image', ...office, siteImageUpload.single('file'), h(async (req, res) => {
+  if (!req.file) throw new BadRequestError('Choose a JPG, PNG or WebP image (up to 3 MB)');
+  return sendSuccess(res, await homeContentService.uploadImage(req.file, req.user!.userId), 201);
 }));
 
 const signatureUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 1024 * 1024, files: 1 } });

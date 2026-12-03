@@ -28,6 +28,7 @@ import {
   ClipboardList,
 } from 'lucide-react';
 import { AssignmentDistributionTab } from '../../../../components/admin/assignment-distribution';
+import { CategoryInput } from '../../../../components/admin/category-input';
 
 type Tab = 'details' | 'rules' | 'curriculum' | 'live' | 'assignments';
 
@@ -168,7 +169,7 @@ function DetailsTab({ course, onSaved }: { course: any; onSaved: () => void }) {
         <Input label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required minLength={3} />
         <Textarea label="Description" rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} required minLength={10} />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Input label="Category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
+          <CategoryInput value={form.category} onChange={(v) => setForm({ ...form, category: v })} />
           <div className="space-y-1.5">
             <label htmlFor="level" className="block text-sm font-medium text-ink">Level</label>
             <select id="level" value={form.level} onChange={(e) => setForm({ ...form, level: e.target.value })} className="h-11 w-full rounded-xl border border-[#cbd5e1] bg-white px-3 text-sm text-ink">

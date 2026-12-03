@@ -405,19 +405,24 @@ The client's assets (Google Drive, December 2026) are optimised to WebP in `apps
 
 | Folder | Used for |
 |---|---|
-| `site/home/` | hero, "WOW" categories photo, features photo, red instructors panel |
+| `site/home/` | hero, categories background and "WOW" cut-out, features photo (wide and tall), instructors panel |
 | `site/icons/` | navbar icons (Home, Courses, Categories, Live Session, Career, Search, Login, Join now) |
-| `site/offer/` | "Offer of the month" banner (MIIT admissions 2027) |
-| `site/learners/` | testimonial photos (demo learners' profile photos) |
+| `site/offer/` | "Offer of the month" artwork for computers and phones, MIIT logo |
+| `site/learners/` | sample testimonial photos |
 | `site/showcase/` | Student Project Showcase |
 | `site/courses/`, `site/events/` | demo course and event images (set by the seed) |
 | `site/common/connect.webp` | "Please connect us" band |
 | `brand/adsign-lockup.png`, `app/icon.png`, `app/favicon.ico` | logo and favicons |
 
-Paths and texts live in `apps/web/src/lib/home-content.ts` (`HOME_IMAGES`, `OFFER`,
-`PARTNER_LOGOS`). To change a photo, replace the file or point the path at a new one. The partner logo
-strip stays hidden until real institute logos are listed (the design's logos are placeholders).
-Testimonials come from real student reviews; live classes from the scheduled sessions.
+These are the defaults. The marketing team changes photos, the hero video, the offer artwork, partner
+logos, testimonials, student creatives and the headline numbers in **Console → Home page** (stored as
+the `home.content` setting; schema and defaults in `packages/shared/src/home-content.ts`, API in
+`apps/api/src/services/home-content.service.ts`). Fixed section texts stay in
+`apps/web/src/lib/home-content.ts`.
+
+`GET /api/v1/health/db` reports whether the database matches the code (`schemaUpToDate`, and the
+`missing` tables/columns). If it lists anything, run `npm run db:push` (then `npm run db:seed` for the
+demo data) against that database.
 
 
 ## Phase 2 features

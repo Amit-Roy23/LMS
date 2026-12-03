@@ -68,6 +68,38 @@ Open **Courses** and press **Manage** on a course. The course editor has four ta
 - **Live classes:** schedule a class for a batch (topic, start time, length, Zoom/Meet/other link) and
   add the recording link afterwards. Students can join from 15 minutes before the start.
 
+## Home page
+
+**Console → Home page** (main admins and office staff) changes the home page without a developer.
+Press **Save home page** at the bottom when you are done; the website shows the changes within about
+30 seconds. Unsaved changes are marked, and leaving the page asks you to confirm.
+
+- **Photos & video:** the hero photo, the video behind the round play button (YouTube, Vimeo or a
+  direct .mp4 link; it opens in a pop-up), the "WOW" categories background and the phone cut-out, the
+  "Everything you need" photo (a wide crop for computers and a taller one for phones) and the red
+  instructors panel (background, instructor photo, optional video). Each image shows its recommended
+  size; JPG, PNG or WebP up to 3 MB.
+- **Offer of the month:** upload the month's artwork for computers (1240 × 332) and, if you have it,
+  a phone version (720 × 650). Set the link it opens and switch the banner on or off. It also shows
+  on the courses page.
+- **Associate institutes:** the "Trusted by more than … institutes" strip. Add each institute's logo
+  and name, set the number in the heading (e.g. "14+"), and tick **Show on the website** when ready.
+- **Testimonials:** learner photo, name, course or degree, year, quote and an optional video story.
+  Ticked stories show on the home page (the first five); all of them appear on the **Learner
+  stories** page (`/testimonials`). The three supplied stories are samples: replace them with real
+  learners.
+- **Student creatives:** image, title, student name and how it opens (enlarged picture, video in a
+  pop-up, or a link). The first five ticked ones fill "Student Project Showcase"; all of them appear
+  on **All creatives** (`/creatives`).
+- **Headline numbers:** the red band under the hero counts categories, courses, video lessons and
+  assignments automatically. Choose **Set the numbers myself** to show your own figures instead.
+- **Restore original artwork** (main admins) removes the saved changes and brings back the client's
+  original images.
+
+Courses are added in **Courses → New course**: give the price in rupees (including GST) and pick a
+category from the list or type a new one. New courses start as drafts; add modules and lessons in the
+editor, then publish.
+
 ## Website pages, SEO and contact details
 
 - **Website pages:** a main admin edits the wording of Terms & Conditions, Privacy Policy, Refund &

@@ -2,27 +2,19 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import type { HomeContent } from '@academy/shared';
 import { Navbar } from '../common/navbar';
 import { Footer } from '../common/footer';
+import { MediaModal } from '../common/media-modal';
 import { Reveal } from '../motion/reveal';
 import { CourseCard, CourseCardSkeleton } from '../course/course-card';
 import { EnquiryForm } from './enquiry-form';
 import { EventCard, PublicEvent } from '../events/event-bits';
 import { apiClient } from '../../lib/api';
-import { useCatalog, categoriesOf } from '../../lib/catalog';
+import { useCatalog, categoriesOf, catalogFailed } from '../../lib/catalog';
 import { useSiteConfig, contactFrom, whatsappLink } from '../../lib/site-config';
-import {
-  HOME_IMAGES,
-  OFFER,
-  PARTNER_LOGOS,
-  BENEFITS,
-  PATH_STEPS,
-  FEATURES,
-  TESTIMONIAL_VIDEOS,
-  INSTRUCTOR_POINTS,
-  PLANS,
-  FAQS,
-} from '../../lib/home-content';
+import { useHomeContent } from '../../lib/home-content-client';
+import { BENEFITS, PATH_STEPS, FEATURES, INSTRUCTOR_POINTS, PLANS, FAQS } from '../../lib/home-content';
 import {
   ArrowRight,
   Play,
@@ -52,7 +44,6 @@ import {
   ChevronRight,
   Plus,
   Minus,
-  Youtube,
   Lock as LockIcon,
   CalendarDays,
   Clock3,
@@ -61,19 +52,23 @@ import {
   Image as ImageIcon,
   Star,
   GraduationCap,
+  Link2,
+  BookOpen,
 } from 'lucide-react';
 
 const WRAP = 'max-w-6xl mx-auto px-4 sm:px-6 lg:px-8';
+/** Body copy: dark enough to read comfortably (the client found the light grey too faint). */
+const BODY = 'text-ink/75';
 
-/** Section heading from the design: small eyebrow, two-colour title, short intro. */
-function SectionHead({ eyebrow, blue, red, text, light = false, align = 'center' }: { eyebrow: string; blue: string; red?: string; text?: string; light?: boolean; align?: 'center' | 'left' }) {
+/** Section heading from the design: small eyebrow, two-colour title on one line on computers, short intro. */
+export function SectionHead({ eyebrow, blue, red, text, light = false, align = 'center' }: { eyebrow: string; blue: string; red?: string; text?: string; light?: boolean; align?: 'center' | 'left' }) {
   return (
-    <div className={align === 'center' ? 'text-center max-w-2xl mx-auto' : 'max-w-xl'}>
-      <p className={`text-xs font-semibold ${light ? 'text-white/80' : 'text-ink'}`}>{eyebrow}</p>
-      <h2 className={`mt-1.5 text-[28px] sm:text-[40px] leading-[1.1] font-extrabold ${light ? 'text-white' : 'text-adblue'}`}>
+    <div className={align === 'center' ? 'text-center mx-auto max-w-5xl' : 'max-w-xl'}>
+      <p className={`text-xs sm:text-sm font-semibold ${light ? 'text-white/85' : 'text-ink'}`}>{eyebrow}</p>
+      <h2 className={`mt-1.5 text-[28px] sm:text-[36px] lg:text-[40px] leading-[1.12] font-extrabold tracking-[-0.01em] ${light ? 'text-white' : 'text-adblue'}`}>
         {blue} {red && <span className={light ? 'text-white' : 'text-adred'}>{red}</span>}
       </h2>
-      {text && <p className={`mt-3 text-sm sm:text-base leading-relaxed ${light ? 'text-white/85' : 'text-slate-400'}`}>{text}</p>}
+      {text && <p className={`mt-3 text-[15px] sm:text-base leading-relaxed ${align === 'center' ? 'max-w-2xl mx-auto' : ''} ${light ? 'text-white/90' : BODY}`}>{text}</p>}
     </div>
   );
 }
@@ -81,8 +76,8 @@ function SectionHead({ eyebrow, blue, red, text, light = false, align = 'center'
 const CATEGORY_ICONS: [RegExp, React.ElementType][] = [
   [/graphic|brand|design/i, Palette],
   [/ui|ux|product/i, Monitor],
-  [/market|seo|growth/i, Megaphone],
-  [/video|motion|animation|film/i, Clapperboard],
+  [/market|seo|growth|social/i, Megaphone],
+  [/video|motion|animation|film|photo/i, Clapperboard],
   [/web|full.?stack|develop|code|programm/i, Code2],
   [/data|ai|machine|python/i, Brain],
   [/security|cyber/i, ShieldCheck],
@@ -119,7 +114,10 @@ interface PublicInstructor {
   headline: string;
 }
 
-export function HomePage() {
+type Media = { title: string; videoUrl?: string; imageUrl?: string } | null;
+
+export function HomePage({ content: initial }: { content?: HomeContent }) {
+  const content = useHomeContent(initial);
   const catalog = useCatalog();
   const contact = contactFrom(useSiteConfig().settings);
   const categories = useMemo(() => categoriesOf(catalog || []), [catalog]);
@@ -127,6 +125,7 @@ export function HomePage() {
   const [reviews, setReviews] = useState<FeaturedReview[]>([]);
   const [events, setEvents] = useState<PublicEvent[]>([]);
   const [instructors, setInstructors] = useState<PublicInstructor[]>([]);
+  const [media, setMedia] = useState<Media>(null);
 
   useEffect(() => {
     apiClient<UpcomingSession[]>('/live-sessions/upcoming').then(setSessions).catch(() => setSessions([]));
@@ -136,33 +135,41 @@ export function HomePage() {
   }, []);
 
   const totalLessons = (catalog || []).reduce((n, c) => n + (c.lessonsCount || 0), 0);
-  const stats = [
-    { value: `${categories.length || 0}+`, label: 'Creative & IT Categories' },
+  const modules = (catalog || []).reduce((n, c) => n + (c.modulesCount || 0), 0);
+  // Headline numbers: the ones set in Console → Home page, otherwise counted from the live catalogue
+  const liveStats = [
+    { value: `${categories.length}+`, label: 'Creative & IT Categories' },
     { value: `${catalog?.length || 0}+`, label: 'Courses & Programs' },
     { value: `${totalLessons}+`, label: 'Recorded Video Lessons' },
-    { value: `${(catalog || []).reduce((n, c) => n + (c.modulesCount || 0), 0)}+`, label: 'Practical Assignments' },
-    { value: `${(catalog || []).reduce((n, c) => n + (c.modulesCount || 0), 0)}+`, label: 'Module Quizzes' },
+    { value: `${modules}+`, label: 'Practical Assignments' },
+    { value: `${modules}+`, label: 'Module Quizzes' },
     { value: '1:1', label: 'Personalised Guidance' },
   ];
+  const stats = content.stats.length ? content.stats : liveStats;
+  const statsReady = content.stats.length > 0 || (catalog !== null && catalog.length > 0);
+
+  const { hero } = content;
+  const playHero = () => hero.videoUrl && setMedia({ title: hero.videoTitle || 'ADSIGN Skill Academy', videoUrl: hero.videoUrl });
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-ink">
       <Navbar />
+      <MediaModal open={!!media} onClose={() => setMedia(null)} title={media?.title || ''} videoUrl={media?.videoUrl} imageUrl={media?.imageUrl} />
 
-      {/* ───────── Hero ───────── */}
+      {/* ───────── Hero: text | play button | "learn from anywhere anytime" + photo (template grid) ───────── */}
       <section className="relative bg-grey1 overflow-hidden">
-        <div className={`${WRAP} grid grid-cols-1 lg:grid-cols-2 gap-10 items-center pt-10 pb-16 lg:pt-14 lg:pb-24`}>
-          <div className="relative z-10 animate-fade-up">
+        <div className={`${WRAP} grid grid-cols-1 lg:grid-cols-[minmax(0,1.08fr)_auto_minmax(0,1fr)] lg:gap-6 items-center pt-10 lg:pt-12`}>
+          <div className="relative z-10 animate-fade-up lg:pb-16">
             <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-ink">
               <span className="w-2 h-2 rounded-full bg-adred" /> New programs in design, marketing &amp; cloud
             </p>
-            <h1 className="mt-4 text-[38px] sm:text-[52px] lg:text-[60px] leading-[1.02] font-extrabold">
+            <h1 className="mt-4 text-[36px] sm:text-[48px] xl:text-[56px] leading-[1.02] font-extrabold">
               <span className="text-adblue">Build job-ready skills.</span>
               <br />
               <span className="text-adred">Prove them with a certificate.</span>
             </h1>
-            <p className="mt-4 text-2xl sm:text-[32px] leading-tight font-display font-medium text-slate-400">Entrance Test and Scholarship</p>
-            <p className="mt-4 max-w-lg text-sm sm:text-base leading-relaxed text-slate-400">
+            <p className="mt-4 text-2xl sm:text-[32px] leading-tight font-display font-medium text-ink/80">Entrance Test and Scholarship</p>
+            <p className={`mt-4 max-w-lg text-[15px] sm:text-base leading-relaxed ${BODY}`}>
               Structured courses in technology, design and marketing, with video lessons, quizzes, mentor-reviewed projects and
               certificates employers can verify instantly.
             </p>
@@ -171,39 +178,36 @@ export function HomePage() {
                 Explore Courses <ArrowRight className="w-4 h-4" />
               </Link>
               <Link href="/login" className="inline-flex items-center gap-2 h-12 px-6 rounded-md bg-white text-adblue border border-adblue font-button font-bold hover:bg-adblue hover:text-white transition-colors">
-                Try Live Demo
+                Try a Live Demo
               </Link>
             </div>
           </div>
 
-          <div className="relative">
-            <p aria-hidden className="absolute -top-6 right-0 font-display font-extrabold text-[88px] sm:text-[140px] leading-none text-ink/[0.06] select-none">learn</p>
-            <div className="relative flex items-end justify-between gap-4 pt-10 sm:pt-16">
-              <Link
-                href="/courses"
-                aria-label="Watch how it works"
-                className="shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-full border-[3px] border-adred bg-white flex items-center justify-center text-adred hover:scale-105 transition-transform shadow-soft"
-              >
-                <Play className="w-9 h-9 ml-1" />
-              </Link>
-              <div className="text-right">
-                <p className="font-display font-extrabold text-2xl sm:text-4xl text-ink/[0.14] leading-none">from anywhere</p>
-                <p className="font-display font-extrabold text-3xl sm:text-[44px] text-adred leading-tight">anytime</p>
-                <Link href="/courses" className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:text-adred">
-                  <span className="w-4 h-4 rounded-full border border-adred text-adred inline-flex items-center justify-center"><ArrowRight className="w-2.5 h-2.5" /></span> Know More
-                </Link>
-              </div>
+          {/* Play button: centred between the text and the photo on computers */}
+          {hero.videoUrl && (
+            <div className="hidden lg:flex items-center justify-center lg:pb-16">
+              <PlayButton onClick={playHero} label={`Play video: ${hero.videoTitle || 'ADSIGN Skill Academy'}`} />
             </div>
-            {HOME_IMAGES.hero ? (
-              <div className="mt-4 ml-auto w-[92%] sm:w-[82%] max-w-[520px] aspect-[559/400]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={HOME_IMAGES.hero} alt="Two students learning together on a laptop" fetchPriority="high" width={559} height={400} className="w-full h-full object-contain object-bottom" />
-              </div>
-            ) : (
-              <div className="mt-5 ml-auto w-full sm:w-[88%] aspect-[4/3] rounded-2xl overflow-hidden shadow-lift">
-                <HeroGraphic courses={catalog} />
-              </div>
-            )}
+          )}
+
+          <div className="relative mt-10 lg:mt-0 self-stretch flex flex-col">
+            <div className="relative">
+              <p aria-hidden className="font-display font-extrabold text-[84px] sm:text-[120px] leading-[0.8] text-ink/[0.07] select-none">learn</p>
+              <p aria-hidden className="-mt-3 sm:-mt-5 font-display font-extrabold text-[26px] sm:text-[34px] leading-none text-ink/[0.14] select-none">from anywhere</p>
+              <p className="font-display font-extrabold text-[32px] sm:text-[42px] leading-tight text-adred">anytime</p>
+              <Link href={hero.knowMoreLink || '/about'} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-adred">
+                <span className="w-4 h-4 rounded-full border border-adred text-adred inline-flex items-center justify-center"><ArrowRight className="w-2.5 h-2.5" /></span> Know more
+              </Link>
+            </div>
+            <div className="relative mt-2 lg:-mt-16 ml-auto w-[88%] sm:w-[70%] lg:w-[94%] max-w-[520px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={hero.image} alt={hero.imageAlt || 'Students learning online'} fetchPriority="high" width={559} height={400} className="w-full h-auto object-contain object-bottom" />
+              {hero.videoUrl && (
+                <div className="lg:hidden absolute inset-0 flex items-center justify-center">
+                  <PlayButton onClick={playHero} label={`Play video: ${hero.videoTitle || 'ADSIGN Skill Academy'}`} small />
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -213,8 +217,8 @@ export function HomePage() {
         <div className={`${WRAP} grid grid-cols-3 lg:grid-cols-6 divide-x divide-white/25 py-8 lg:py-10`}>
           {stats.map((s) => (
             <div key={s.label} className="px-2 py-2 text-center">
-              <p className="font-display font-extrabold text-3xl sm:text-[44px] leading-none">{catalog ? s.value : '—'}</p>
-              <p className="mt-2 text-[11px] sm:text-xs leading-snug text-white/90 max-w-[8rem] mx-auto">{s.label}</p>
+              <p className="font-display font-extrabold text-3xl sm:text-[44px] leading-none">{statsReady ? s.value : '—'}</p>
+              <p className="mt-2 text-xs sm:text-[13px] leading-snug text-white/95 max-w-[9rem] mx-auto">{s.label}</p>
             </div>
           ))}
         </div>
@@ -242,19 +246,27 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ───────── Categories (blue) ───────── */}
+      {/* ───────── Categories: watermark background with the "WOW" model, as in the design ───────── */}
       <section id="categories" className="relative bg-adblue text-white overflow-hidden">
-        <div className="absolute inset-0 opacity-30 bg-[radial-gradient(60%_60%_at_50%_0%,#38a3e8_0%,transparent_70%)]" aria-hidden />
+        {content.categories.background && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={content.categories.background} alt="" aria-hidden loading="lazy" className="hidden md:block absolute inset-x-0 top-0 w-full h-[560px] lg:h-[640px] object-cover object-top" />
+        )}
         <div className={`${WRAP} relative pt-10`}>
-          <div className="relative mx-auto h-56 sm:h-72 max-w-md flex items-end justify-center">
-            {HOME_IMAGES.categoriesPerson ? (
+          {/* Phones: the model cut-out (the wide background would be cropped); computers: space for the background */}
+          <div className={`relative mx-auto flex items-end justify-center ${content.categories.background ? 'h-60 sm:h-72 md:h-[330px] lg:h-[390px]' : 'h-60 sm:h-72'}`}>
+            {content.categories.person && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={HOME_IMAGES.categoriesPerson} alt="" width={896} height={719} loading="lazy" className="h-full w-auto object-contain object-bottom" />
-            ) : (
-              <WowGraphic />
+              <img
+                src={content.categories.person}
+                alt=""
+                aria-hidden
+                loading="lazy"
+                className={`h-full w-auto object-contain object-bottom ${content.categories.background ? 'md:hidden' : ''}`}
+              />
             )}
           </div>
-          <div className="relative -mt-2 rounded-t-xl bg-[#0a5a9c] px-4 sm:px-10 pt-10 pb-12 shadow-lift">
+          <div className="relative -mt-2 rounded-t-xl bg-[#0a5a9c]/95 px-4 sm:px-10 pt-10 pb-12 shadow-lift">
             <SectionHead
               light
               eyebrow="Course categories"
@@ -262,31 +274,35 @@ export function HomePage() {
               text="Pick a category to see its courses. One subscription covers learning across categories."
             />
             <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              {(categories.length ? categories : Array.from({ length: 4 }, () => null)).slice(0, 8).map((c, i) =>
-                c ? (
-                  <Link
-                    key={c.name}
-                    href={`/courses?category=${encodeURIComponent(c.name)}`}
-                    className="group rounded-lg bg-white text-ink overflow-hidden flex flex-col shadow-soft hover:-translate-y-0.5 transition-transform"
-                  >
-                    <div className="flex items-start justify-between gap-2 p-4">
-                      <div className="min-w-0">
-                        <h3 className="font-bold text-[15px] leading-tight">{c.name}</h3>
-                        <p className="mt-2 text-xs text-slate-500">{c.count} Course{c.count === 1 ? '' : 's'}</p>
+              {catalog !== null && categories.length === 0 ? (
+                <p className="col-span-2 lg:col-span-4 text-center text-[15px] text-white/90 py-6">Categories appear here as soon as courses are published.</p>
+              ) : (
+                (categories.length ? categories : Array.from({ length: 4 }, () => null)).slice(0, 8).map((c, i) =>
+                  c ? (
+                    <Link
+                      key={c.name}
+                      href={`/courses?category=${encodeURIComponent(c.name)}`}
+                      className="group rounded-lg bg-white text-ink overflow-hidden flex flex-col shadow-soft hover:-translate-y-0.5 transition-transform"
+                    >
+                      <div className="flex items-start justify-between gap-2 p-4">
+                        <div className="min-w-0">
+                          <h3 className="font-bold text-base leading-tight">{c.name}</h3>
+                          <p className="mt-2 text-[13px] text-ink/70">{String(c.count).padStart(2, '0')} Course{c.count === 1 ? '' : 's'}</p>
+                        </div>
+                        {React.createElement(iconFor(c.name), { className: 'w-8 h-8 text-adblue shrink-0', strokeWidth: 1.5 })}
                       </div>
-                      {React.createElement(iconFor(c.name), { className: 'w-8 h-8 text-adblue shrink-0', strokeWidth: 1.5 })}
-                    </div>
-                    <span className="mt-auto flex items-center gap-1.5 bg-grey1 px-4 py-2 text-xs font-semibold text-slate-400 group-hover:bg-adred group-hover:text-white transition-colors">
-                      <ArrowRight className="w-3.5 h-3.5" /> Start learning
-                    </span>
-                  </Link>
-                ) : (
-                  <div key={i} className="h-28 rounded-lg bg-white/20 animate-pulse" />
+                      <span className="mt-auto flex items-center gap-1.5 bg-grey1 px-4 py-2 text-[13px] font-semibold text-ink/75 group-hover:bg-adred group-hover:text-white transition-colors">
+                        <ArrowRight className="w-3.5 h-3.5" /> Start learning
+                      </span>
+                    </Link>
+                  ) : (
+                    <div key={i} className="h-28 rounded-lg bg-white/20 animate-pulse" />
+                  )
                 )
               )}
             </div>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <a href="#plans" className="inline-flex items-center h-11 px-7 rounded-md bg-white text-adblue font-button font-bold hover:bg-grey1">Subscribe Skills</a>
+              <Link href="/subscribe" className="inline-flex items-center h-11 px-7 rounded-md bg-white text-adblue font-button font-bold hover:bg-grey1">Subscribe Skills</Link>
               <Link href="/courses" className="inline-flex items-center gap-1.5 h-11 px-7 rounded-md border border-white text-white font-button font-bold hover:bg-white/10">
                 <Plus className="w-4 h-4" /> All Categories
               </Link>
@@ -299,7 +315,7 @@ export function HomePage() {
       <section className="bg-grey1 py-16 lg:py-20">
         <div className={WRAP}>
           <SectionHead
-            eyebrow="Learning made easy"
+            eyebrow="Learning access"
             blue="One Subscription."
             red="More Ways to Grow."
             text="Everything you need to learn a skill, practise it and prove it, in one place."
@@ -310,7 +326,7 @@ export function HomePage() {
                 <Lightbulb className="w-12 h-12 text-ink" strokeWidth={1.2} />
                 <p className="mt-3 font-display font-extrabold text-6xl text-grey3 leading-none">{String(i + 1).padStart(2, '0')}</p>
                 <h3 className="mt-3 text-lg font-bold leading-snug">{b.title}</h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate-400">{b.text}</p>
+                <p className={`mt-2 text-sm leading-relaxed ${BODY}`}>{b.text}</p>
               </Reveal>
             ))}
           </div>
@@ -334,7 +350,7 @@ export function HomePage() {
                   <span className="absolute top-3 right-4 font-display font-extrabold text-5xl text-grey3 leading-none">{String(i + 1).padStart(2, '0')}</span>
                   <Icon className="w-8 h-8 text-adblue" strokeWidth={1.5} />
                   <h3 className="mt-5 text-lg font-bold text-adblue">{s.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{s.text}</p>
+                  <p className={`mt-1.5 text-sm leading-relaxed ${BODY}`}>{s.text}</p>
                 </Reveal>
               );
             })}
@@ -342,59 +358,43 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ───────── Partner institutes (shown once logos are added) ───────── */}
-      {PARTNER_LOGOS.length > 0 && (
-        <section className="bg-grey2 py-14 border-y border-grey3/60">
-          <div className={WRAP}>
-            <SectionHead eyebrow="Our partners" blue="Trusted by more than" red={`${PARTNER_LOGOS.length}+ institutes`} />
-          </div>
-          <div className="mt-8 overflow-hidden">
-            <div className="flex gap-4 w-max animate-[marquee_40s_linear_infinite]">
-              {[...PARTNER_LOGOS, ...PARTNER_LOGOS].map((p, i) => (
-                <div key={i} className="h-16 w-40 rounded-md bg-white flex items-center justify-center px-4">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.logo} alt={p.name} className="max-h-10 w-auto object-contain" />
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* ───────── Associate institutes (Console → Home page: shown when switched on) ───────── */}
+      <Partners partners={content.partners} />
 
       {/* ───────── Everything you need (photo + blue feature list) ───────── */}
       <section className="grid grid-cols-1 lg:grid-cols-2">
         <div className="bg-white">
-          <div className="aspect-[16/10] bg-grey1 overflow-hidden">
-            {HOME_IMAGES.features ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={HOME_IMAGES.features} alt="Students learning together in a computer lab" loading="lazy" className="w-full h-full object-cover" />
-            ) : (
-              <FeaturesGraphic />
-            )}
-          </div>
+          <picture className="block bg-grey1 overflow-hidden aspect-[16/10] lg:aspect-[972/461]">
+            {content.features.imageTall && <source media="(max-width: 1023px)" srcSet={content.features.imageTall} />}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={content.features.image} alt={content.features.imageAlt || 'Students learning together'} loading="lazy" className="w-full h-full object-cover" />
+          </picture>
           <div className="px-6 sm:px-12 lg:pl-[max(3rem,calc((100vw-72rem)/2+2rem))] py-10 lg:py-12">
-            <p className="text-xs font-semibold">Built for learners</p>
-            <h2 className="mt-1.5 text-[28px] sm:text-[40px] leading-[1.1] font-extrabold text-adblue">
+            <p className="text-xs sm:text-sm font-semibold">Built for academies</p>
+            <h2 className="mt-1.5 text-[28px] sm:text-[36px] lg:text-[40px] leading-[1.12] font-extrabold text-adblue">
               Everything You Need to Succeed in <span className="text-adred">Online Learning</span>
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-400 max-w-md">
+            <p className={`mt-3 text-[15px] leading-relaxed max-w-md ${BODY}`}>
               Students get a focused learning experience. Admins and instructors get the tools to run courses, review work and grow
               enrolments.
             </p>
           </div>
         </div>
         <div className="bg-adblue px-6 sm:px-12 py-10 lg:py-14 flex items-center">
+          {/* White cards; the one under the pointer turns blue (highlight only, not a link) */}
           <ol className="w-full max-w-md mx-auto lg:mx-0 space-y-3">
             {FEATURES.map((f, i) => {
               const Icon = FEATURE_ICONS[i];
-              const featured = i === 2;
               return (
-                <li key={f.title} className={`relative rounded-md p-4 pr-14 ${featured ? 'bg-adblue border border-white/40 text-white' : 'bg-white text-ink'}`}>
-                  <span className={`absolute right-4 top-1/2 -translate-y-1/2 font-display font-extrabold text-3xl ${featured ? 'text-white/40' : 'text-grey3'}`}>{String(i + 1).padStart(2, '0')}</span>
-                  <p className={`flex items-center gap-2 text-sm font-bold ${featured ? 'text-white' : 'text-adblue'}`}>
+                <li
+                  key={f.title}
+                  className="group relative rounded-md p-4 pr-14 bg-white text-ink border border-transparent transition-colors duration-200 hover:bg-adblue hover:border-white/50 hover:text-white"
+                >
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 font-display font-extrabold text-3xl text-grey3 group-hover:text-white/40 transition-colors">{String(i + 1).padStart(2, '0')}</span>
+                  <p className="flex items-center gap-2 text-[15px] font-bold text-adblue group-hover:text-white transition-colors">
                     <Icon className="w-4 h-4 shrink-0" /> {f.title}
                   </p>
-                  <p className={`mt-1 text-xs leading-relaxed ${featured ? 'text-white/85' : 'text-slate-400'}`}>{f.text}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-ink/75 group-hover:text-white/90 transition-colors">{f.text}</p>
                 </li>
               );
             })}
@@ -402,121 +402,78 @@ export function HomePage() {
         </div>
       </section>
 
-      <OfferBanner />
+      <OfferBanner offer={content.offer} />
 
-      {/* ───────── Learners experience (real student reviews) ───────── */}
-      {reviews.length > 0 && (
-        <section id="testimonials" className="bg-grey2 py-16 lg:py-20 scroll-mt-20">
-          <div className={WRAP}>
-            <SectionHead eyebrow="Testimonial" blue="Learners" red="Experience" text="What students say after finishing their courses." />
-            <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl mx-auto">
-              {reviews.map((r, i) => {
-                const [first, ...rest] = r.student.name.split(' ');
-                const video = TESTIMONIAL_VIDEOS[r.student.name];
-                return (
-                  <Reveal key={r.id} delay={i * 100} className={`relative min-h-[380px] rounded-xl overflow-hidden p-5 flex flex-col text-white shadow-lift ${i === 1 ? 'bg-adblue' : 'bg-[#3a3a3a]'}`}>
-                    <p className="flex gap-0.5 text-amber-300" aria-label={`${r.rating} out of 5 stars`}>
-                      {Array.from({ length: r.rating }, (_, n) => <Star key={n} className="w-3.5 h-3.5 fill-current" />)}
-                    </p>
-                    <p className="mt-3 text-[13px] leading-relaxed text-white/90">“{r.comment}”</p>
-                    <p className="mt-5 font-display font-extrabold text-3xl leading-none">{first}</p>
-                    <p className="font-display font-bold text-lg leading-tight text-white/80">{rest.join(' ')}</p>
-                    <Link href={`/courses/${r.course.slug}`} className={`mt-3 text-xs font-semibold leading-snug hover:underline relative z-10 ${r.student.avatar ? "max-w-[50%]" : ""}`}>{r.course.title}</Link>
-                    {r.student.avatar ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={r.student.avatar} alt={r.student.name} loading="lazy" className="absolute right-0 bottom-0 h-[52%] max-w-[62%] object-contain object-bottom" />
-                    ) : (
-                      <span className="absolute -right-4 -bottom-4 w-32 h-32 rounded-full bg-white/10 flex items-center justify-center font-display font-extrabold text-4xl text-white/60" aria-hidden>
-                        {first.charAt(0)}{rest[0]?.charAt(0)}
-                      </span>
-                    )}
-                    {video && (
-                      <a href={video} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${r.student.name}'s story`} className="mt-auto inline-flex w-12 h-9 rounded-lg bg-[#ff0000] items-center justify-center">
-                        <Youtube className="w-6 h-6" />
-                      </a>
-                    )}
-                  </Reveal>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* ───────── Learners experience (Console → Home page testimonials; student reviews as a fallback) ───────── */}
+      <Testimonials items={content.testimonials.filter((t) => t.showOnHome).slice(0, 5)} reviews={reviews} onPlay={(t) => setMedia({ title: `${t.name}'s story`, videoUrl: t.videoUrl })} total={content.testimonials.length} />
 
       {/* ───────── Expert instructors ───────── */}
-      <section className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] border-y border-grey3/60">
-        <div className="relative min-h-[340px] bg-adred overflow-hidden">
-          {HOME_IMAGES.instructorsPerson ? (
-            <>
-              {HOME_IMAGES.instructorsBg && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={HOME_IMAGES.instructorsBg} alt="" aria-hidden loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
-              )}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={HOME_IMAGES.instructorsPerson}
-                alt="An ADSIGN instructor at work"
-                loading="lazy"
-                width={458}
-                height={700}
-                className="absolute bottom-0 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-[8%] h-[94%] w-auto object-contain object-bottom"
-              />
-            </>
-          ) : (
-            <InstructorsGraphic instructors={instructors} />
+      <section className="grid grid-cols-1 lg:grid-cols-2 border-y border-grey3/60">
+        <div className="relative min-h-[360px] lg:min-h-[460px] bg-adred overflow-hidden">
+          {content.instructors.background && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={content.instructors.background} alt="" aria-hidden loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
           )}
-          <Link href="/instructors" aria-label="Meet our instructors" className="absolute left-8 bottom-8 w-20 h-20 rounded-full bg-white flex items-center justify-center text-adred shadow-lift hover:scale-105 transition-transform">
-            <Play className="w-8 h-8 ml-1 fill-current" />
-          </Link>
+          {content.instructors.person ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={content.instructors.person}
+              alt="An ADSIGN instructor at work"
+              loading="lazy"
+              width={458}
+              height={700}
+              className="absolute bottom-0 left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:right-[6%] h-[94%] w-auto object-contain object-bottom"
+            />
+          ) : !content.instructors.background ? (
+            <InstructorsGraphic instructors={instructors} />
+          ) : null}
+          {/* Play button kept near the photo (towards the centre line), not at the screen edge */}
+          {content.instructors.videoUrl ? (
+            <button
+              onClick={() => setMedia({ title: 'Meet our instructors', videoUrl: content.instructors.videoUrl })}
+              aria-label="Play video: meet our instructors"
+              className="absolute left-[12%] lg:left-[24%] bottom-[12%] w-20 h-20 rounded-full bg-white flex items-center justify-center text-adred shadow-lift ring-4 ring-white/40 hover:scale-105 transition-transform"
+            >
+              <Play className="w-8 h-8 ml-1 fill-current" />
+            </button>
+          ) : (
+            <Link
+              href="/instructors"
+              aria-label="Meet our instructors"
+              className="absolute left-[12%] lg:left-[24%] bottom-[12%] w-20 h-20 rounded-full bg-white flex items-center justify-center text-adred shadow-lift ring-4 ring-white/40 hover:scale-105 transition-transform"
+            >
+              <Play className="w-8 h-8 ml-1 fill-current" />
+            </Link>
+          )}
         </div>
-        <div className="bg-grey2 px-6 sm:px-12 py-12 lg:py-14">
-          <p className="text-xs font-semibold">Mentors &amp; faculty</p>
-          <h2 className="mt-1.5 text-[28px] sm:text-[40px] leading-[1.1] font-extrabold text-adblue">
-            Learn From Our <br />
-            <span className="text-adred">Expert Instructors</span>
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-slate-400 max-w-lg">
-            Learn from industry-experienced mentors through practical lessons, interactive live sessions, real-world projects and
-            personalised guidance. Develop in-demand skills, build your portfolio and earn certificates that move your career forward.
-          </p>
-          <p className="mt-6 text-sm font-bold text-adblue">Key features &amp; support we offer</p>
-          <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
-            {INSTRUCTOR_POINTS.map((p) => (
-              <li key={p} className="flex items-start gap-2 text-xs text-slate-400">
-                <CheckCircle2 className="w-4 h-4 text-adblue shrink-0 mt-px" /> {p}
-              </li>
-            ))}
-          </ul>
-          <Link href="/instructors" className="mt-7 inline-flex items-center h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
-            View all Instructors
-          </Link>
-        </div>
-      </section>
-
-      {/* ───────── Student project showcase (shown once project images are added) ───────── */}
-      {HOME_IMAGES.showcase.length > 0 && (
-      <section id="showcase" className="py-16 lg:py-20 scroll-mt-20">
-        <div className={WRAP}>
-          <SectionHead eyebrow="Portfolio" blue="Student" red="Project Showcase" text="A look at the kind of work students build during their courses." />
-          <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-            {HOME_IMAGES.showcase.map((src, i) => (
-              <div key={src + i} className={`relative overflow-hidden rounded-md bg-grey1 group ${i === 2 ? 'col-span-2 sm:col-span-1 aspect-[2/1] sm:aspect-square' : i === 3 ? 'aspect-square sm:col-span-2 sm:aspect-[2/1]' : 'aspect-square'}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={`Student project ${i + 1}`} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <span className="absolute right-3 bottom-3 w-8 h-8 rounded-full bg-white/85 flex items-center justify-center text-ink">
-                  <ImageIcon className="w-4 h-4" />
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-8 text-center">
-            <Link href="/courses" className="inline-flex items-center h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
-              View All Projects
+        <div className="bg-grey2 px-6 sm:px-10 lg:pl-12 lg:pr-[max(2rem,calc((100vw-72rem)/2+2rem))] py-12 lg:py-14 flex flex-col justify-center">
+          <div className="max-w-xl">
+            <p className="text-xs sm:text-sm font-semibold">Research team</p>
+            <h2 className="mt-1.5 text-[28px] sm:text-[36px] lg:text-[40px] leading-[1.12] font-extrabold text-adblue">
+              Learn From Our <br />
+              <span className="text-adred">Expert Instructors</span>
+            </h2>
+            <p className={`mt-3 text-[15px] leading-relaxed ${BODY}`}>
+              Learn from industry-experienced mentors through practical lessons, interactive live sessions, real-world projects and
+              personalised guidance. Develop in-demand skills, build your portfolio and earn certificates that move your career forward.
+            </p>
+            <p className="mt-6 text-[15px] font-bold text-adblue">Key Features &amp; Opportunities:</p>
+            <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+              {INSTRUCTOR_POINTS.map((p) => (
+                <li key={p} className={`flex items-start gap-2 text-sm ${BODY}`}>
+                  <CheckCircle2 className="w-4 h-4 text-adblue shrink-0 mt-0.5" /> {p}
+                </li>
+              ))}
+            </ul>
+            <Link href="/instructors" className="mt-7 inline-flex items-center gap-1.5 h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
+              <Plus className="w-4 h-4" /> View All Instructors
             </Link>
           </div>
         </div>
       </section>
-      )}
+
+      {/* ───────── Student project showcase ───────── */}
+      <Showcase items={content.creatives.filter((c) => c.showOnHome).slice(0, 5)} onOpen={setMedia} />
 
       {/* ───────── Learning plans ───────── */}
       <Plans />
@@ -530,14 +487,14 @@ export function HomePage() {
             {sessions === null ? (
               [1, 2].map((n) => <div key={n} className="h-40 rounded-lg skeleton" />)
             ) : sessions.length === 0 && events.length === 0 ? (
-              <p className="text-center text-sm text-slate-500">New live classes and events will be announced soon.</p>
+              <p className={`text-center text-[15px] ${BODY}`}>New live classes and events will be announced soon.</p>
             ) : (
               sessions.slice(0, Math.max(0, 3 - Math.min(events.length, 2))).map((s) => <LiveEventCard key={s.id} s={s} />)
             )}
           </div>
           <div className="mt-8 text-center">
-            <Link href="/events" className="inline-flex items-center h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
-              View All Schedule
+            <Link href="/events" className="inline-flex items-center gap-1.5 h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
+              <Plus className="w-4 h-4" /> View All Schedule
             </Link>
           </div>
         </div>
@@ -548,12 +505,12 @@ export function HomePage() {
         <div className={WRAP}>
           <div className="rounded-lg bg-white px-5 sm:px-10 py-10 grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10">
             <div>
-              <p className="text-xs font-semibold">FAQ</p>
+              <p className="text-xs sm:text-sm font-semibold">FAQ</p>
               <h2 className="mt-1.5 text-[28px] sm:text-[36px] leading-[1.1] font-extrabold text-adblue">
                 Got Questions? <br />
                 <span className="text-adred">We Have Answers.</span>
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-400">
+              <p className={`mt-3 text-[15px] leading-relaxed ${BODY}`}>
                 Still not sure? Leave your number and an admissions advisor will call or WhatsApp you, usually within one working day.
               </p>
               <div className="mt-6 rounded-lg border border-grey3 p-4">
@@ -576,6 +533,229 @@ export function HomePage() {
   );
 }
 
+/** Red-ring play button from the design. */
+function PlayButton({ onClick, label, small = false }: { onClick: () => void; label: string; small?: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      className={`group shrink-0 rounded-full border-[3px] border-adred bg-white/90 flex items-center justify-center text-adred shadow-soft hover:scale-105 hover:bg-white transition-transform ${small ? 'w-20 h-20' : 'w-24 h-24 xl:w-28 xl:h-28'}`}
+    >
+      <Play className={`${small ? 'w-8 h-8' : 'w-10 h-10 xl:w-12 xl:h-12'} ml-1`} />
+    </button>
+  );
+}
+
+/** "Trusted by more than 14+ institutes": logo strip, hidden until switched on in Console → Home page. */
+function Partners({ partners }: { partners: HomeContent['partners'] }) {
+  if (!partners.visible || partners.logos.length === 0) return null;
+  const scroll = partners.logos.length >= 5;
+  const tile = (p: HomeContent['partners']['logos'][number], key: string) => {
+    const img = (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={p.logo} alt={p.name} loading="lazy" className="max-h-12 max-w-full w-auto object-contain" />
+    );
+    return (
+      <div key={key} className="h-20 w-44 shrink-0 rounded-md bg-white border border-grey3/60 flex items-center justify-center px-4" title={p.name}>
+        {p.link ? (
+          <a href={p.link} target={p.link.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="flex items-center justify-center w-full h-full">
+            {img}
+          </a>
+        ) : (
+          img
+        )}
+      </div>
+    );
+  };
+  return (
+    <section id="partners" className="bg-grey2 py-14 border-y border-grey3/60">
+      <div className={WRAP}>
+        <SectionHead
+          eyebrow="Associate Guideline"
+          blue="Trusted by more than"
+          red={`${partners.countLabel || `${partners.logos.length}+`} institutes`}
+          text="Colleges and training institutes that work with ADSIGN Skill Academy."
+        />
+      </div>
+      {scroll ? (
+        <div className="mt-8 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+          <div className="flex gap-4 w-max animate-[marquee_40s_linear_infinite] hover:[animation-play-state:paused]">
+            {[...partners.logos, ...partners.logos].map((p, i) => tile(p, `${p.id}-${i}`))}
+          </div>
+        </div>
+      ) : (
+        <div className={`${WRAP} mt-8 flex flex-wrap justify-center gap-4`}>{partners.logos.map((p) => tile(p, p.id))}</div>
+      )}
+    </section>
+  );
+}
+
+/** "Offer of the month": the artwork uploaded in Console → Home page; a separate phone version when provided. */
+export function OfferBanner({ offer: given }: { offer?: HomeContent['offer'] }) {
+  const content = useHomeContent();
+  const offer = given || content.offer;
+  if (!offer.visible || !offer.desktopImage) return null;
+  const external = offer.link.startsWith('http');
+  const art = (
+    <picture className="block">
+      {offer.mobileImage && <source media="(max-width: 767px)" srcSet={offer.mobileImage} />}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={offer.desktopImage} alt={offer.alt || 'Offer of the month'} loading="lazy" className="w-full h-auto rounded-lg" />
+    </picture>
+  );
+  return (
+    <section className="relative">
+      <div className="absolute inset-x-0 top-0 h-1/2 bg-grey1" aria-hidden />
+      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-adblue" aria-hidden />
+      <div className={`${WRAP} relative py-10`}>
+        <p className={`text-sm mb-3 ${BODY}`}>Offer of the month</p>
+        <div className="rounded-lg bg-white shadow-lift overflow-hidden">
+          {offer.link ? (
+            <a
+              href={offer.link}
+              target={offer.openInNewTab || external ? '_blank' : undefined}
+              rel={external ? 'noopener noreferrer' : undefined}
+              className="block hover:opacity-[0.97] transition-opacity"
+            >
+              {art}
+            </a>
+          ) : (
+            art
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Testimonial cards from the design: quote, name, programme and year, learner photo and a video button. */
+function Testimonials({
+  items,
+  reviews,
+  onPlay,
+  total,
+}: {
+  items: HomeContent['testimonials'];
+  reviews: FeaturedReview[];
+  onPlay: (t: HomeContent['testimonials'][number]) => void;
+  total: number;
+}) {
+  const cards = items.length
+    ? items
+    : reviews.map((r) => ({ id: r.id, name: r.student.name, photo: r.student.avatar || '', quote: r.comment, program: r.course.title, year: '', videoUrl: '', showOnHome: true }));
+  if (cards.length === 0) return null;
+  return (
+    <section id="testimonials" className="bg-grey2 py-16 lg:py-20 scroll-mt-20">
+      <div className={WRAP}>
+        <SectionHead eyebrow="Testimonial" blue="Learners" red="Experience" text="Stories from learners who built their skills and careers with ADSIGN." />
+        <div className={`mt-10 ${cards.length > 3 ? 'flex gap-5 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 sm:mx-0 sm:px-0' : 'grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl mx-auto'}`}>
+          {cards.map((t, i) => <TestimonialCard key={t.id} t={t} blue={i % 3 === 1} onPlay={() => onPlay(t)} wide={cards.length > 3} />)}
+        </div>
+        {total > items.length && items.length > 0 && (
+          <div className="mt-8 text-center">
+            <Link href="/testimonials" className="inline-flex items-center gap-1.5 h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
+              <Plus className="w-4 h-4" /> View All Stories
+            </Link>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function TestimonialCard({ t, blue, onPlay, wide = false }: { t: HomeContent['testimonials'][number]; blue: boolean; onPlay: () => void; wide?: boolean }) {
+  const [first, ...rest] = t.name.split(' ');
+  return (
+    <article className={`relative min-h-[400px] rounded-xl overflow-hidden p-5 flex flex-col text-white shadow-lift ${blue ? 'bg-adblue' : 'bg-[#3a3a3a]'} ${wide ? 'snap-start shrink-0 w-[80%] sm:w-[calc((100%-2.5rem)/3)]' : ''}`}>
+      <p className="relative z-10 text-[13px] leading-relaxed text-white/90">“{t.quote}”</p>
+      <p className="relative z-10 mt-4 font-display font-extrabold text-[32px] leading-none">{first}</p>
+      {rest.length > 0 && <p className="relative z-10 font-display font-extrabold text-[26px] leading-tight">{rest.join(' ')}</p>}
+      {(t.program || t.year) && (
+        <p className="relative z-10 mt-3 max-w-[48%] text-[13px] font-bold leading-snug">
+          {t.program}
+          {t.year && <span className="block">{t.year}</span>}
+        </p>
+      )}
+      {t.photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={t.photo} alt={t.name} loading="lazy" className="absolute right-0 bottom-0 h-[58%] max-w-[62%] object-contain object-bottom" />
+      ) : (
+        <span className="absolute -right-4 -bottom-4 w-32 h-32 rounded-full bg-white/10 flex items-center justify-center font-display font-extrabold text-4xl text-white/60" aria-hidden>
+          {first.charAt(0)}
+          {rest[0]?.charAt(0)}
+        </span>
+      )}
+      {t.videoUrl && (
+        <button onClick={onPlay} aria-label={`Watch ${t.name}'s story`} className="relative z-10 mt-auto self-start inline-flex w-12 h-9 rounded-lg bg-[#ff0000] items-center justify-center hover:brightness-110">
+          <Play className="w-5 h-5 fill-white" />
+        </button>
+      )}
+    </article>
+  );
+}
+
+const CREATIVE_ICON = { image: ImageIcon, video: Play, link: Link2 } as const;
+
+/** Opens a creative: picture in the viewer, video in the player, links in a new tab. */
+export function CreativeTile({ c, className, onOpen }: { c: HomeContent['creatives'][number]; className?: string; onOpen: (m: Media) => void }) {
+  const Icon = CREATIVE_ICON[c.type];
+  const label = `${c.title}${c.student ? ` by ${c.student}` : ''}`;
+  const inner = (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={c.image} alt={label} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+      <span className="absolute inset-x-0 bottom-0 p-3 pr-14 bg-gradient-to-t from-black/70 to-transparent text-left text-white text-xs font-semibold opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
+        {label}
+      </span>
+      <span className="absolute right-3 bottom-3 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center text-ink">
+        <Icon className={`w-4 h-4 ${c.type === 'video' ? 'ml-0.5 fill-current' : ''}`} />
+      </span>
+    </>
+  );
+  const cls = `group relative block overflow-hidden rounded-md bg-grey1 ${className || ''}`;
+  if (c.type === 'link') {
+    return (
+      <a href={c.url} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${label} (opens in a new tab)`}>
+        {inner}
+      </a>
+    );
+  }
+  return (
+    <button onClick={() => onOpen(c.type === 'video' ? { title: label, videoUrl: c.url } : { title: label, imageUrl: c.image })} className={cls} aria-label={`Open ${label}`}>
+      {inner}
+    </button>
+  );
+}
+
+/** Student project showcase: five creatives in the design's layout, then "+View All Creatives". */
+function Showcase({ items, onOpen }: { items: HomeContent['creatives']; onOpen: (m: Media) => void }) {
+  if (items.length === 0) return null;
+  // Design: three squares, then one wide and one square (phones: pair, wide, pair)
+  const shape = (i: number) =>
+    items.length === 5
+      ? i === 2
+        ? 'col-span-2 sm:col-span-1 aspect-[2/1] sm:aspect-square'
+        : i === 3
+          ? 'aspect-square sm:col-span-2 sm:aspect-[2/1]'
+          : 'aspect-square'
+      : 'aspect-square';
+  return (
+    <section id="showcase" className="py-16 lg:py-20 scroll-mt-20">
+      <div className={WRAP}>
+        <SectionHead eyebrow="Portfolio" blue="Student" red="Project Showcase" text="Work our students create during their courses: illustrations, photography, video and design." />
+        <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+          {items.map((c, i) => <CreativeTile key={c.id} c={c} className={shape(i)} onOpen={onOpen} />)}
+        </div>
+        <div className="mt-8 text-center">
+          <Link href="/creatives" className="inline-flex items-center gap-1.5 h-11 px-7 rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
+            <Plus className="w-4 h-4" /> View All Creatives
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Three-up carousel of popular courses with page dots, as in the design. */
 function PopularCarousel({ courses }: { courses: ReturnType<typeof useCatalog> }) {
   const [page, setPage] = useState(0);
@@ -590,6 +770,19 @@ function PopularCarousel({ courses }: { courses: ReturnType<typeof useCatalog> }
     return (
       <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {[1, 2, 3].map((n) => <CourseCardSkeleton key={n} />)}
+      </div>
+    );
+  }
+  if (courses.length === 0) {
+    // No courses: the catalogue is empty, or the server could not be reached (see /api/v1/health/db)
+    return (
+      <div className="mt-8 rounded-lg border border-dashed border-grey3 bg-grey2 px-6 py-10 text-center">
+        <BookOpen className="w-9 h-9 mx-auto text-adblue" strokeWidth={1.5} />
+        <p className="mt-3 font-bold text-ink">{catalogFailed() ? 'Courses could not be loaded right now' : 'New courses are being added'}</p>
+        <p className="mt-1 text-sm text-ink/70">
+          {catalogFailed() ? 'Please refresh the page in a moment.' : 'Check back soon, or talk to an advisor about the next batch.'}{' '}
+          <Link href="/contact?topic=Upcoming%20courses" className="font-semibold text-adblue hover:underline">Talk to an advisor</Link>
+        </p>
       </div>
     );
   }
@@ -669,7 +862,7 @@ export function Plans() {
                   </p>
                   <p className="text-[11px] text-slate-500">{t === 'annual' ? 'per year' : 'for 24 months'}</p>
                   <p className="mt-4 text-sm font-bold text-adblue">{p.heading}</p>
-                  <ul className="mt-2 divide-y divide-grey3/70 text-xs text-slate-400 flex-1">
+                  <ul className="mt-2 divide-y divide-grey3/70 text-[13px] text-ink/75 flex-1">
                     {p.features.map((f) => (
                       <li key={f} className="flex items-center gap-2 py-2">
                         <CheckCircle2 className="w-3.5 h-3.5 text-adblue shrink-0" /> {f}
@@ -677,7 +870,7 @@ export function Plans() {
                     ))}
                   </ul>
                   <Link
-                    href={`/contact?plan=${encodeURIComponent(`${p.name} (${t === 'annual' ? 'Annual' : '24 Months'})`)}`}
+                    href={`/subscribe?plan=${encodeURIComponent(p.name.toLowerCase())}&term=${t === 'annual' ? '12' : '24'}`}
                     className={`mt-5 inline-flex items-center justify-center gap-1.5 h-11 rounded-md font-button font-bold transition-colors ${p.highlight ? 'bg-adblue text-white hover:brightness-110' : 'border border-adblue text-adblue hover:bg-adblue hover:text-white'}`}
                   >
                     {p.name === 'Master' && <LockIcon className="w-4 h-4" />} {p.name === 'Master' ? 'Unlock' : 'Choose'} {p.name}
@@ -754,70 +947,10 @@ function Faq() {
             {f.q}
             {open === i ? <Minus className="w-4 h-4 shrink-0" /> : <Plus className="w-4 h-4 shrink-0" />}
           </button>
-          {open === i && <p className="pb-4 -mt-1 text-sm leading-relaxed text-slate-400 animate-fade-in">{f.a}</p>}
+          {open === i && <p className="pb-4 -mt-1 text-sm leading-relaxed text-ink/75 animate-fade-in">{f.a}</p>}
         </li>
       ))}
     </ul>
-  );
-}
-
-/** Shown above the categories until the client's "WOW!!" photo is added. */
-function WowGraphic() {
-  return (
-    <div className="relative w-full h-full flex items-end justify-center" aria-hidden>
-      <div className="absolute left-2 sm:left-6 top-6 sm:top-10 -rotate-6 rounded-[50%] bg-white px-7 py-5 shadow-lift">
-        <p className="font-display font-extrabold italic text-3xl sm:text-4xl text-adblue">WOW!!!</p>
-      </div>
-      <p className="absolute right-4 sm:right-10 top-16 sm:top-24 rotate-6 font-display font-extrabold text-3xl sm:text-4xl text-white">এত কিছু!</p>
-      <div className="w-48 sm:w-60 h-40 sm:h-52 rounded-t-full bg-gradient-to-b from-amber-300 to-amber-500 flex items-start justify-center pt-8">
-        <LayoutGrid className="w-14 h-14 text-white/90" />
-      </div>
-    </div>
-  );
-}
-
-/** Brand graphic for the hero until the client's photo is added: a live preview of the catalogue. */
-function HeroGraphic({ courses }: { courses: ReturnType<typeof useCatalog> }) {
-  const picks = (courses || []).slice(0, 3);
-  return (
-    <div className="relative w-full h-full bg-[linear-gradient(140deg,#0064ae_0%,#0a7fd0_55%,#38a3e8_100%)] p-5 sm:p-7 overflow-hidden" aria-hidden>
-      <div className="absolute -right-16 -bottom-16 w-72 h-72 rounded-full bg-white/10" />
-      <div className="absolute -left-10 -top-10 w-40 h-40 rounded-full bg-adred/30" />
-      <div className="relative grid grid-cols-2 gap-3 h-full">
-        {picks.map((c, i) => (
-          <div key={c.id} className={`rounded-xl bg-white overflow-hidden shadow-lift ${i === 0 ? 'row-span-2' : ''} flex flex-col`}>
-            {c.thumbnail && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={c.thumbnail} alt="" className={`w-full object-cover ${i === 0 ? 'h-2/3' : 'h-1/2'}`} />
-            )}
-            <div className="p-3 min-w-0">
-              <p className="text-[10px] font-semibold text-adblue truncate">{c.category}</p>
-              <p className="text-xs font-bold text-ink line-clamp-2">{c.title}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="absolute left-4 bottom-4 sm:left-6 sm:bottom-6 flex items-center gap-2 rounded-full bg-white px-3 py-2 shadow-lift">
-        <Award className="w-4 h-4 text-adred" />
-        <span className="text-[11px] font-bold text-ink">Certificate with QR verification</span>
-      </div>
-    </div>
-  );
-}
-
-/** Graphic beside "Everything you need" until the client's photo is added. */
-function FeaturesGraphic() {
-  const tiles = [PlayCircle, ClipboardCheck, MessageSquareText, Award, Video, BarChart3];
-  return (
-    <div className="w-full h-full bg-grey1 flex items-center justify-center p-8" aria-hidden>
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
-        {tiles.map((Icon, i) => (
-          <span key={i} className={`w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center shadow-soft ${i === 1 ? 'bg-adred text-white' : i === 4 ? 'bg-adblue text-white' : 'bg-white text-adblue'}`}>
-            <Icon className="w-7 h-7 sm:w-8 sm:h-8" strokeWidth={1.6} />
-          </span>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -848,34 +981,3 @@ function InstructorsGraphic({ instructors }: { instructors: PublicInstructor[] }
   );
 }
 
-/** "Offer of the month" admissions banner (home and courses pages), built from the client's artwork. */
-export function OfferBanner() {
-  if (!OFFER.image) return null;
-  return (
-    <section className="relative">
-      <div className="absolute inset-x-0 top-0 h-1/2 bg-grey1" aria-hidden />
-      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-adblue" aria-hidden />
-      <div className={`${WRAP} relative py-10`}>
-        <p className="text-sm text-slate-400 mb-3">Offer of the month</p>
-        <Link
-          href={OFFER.href}
-          className="group relative overflow-hidden rounded-lg bg-white shadow-lift grid grid-cols-1 md:grid-cols-[minmax(0,0.42fr)_minmax(0,1fr)] items-stretch hover:shadow-[0_16px_40px_rgba(0,0,0,0.25)] transition-shadow"
-        >
-          <div className="p-5 sm:p-7 flex flex-col justify-center gap-4">
-            <h3 className="text-2xl sm:text-[30px] leading-[1.1] font-extrabold text-adblue">{OFFER.title}</h3>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={OFFER.logo} alt={OFFER.logoAlt} loading="lazy" width={241} height={89} className="h-12 sm:h-14 w-auto self-start" />
-            <span className="md:hidden self-start inline-flex items-center h-9 px-5 rounded-full bg-adred text-white text-sm font-button font-bold">Apply Now</span>
-          </div>
-          <div className="relative bg-adblue md:[clip-path:polygon(9%_0,100%_0,100%_100%,0_100%)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={OFFER.image} alt={OFFER.imageAlt} loading="lazy" width={947} height={332} className="w-full h-full object-cover object-right aspect-[947/332] md:aspect-auto" />
-            <span className="hidden md:inline-flex absolute right-5 bottom-4 items-center h-9 px-5 rounded-full bg-white text-adred text-sm font-button font-bold shadow-soft group-hover:bg-grey1">
-              Apply Now
-            </span>
-          </div>
-        </Link>
-      </div>
-    </section>
-  );
-}

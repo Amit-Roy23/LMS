@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../../providers/auth-provider';
 import { Role } from '@academy/shared';
-import {
+import { House,
   LayoutDashboard,
   BookOpen,
   ClipboardCheck,
@@ -96,6 +96,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           { href: '/admin/certificates', label: 'Certificates', icon: Award },
           { href: '/admin/events', label: 'Events', icon: CalendarDays },
           { href: '/admin/landing-pages', label: 'Landing Pages', icon: LayoutTemplate },
+          { href: '/admin/home-page', label: 'Home Page', icon: House },
           { href: '/admin/website', label: 'Website & Pages', icon: FileText },
           { href: '/admin/seo', label: 'SEO & Analytics', icon: Search },
         ]

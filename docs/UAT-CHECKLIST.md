@@ -90,6 +90,11 @@ Demo logins are on the sign-in page ("One-click demo accounts"). The main admin 
 | P7 | Certificate template | Certificates → add the director's name and signature → Preview PDF | ADSIGN certificate with logo, student ID, score, signatures and QR code | ☐ |
 | D1 | Client assets | Open the home page on a computer and a phone | Client logo, header icons, hero, WOW, features, instructor photos, MIIT offer banner, learner photos and project showcase all show, nothing cut off | ☐ |
 | D2 | Instructor profile | Instructors → open a profile → View Courses tab; Personal Mentorship Request | Bio, expertise, experience and achievements; course list; contact form opens with the instructor's name | ☐ |
+| D3 | Home page manager | Console → Home page → upload a new hero photo, switch on Associate institutes, add a testimonial video → Save | After about 30 s the home page shows the new photo, the logo strip and a play button on the testimonial | ☐ |
+| D4 | Hero video | Home page → press the round play button | The video opens in a pop-up; Esc or the close button closes it | ☐ |
+| D5 | Offer of the month | Upload artwork for computers and phones, set a link | Computers and phones each show their own artwork; clicking opens the link | ☐ |
+| D6 | Creatives and stories | Home → View All Creatives; footer → Student Feedback | Gallery opens pictures enlarged and videos in the player; all learner stories listed | ☐ |
+| D7 | Subscribe | Home → Subscribe Skills → choose plan, validity and category → Proceed Next | Price and included courses update; the enquiry form opens with the choice filled in | ☐ |
 
 ## Operations
 
