@@ -48,8 +48,10 @@ const titleCase = (v: string) => v.charAt(0) + v.slice(1).toLowerCase();
 
 /** Course card from the client design: ribbon, category pill, level, rating, lessons, duration, red "View Course". */
 /** `row`: image on the left from the sm breakpoint (instructor profile course list). */
-export function CourseCard({ course, layout = 'grid' }: { course: CourseCardData; layout?: 'grid' | 'row' }) {
+export function CourseCard({ course, layout = 'grid', compact = false }: { course: CourseCardData; layout?: 'grid' | 'row'; compact?: boolean }) {
   const row = layout === 'row';
+  // Large type on wide screens for the 400px cards of the home page; catalogue grids (narrower cards) keep the base sizes
+  const big = !row && !compact;
   const level = (course.level || '').toUpperCase();
   const free = !course.price;
   const duration = formatDurationShort(course.totalDurationSeconds);
@@ -65,13 +67,13 @@ export function CourseCard({ course, layout = 'grid' }: { course: CourseCardData
         ) : (
           <div className="w-full h-full bg-brand-gradient" />
         )}
-        <span className={`absolute top-3 left-0 px-3 py-1 text-[11px] font-button font-bold text-white rounded-r-md ${free ? 'bg-adred' : 'bg-adblue'}`}>
+        <span className={`absolute top-3 left-0 px-3 py-1 text-[11px] font-button font-bold text-white rounded-r-md ${free ? 'bg-adred' : 'bg-adblue'} ${big ? '2xl:px-5 2xl:text-[14px]' : ''}`}>
           {free ? 'Free' : 'Paid'}
         </span>
       </div>
 
-      <div className="flex flex-col flex-1 p-4 gap-2.5">
-        <div className="flex items-center gap-2 text-[11px]">
+      <div className={`flex flex-col flex-1 p-4 gap-2.5 ${big ? '2xl:px-5 2xl:pt-4 2xl:pb-4 2xl:gap-3' : ''}`}>
+        <div className={`flex items-center gap-2 text-[11px] ${big ? '2xl:text-[12px]' : ''}`}>
           {course.category && <span className="rounded-full bg-adblue px-2.5 py-0.5 font-semibold text-white truncate max-w-[60%]">{course.category}</span>}
           {level && <span className="font-medium text-slate-500">{titleCase(level)}</span>}
           <span className="ml-auto flex items-center gap-2 text-slate-500 shrink-0">
@@ -86,10 +88,10 @@ export function CourseCard({ course, layout = 'grid' }: { course: CourseCardData
           </span>
         </div>
 
-        <h3 className={`${row ? 'text-lg' : 'text-[17px]'} font-bold leading-snug text-adblue line-clamp-2`}>{course.title}</h3>
-        {course.description && <p className={`text-xs leading-relaxed text-slate-400 ${row ? 'line-clamp-2' : 'line-clamp-3'}`}>{course.description}</p>}
+        <h3 className={`${row ? 'text-lg' : 'text-[17px]'} font-bold leading-snug text-adblue line-clamp-2 ${big ? '2xl:text-[23px] 2xl:leading-[1.1]' : compact ? '2xl:text-[19px] 2xl:leading-tight' : ''}`}>{course.title}</h3>
+        {course.description && <p className={`text-xs leading-relaxed text-ink/70 ${row ? 'line-clamp-2' : 'line-clamp-3'} ${big ? '2xl:text-[14px] 2xl:leading-snug' : ''}`}>{course.description}</p>}
 
-        <div className="flex items-center gap-4 text-xs text-slate-500 mt-auto pt-1">
+        <div className={`flex items-center gap-4 text-xs text-slate-500 mt-auto pt-1 ${big ? '2xl:text-[14px]' : ''}`}>
           <span className="inline-flex items-center gap-1">
             <BookOpen className="w-3.5 h-3.5" /> {course.lessonsCount ?? 0} Lessons
           </span>
@@ -101,11 +103,11 @@ export function CourseCard({ course, layout = 'grid' }: { course: CourseCardData
         </div>
 
         <div className="flex items-center gap-2 pt-3 border-t border-grey3">
-          <span className="text-[11px] text-slate-500 truncate flex-1">{course.instructor?.name ? `by ${course.instructor.name}` : 'by Adsign Team'}</span>
-          <span className="inline-flex items-center gap-1 rounded bg-adred px-2.5 py-1 text-[11px] font-button font-bold text-white group-hover:brightness-110">
+          <span className={`text-[11px] text-slate-500 truncate flex-1 ${big ? '2xl:text-[14px]' : ''}`}>{course.instructor?.name ? `by ${course.instructor.name}` : 'by Adsign Team'}</span>
+          <span className={`inline-flex items-center gap-1 rounded bg-adred px-2.5 py-1 text-[11px] font-button font-bold text-white group-hover:brightness-110 ${big ? '2xl:text-[14px]' : ''}`}>
             <Eye className="w-3.5 h-3.5" /> View Course
           </span>
-          <span className="text-sm font-extrabold text-adblue">{formatPrice(course.price, course.currency)}</span>
+          <span className={`text-sm font-extrabold text-adblue ${big ? '2xl:text-[19px]' : ''}`}>{formatPrice(course.price, course.currency)}</span>
         </div>
       </div>
     </Link>

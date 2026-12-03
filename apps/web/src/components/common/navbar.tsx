@@ -31,12 +31,12 @@ const NAV_LINKS = [
 ];
 
 /** The client's header icons (public/site/icons). */
-function NavIcon({ name, className = 'w-5 h-5' }: { name: string; className?: string }) {
+function NavIcon({ name, className = 'hidden xl:block w-5 h-5 2xl:w-6 2xl:h-6' }: { name: string; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={`/site/icons/${name}.png`} alt="" aria-hidden width={20} height={20} className={`${className} shrink-0 object-contain`} />;
 }
 
-const NAV_ITEM = 'relative inline-flex items-center gap-1.5 h-10 px-2 xl:px-3 rounded-md text-[12px] xl:text-[13px] whitespace-nowrap font-medium uppercase tracking-wide transition-colors';
+const NAV_ITEM = 'relative inline-flex items-center gap-1.5 h-10 px-2 xl:px-3 rounded-md text-[12px] xl:text-[14px] 2xl:text-[17px] whitespace-nowrap font-medium uppercase tracking-wide transition-colors';
 
 export function Navbar() {
   const { user, logout, loginAsDemo } = useAuth();
@@ -141,7 +141,7 @@ export function Navbar() {
     return (
       <Link key={href} href={href} className={`${NAV_ITEM} ${active ? 'text-adblue' : 'text-ink hover:text-adblue'}`}>
         <NavIcon name={icon} /> {label}
-        {active && <span className="absolute left-3 right-3 -bottom-[17px] h-[3px] rounded-t bg-adblue" />}
+        {active && <span className="absolute left-3 right-3 -bottom-[17px] xl:-bottom-[25px] 2xl:-bottom-[35px] h-[3px] rounded-t bg-adblue" />}
       </Link>
     );
   };
@@ -172,17 +172,17 @@ export function Navbar() {
 
   return (
     <nav
-      className={`sticky top-0 z-40 w-full bg-white transition-shadow duration-300 border-b border-grey3/70 ${scrolled ? 'shadow-card' : ''}`}
+      className={`sticky top-0 z-40 w-full bg-white transition-shadow duration-300 border-b border-grey3/70 xl:border-b-[7px] xl:border-[#d2d2d2] ${scrolled ? 'shadow-card' : ''}`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 lg:h-[76px] gap-4">
+      <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-20">
+        <div className="flex items-center justify-between h-16 lg:h-[76px] xl:h-[92px] 2xl:h-[112px] gap-4">
           {/* Brand */}
           <Link href="/" className="flex items-center gap-3 group shrink-0">
             <BrandLogo variant="lockup" className="group-hover:opacity-90 transition-opacity" />
           </Link>
 
           {/* Desktop links */}
-          <div className="hidden lg:flex items-center gap-0.5 font-button">
+          <div className="hidden lg:flex items-center gap-0.5 2xl:gap-2 font-button lg:mr-auto lg:ml-2 xl:ml-12 2xl:ml-[100px]">
             {NAV_LINKS.slice(0, 2).map((l) => navLink(l))}
             <div className="relative" ref={catRef}>
               <button
@@ -280,7 +280,7 @@ export function Navbar() {
 
       {/* Search overlay: a large search box over the page, as in the design */}
       {searchOpen && (
-        <div className="absolute inset-x-0 top-full h-[calc(100vh-4rem)] lg:h-[calc(100vh-76px)] z-40">
+        <div className="absolute inset-x-0 top-full h-[calc(100vh-4rem)] lg:h-[calc(100vh-76px)] xl:h-[calc(100vh-92px)] 2xl:h-[calc(100vh-112px)] z-40">
           <button aria-label="Close search" className="absolute inset-0 w-full h-full bg-white/75 backdrop-blur-[2px] animate-fade-in" onClick={() => setSearchOpen(false)} />
           <form onSubmit={submitSearch} role="search" className="relative mx-auto mt-[14vh] w-[calc(100%-2rem)] max-w-3xl flex items-center gap-2 rounded-lg bg-white p-2 shadow-lift border border-grey3 animate-scale-in">
             <Search className="w-6 h-6 text-slate-500 ml-2 shrink-0" />

@@ -47,24 +47,24 @@ export function SeatBadge({ e }: { e: PublicEvent }) {
 export function EventCard({ e }: { e: PublicEvent }) {
   const d = new Date(e.startsAt);
   return (
-    <Link href={`/events/${e.slug}`} className="group grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-4 rounded-lg bg-white border border-grey3 p-3 shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:shadow-lift transition-shadow">
-      <div className="relative rounded-md overflow-hidden bg-adblue text-white min-h-[120px] flex flex-col items-center justify-center text-center">
+    <Link href={`/events/${e.slug}`} className="group grid grid-cols-1 sm:grid-cols-[150px_1fr] 2xl:grid-cols-[230px_1fr] gap-4 2xl:gap-6 rounded-lg bg-white border border-grey3 p-3 2xl:p-4 shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:shadow-lift transition-shadow">
+      <div className="relative rounded-md overflow-hidden bg-adblue text-white min-h-[120px] 2xl:min-h-[200px] flex flex-col items-center justify-center text-center">
         {e.coverImage && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={e.coverImage} alt="" className="absolute inset-0 w-full h-full object-cover opacity-30" />
         )}
-        <p className="relative font-display font-extrabold text-5xl leading-none">{d.toLocaleDateString('en-IN', { ...IST, day: '2-digit' })}</p>
-        <p className="relative text-sm font-semibold">{d.toLocaleDateString('en-IN', { ...IST, month: 'long' })}</p>
-        <p className="relative text-[11px] text-white/80">{d.toLocaleDateString('en-IN', { ...IST, weekday: 'long' })}</p>
+        <p className="relative font-display font-extrabold text-5xl 2xl:text-[76px] leading-none">{d.toLocaleDateString('en-IN', { ...IST, day: '2-digit' })}</p>
+        <p className="relative text-sm 2xl:text-[24px] font-semibold">{d.toLocaleDateString('en-IN', { ...IST, month: 'long' })}</p>
+        <p className="relative text-[11px] 2xl:text-[15px] text-white/80">{d.toLocaleDateString('en-IN', { ...IST, weekday: 'long' })}</p>
       </div>
       <div className="min-w-0 py-1 flex flex-col">
-        <p className="flex flex-wrap items-center gap-2 text-[11px]">
+        <p className="flex flex-wrap items-center gap-2 text-[11px] 2xl:text-[14px]">
           <span className="rounded-full bg-adblue px-2.5 py-0.5 font-semibold text-white">{e.typeLabel}</span>
           <SeatBadge e={e} />
         </p>
-        <h3 className="mt-2 text-lg font-bold leading-snug text-ink group-hover:text-adblue line-clamp-2">{e.title}</h3>
-        <p className="mt-1 text-xs text-slate-400 line-clamp-2">{e.summary}</p>
-        <p className="mt-auto pt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
+        <h3 className="mt-2 font-display text-lg 2xl:text-[27px] font-bold leading-snug 2xl:leading-tight text-ink group-hover:text-adblue line-clamp-2">{e.title}</h3>
+        <p className="mt-1 2xl:mt-2 text-xs 2xl:text-[16px] text-slate-500 line-clamp-2">{e.summary}</p>
+        <p className="mt-auto pt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs 2xl:text-[16px] text-slate-600">
           <span className="inline-flex items-center gap-1"><Clock3 className="w-3.5 h-3.5" /> {eventTime(e.startsAt, e.endsAt)}</span>
           <span className="inline-flex items-center gap-1">{e.mode === 'ONLINE' ? <Video className="w-3.5 h-3.5" /> : <MapPin className="w-3.5 h-3.5" />} {e.mode === 'ONLINE' ? 'Online' : e.venue}</span>
           <span className="inline-flex items-center gap-1 font-semibold text-adblue"><IndianRupee className="w-3.5 h-3.5" /> {feeLabel(e.fee)}</span>

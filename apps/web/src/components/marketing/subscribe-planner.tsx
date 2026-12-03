@@ -40,13 +40,13 @@ export function SubscribePlanner() {
 
   return (
     <div className="bg-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-28 lg:-mt-20 relative grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-6 lg:gap-8 items-start pb-16">
+      <div className="max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 -mt-28 lg:-mt-20 2xl:-mt-[115px] relative grid grid-cols-1 lg:grid-cols-[260px_1fr] 2xl:grid-cols-[295px_1fr] gap-6 lg:gap-8 2xl:gap-5 items-start pb-16 2xl:pb-24">
         {/* Categories */}
-        <aside className="rounded-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.12)] p-3 lg:mt-[92px] lg:row-span-2">
+        <aside className="rounded-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.12)] p-3 2xl:p-4 lg:mt-[92px] 2xl:mt-0 lg:row-span-2">
           <button
             onClick={() => setCatsOpen((o) => !o)}
             aria-expanded={catsOpen}
-            className="w-full flex items-center gap-2 h-10 px-3 rounded-md bg-adblue text-white text-sm font-bold"
+            className="w-full flex items-center gap-2 h-10 2xl:h-11 px-3 rounded-md bg-adblue text-white text-sm 2xl:text-[14px] font-bold"
           >
             <ChevronDown className={`w-4 h-4 transition-transform ${catsOpen ? '' : '-rotate-90'}`} /> Choose Categories
           </button>
@@ -62,7 +62,7 @@ export function SubscribePlanner() {
                   return (
                     <label
                       key={c.name}
-                      className={`flex items-center gap-2.5 h-10 px-3 rounded-md border text-[13px] font-semibold cursor-pointer transition-colors ${on ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'} ${allAccess ? 'opacity-60' : ''}`}
+                      className={`flex items-center gap-2.5 h-10 2xl:h-11 px-3 rounded-md border text-[13px] 2xl:text-[14px] font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08)] cursor-pointer transition-colors ${on ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'} ${allAccess ? 'opacity-60' : ''}`}
                     >
                       <input type="radio" name="category" className="w-4 h-4 accent-[#0064AE]" checked={on || allAccess} disabled={allAccess} onChange={() => setPicked(c.name)} />
                       <span className="truncate">{c.name}</span>
@@ -79,10 +79,10 @@ export function SubscribePlanner() {
         {/* Perks strip */}
         <div className="rounded-lg bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.12)] grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
           {PERKS.map(([Icon, a, b], i) => (
-            <div key={a} className={`flex flex-col items-center justify-center text-center gap-1 px-2 py-3 ${i === 0 ? 'bg-adblue text-white m-1.5 rounded-md' : 'border-l border-grey3 first:border-l-0'}`}>
-              <Icon className="w-6 h-6" strokeWidth={1.6} />
-              <p className="text-[13px] font-bold leading-tight">{a}</p>
-              <p className={`text-[11px] leading-tight ${i === 0 ? 'text-white/85' : 'text-adblue'}`}>{b}</p>
+            <div key={a} className={`flex flex-col items-center justify-center text-center gap-1 px-2 py-3 2xl:py-4 ${i === 0 ? 'bg-adblue text-white m-1.5 rounded-md' : 'border-l border-grey3 first:border-l-0'}`}>
+              <Icon className="w-6 h-6 2xl:w-7 2xl:h-7" strokeWidth={1.6} />
+              <p className="text-[13px] 2xl:text-[16px] font-bold leading-tight">{a}</p>
+              <p className={`text-[11px] 2xl:text-[13px] leading-tight ${i === 0 ? 'text-white/85' : 'text-adblue'}`}>{b}</p>
             </div>
           ))}
         </div>
@@ -97,50 +97,50 @@ export function SubscribePlanner() {
                   role="tab"
                   aria-selected={i === planIdx}
                   onClick={() => setPlanIdx(i)}
-                  className={`h-11 px-5 rounded-t-md text-sm sm:text-base font-bold border border-b-0 transition-colors ${i === planIdx ? 'bg-adred text-white border-adred' : 'bg-white text-adblue border-grey3 hover:text-adred'}`}
+                  className={`h-11 2xl:h-12 px-5 2xl:px-7 rounded-t-md text-sm sm:text-base 2xl:text-[18px] font-bold border border-b-0 transition-colors ${i === planIdx ? 'bg-adred text-white border-adred' : 'bg-white text-adblue border-grey3 hover:text-adred'}`}
                 >
                   {p.name} Plan
                 </button>
               ))}
             </div>
             <div className="rounded-b-xl rounded-tr-xl overflow-hidden shadow-lift">
-              <div className="bg-adblue text-white px-5 sm:px-8 py-7 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6">
+              <div className="bg-adblue text-white px-5 sm:px-8 2xl:px-10 py-7 2xl:py-10 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6">
                 <div>
-                  <p className="text-sm text-white/85">You have selected the</p>
-                  <p className="font-display font-extrabold text-[28px] sm:text-[34px] leading-tight">{allAccess ? 'All categories' : category || 'Choose a category'}</p>
-                  <p className="text-sm">
+                  <p className="text-sm 2xl:text-[16px] text-white/85">You have selected the</p>
+                  <p className="font-display font-extrabold text-[28px] sm:text-[34px] 2xl:text-[40px] leading-tight">{allAccess ? 'All categories' : category || 'Choose a category'}</p>
+                  <p className="text-sm 2xl:text-[16px]">
                     <span className="font-bold">{plan.name} Package</span> <span className="text-white/85">Enjoy all these features</span>
                   </p>
                   <ul className="mt-5 space-y-2.5">
                     {plan.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2.5 text-[14px]">
+                      <li key={f} className="flex items-center gap-2.5 text-[14px] 2xl:text-[15px]">
                         <CheckCircle2 className="w-4 h-4 shrink-0 text-white/90" /> {f}
                       </li>
                     ))}
                   </ul>
                 </div>
-                <div className="md:w-60 flex flex-col justify-center gap-5">
+                <div className="md:w-60 2xl:w-72 flex flex-col justify-center gap-5">
                   <div className="flex gap-5" role="radiogroup" aria-label="Validity">
                     {([12, 24] as const).map((m) => (
                       <label key={m} className="flex items-center gap-2 cursor-pointer">
                         <input type="radio" name="validity" checked={months === m} onChange={() => setMonths(m)} className="w-5 h-5 accent-[#DC290C]" />
                         <span className="leading-tight">
-                          <span className="block font-bold">{m} Months</span>
+                          <span className="block font-bold 2xl:text-[19px]">{m} Months</span>
                           <span className="block text-[11px] text-white/80">Validity</span>
                         </span>
                       </label>
                     ))}
                   </div>
                   <div>
-                    <p className="text-sm font-semibold">{included.length > 0 ? `${included.length} course${included.length === 1 ? '' : 's'} at` : 'Price'}</p>
-                    <p className="font-display font-extrabold text-[44px] leading-none">{inr(price)}</p>
+                    <p className="text-sm 2xl:text-[17px] font-semibold">{included.length > 0 ? `${included.length} course${included.length === 1 ? '' : 's'} at` : 'Price'}</p>
+                    <p className="font-display font-extrabold text-[44px] 2xl:text-[56px] leading-none">{inr(price)}</p>
                     <p className="mt-1 text-[11px] text-white/80">for {months} months, including access to new courses in {allAccess ? 'every category' : 'this category'}</p>
                   </div>
                 </div>
               </div>
               <Link
                 href={`/contact?plan=${encodeURIComponent(selection)}`}
-                className="flex items-center justify-end gap-1.5 bg-adred text-white px-6 h-14 text-lg font-bold hover:brightness-110"
+                className="flex items-center justify-end gap-1.5 bg-adred text-white px-6 2xl:px-10 h-14 2xl:h-16 text-lg 2xl:text-[21px] font-bold hover:brightness-110"
               >
                 Proceed Next <ChevronRight className="w-5 h-5" />
               </Link>
@@ -153,9 +153,9 @@ export function SubscribePlanner() {
 
           {/* Included courses */}
           {showCourses ? (
-            <section className="rounded-xl border border-grey3 p-5 sm:p-7">
+            <section className="rounded-xl border border-grey3 p-5 sm:p-7 2xl:p-9">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="font-semibold text-ink">Following courses are included</h2>
+                <h2 className="font-semibold text-ink 2xl:text-[17px]">Following courses are included</h2>
                 <button onClick={() => setShowCourses(false)} aria-label="Hide the course list" className="w-8 h-8 rounded-full text-ink/60 hover:bg-grey1 flex items-center justify-center">
                   <X className="w-5 h-5" />
                 </button>
