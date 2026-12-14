@@ -102,6 +102,10 @@ export const courseSettingsSchema = z.object({
   timeGatedByLiveSession: z.boolean().default(false),
   requirePracticeDone: z.boolean().default(false),
   watermarkEnabled: z.boolean().default(true),
+  /** Display only: the usual price, shown struck through next to the selling price (or next to "Free"). */
+  listPrice: z.number().min(0).nullable().optional(),
+  /** Label in the course page's first stat tile, e.g. Premium, Standard, Basic. Empty uses Premium/Free. */
+  tierLabel: z.string().trim().max(24).optional(),
 });
 
 /** Bullet lists on the course page ("What you'll learn" etc.): blank lines dropped, up to 20 points. */

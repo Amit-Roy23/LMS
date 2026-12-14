@@ -86,6 +86,13 @@ Passwords are stored encrypted, connections use HTTPS, sign-ins from new devices
 - After the first live class, you can move to a later batch once at no cost instead of a refund.
 - If the academy cancels or reschedules a batch and the new date does not suit you, you get a full refund.
 
+## Subscription plans (Learner, Innovator, Master)
+- **Learner** gives access to any 4 learning categories, **Innovator** to any 10, and **Master** to every category. You choose the categories when you subscribe; admissions confirms them before activation.
+- A plan is valid for **12 or 24 months** from activation, as chosen at checkout. Courses added later to your chosen categories are included at no extra cost while the plan is active.
+- Within the first **7 days** you can change your categories once, or move up to a higher plan by paying the difference.
+- Full refund if you cancel within **7 days of activation** and have watched **less than 20%** of the included content. After that, the plan runs until its end date and is not refunded part-way.
+- Plans do not renew automatically. Access ends on the end date unless you renew; your certificates and progress stay on your account.
+
 ## How to request a refund
 - Send your request through the [contact page](/contact) with your registered mobile number and invoice number.
 - Approved refunds go back to the original payment method through Razorpay within 5–7 working days.

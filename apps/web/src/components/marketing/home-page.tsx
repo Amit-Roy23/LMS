@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { HomeContent } from '@academy/shared';
 import { Navbar } from '../common/navbar';
@@ -44,7 +44,7 @@ import {
   ChevronRight,
   Plus,
   Minus,
-  Lock as LockIcon,
+  Crown,
   CalendarDays,
   Clock3,
   MapPin,
@@ -404,7 +404,8 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
               loading="lazy"
               width={458}
               height={700}
-              className="absolute bottom-0 left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:right-[6%] h-[94%] w-auto object-contain object-bottom"
+              // Template: the photo fills the panel height and meets its right edge (no padding around it)
+              className="absolute bottom-0 left-1/2 -translate-x-1/2 lg:left-auto lg:translate-x-0 lg:right-0 h-full w-auto max-w-none object-contain object-bottom"
             />
           ) : !content.instructors.background ? (
             <InstructorsGraphic instructors={instructors} />
@@ -755,9 +756,16 @@ export function CreativeTile({ c, className, onOpen }: { c: HomeContent['creativ
       <span className="absolute inset-x-0 bottom-0 p-3 pr-14 bg-gradient-to-t from-black/70 to-transparent text-left text-white text-xs font-semibold opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
         {label}
       </span>
-      <span className="absolute right-3 bottom-3 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center text-ink">
-        <Icon className={`w-4 h-4 ${c.type === 'video' ? 'ml-0.5 fill-current' : ''}`} />
-      </span>
+      {/* Template: a clear play button on videos, a plain picture / link mark on the others */}
+      {c.type === 'video' ? (
+        <span aria-hidden className="absolute right-3 bottom-3 2xl:right-4 2xl:bottom-4 w-11 h-11 2xl:w-14 2xl:h-14 rounded-full bg-white/95 shadow-lift flex items-center justify-center text-ink transition-transform group-hover:scale-110">
+          <Play className="w-5 h-5 2xl:w-6 2xl:h-6 ml-0.5 fill-current" />
+        </span>
+      ) : (
+        <span aria-hidden className="absolute right-3 bottom-3 2xl:right-4 2xl:bottom-4 text-white [filter:drop-shadow(0_1px_3px_rgba(0,0,0,.6))]">
+          <Icon className="w-6 h-6 2xl:w-7 2xl:h-7" strokeWidth={1.8} />
+        </span>
+      )}
     </>
   );
   const cls = `group relative block overflow-hidden rounded-md bg-grey1 ${className || ''}`;
@@ -838,6 +846,7 @@ function PopularCarousel({ courses }: { courses: ReturnType<typeof useCatalog> }
   const pages = Math.max(1, Math.ceil(list.length / perPage));
   const current = Math.min(page, pages - 1);
   const visible = list.slice(current * perPage, current * perPage + perPage);
+  if (perPage === 1) return <SwipeRow courses={list} />;
   return (
     <div className="mt-8">
       <div className="relative">
@@ -859,6 +868,47 @@ function PopularCarousel({ courses }: { courses: ReturnType<typeof useCatalog> }
         <div className="mt-6 flex justify-center gap-1.5">
           {Array.from({ length: pages }, (_, i) => (
             <button key={i} aria-label={`Show courses page ${i + 1}`} aria-current={i === current} onClick={() => setPage(i)} className={`h-1.5 rounded-full transition-all ${i === current ? 'w-8 bg-adred' : 'w-4 bg-grey3'}`} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Phones: the cards scroll sideways (swipe), with the next card peeking in and dots that follow the swipe. */
+function SwipeRow({ courses }: { courses: NonNullable<ReturnType<typeof useCatalog>> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const onScroll = () => {
+    const el = ref.current;
+    const first = el?.firstElementChild as HTMLElement | null;
+    if (!el || !first) return;
+    setActive(Math.min(courses.length - 1, Math.round(el.scrollLeft / (first.offsetWidth + 16))));
+  };
+  const go = (i: number) => {
+    const el = ref.current;
+    const card = el?.children[i] as HTMLElement | undefined;
+    if (el && card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft, behavior: 'smooth' });
+  };
+  return (
+    <div className="mt-8 -mx-4">
+      <div
+        ref={ref}
+        onScroll={onScroll}
+        role="region"
+        aria-label="Popular courses (swipe for more)"
+        className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {courses.map((c) => (
+          <div key={c.id} className="snap-start shrink-0 w-[84%]">
+            <CourseCard course={c} />
+          </div>
+        ))}
+      </div>
+      {courses.length > 1 && (
+        <div className="mt-4 flex justify-center gap-1.5">
+          {courses.map((c, i) => (
+            <button key={c.id} aria-label={`Show course ${i + 1}`} aria-current={i === active} onClick={() => go(i)} className={`h-1.5 rounded-full transition-all ${i === active ? 'w-8 bg-adred' : 'w-3 bg-grey3'}`} />
           ))}
         </div>
       )}
@@ -910,7 +960,7 @@ export function Plans() {
                   <p className="mt-4 text-sm 2xl:text-[18px] font-bold text-adblue">{p.heading}</p>
                   <ul className="mt-2 divide-y divide-grey3/70 text-[13px] 2xl:text-[16px] text-ink/75 flex-1">
                     {p.features.map((f, fi) => (
-                      <li key={f} className={`flex items-center gap-2 py-2 2xl:py-3 ${p.name === 'Master' && fi > 0 ? 'text-ink/35' : ''}`}>
+                      <li key={f} className={`flex items-center gap-2 py-2 2xl:py-3 ${p.name === 'Master' && fi > 1 ? 'text-ink/35' : ''}`}>
                         <CheckCircle2 className="w-3.5 h-3.5 text-adblue shrink-0" /> {f}
                       </li>
                     ))}
@@ -919,7 +969,7 @@ export function Plans() {
                     href={`/subscribe?plan=${encodeURIComponent(p.name.toLowerCase())}&term=${t === 'annual' ? '12' : '24'}`}
                     className={`mt-5 inline-flex items-center justify-center gap-1.5 h-11 2xl:h-14 2xl:text-[18px] rounded-md font-button font-bold transition-colors ${p.highlight ? 'bg-adblue text-white hover:brightness-110' : 'border border-adblue text-adblue hover:bg-adblue hover:text-white'}`}
                   >
-                    {p.name === 'Master' && <LockIcon className="w-4 h-4" />} {p.name === 'Master' ? 'Unlock' : 'Choose'} {p.name}
+                    {p.name === 'Master' && <Crown className="w-4 h-4" />} {p.name === 'Master' ? 'Unlock' : 'Choose'} {p.name}
                   </Link>
                 </div>
               </div>

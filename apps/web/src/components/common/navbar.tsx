@@ -89,7 +89,8 @@ export function Navbar() {
   }, [catOpen]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    // Compact header once the page is scrolled; two thresholds so the height change cannot make it flicker
+    const onScroll = () => setScrolled((was) => (was ? window.scrollY > 24 : window.scrollY > 96));
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -172,13 +173,16 @@ export function Navbar() {
 
   return (
     <nav
-      className={`sticky top-0 z-40 w-full bg-white transition-shadow duration-300 border-b border-grey3/70 xl:border-b-[clamp(4px,0.365vw,7px)] xl:border-[#d2d2d2] xl:[--nav-h:clamp(72px,5.83vw,112px)] ${scrolled ? 'shadow-card' : ''}`}
+      className={`sticky top-0 z-40 w-full bg-white transition-shadow duration-300 border-b border-grey3/70 xl:border-b-[clamp(4px,0.365vw,7px)] xl:border-[#d2d2d2] ${scrolled ? 'shadow-card xl:[--nav-h:clamp(60px,3.96vw,76px)]' : 'xl:[--nav-h:clamp(72px,5.83vw,112px)]'}`}
     >
       <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-[clamp(24px,4.17vw,80px)]">
-        <div className="flex items-center justify-between h-16 lg:h-[76px] xl:h-[var(--nav-h)] gap-4">
+        <div className={`flex items-center justify-between ${scrolled ? 'h-14' : 'h-16'} lg:h-[76px] xl:h-[var(--nav-h)] gap-4 transition-[height] duration-300`}>
           {/* Brand */}
           <Link href="/" className="flex items-center gap-3 group shrink-0">
-            <BrandLogo variant="lockup" className="group-hover:opacity-90 transition-opacity" />
+            <BrandLogo
+              variant="lockup"
+              className={`group-hover:opacity-90 transition-opacity [&_img]:transition-[height] [&_img]:duration-300 ${scrolled ? '[&_img]:h-8 xl:[&_img]:h-[clamp(38px,2.71vw,52px)]' : ''}`}
+            />
           </Link>
 
           {/* Desktop links */}
