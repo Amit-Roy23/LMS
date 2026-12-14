@@ -19,6 +19,13 @@ export interface CourseCardData {
   averageRating?: number | null;
   reviewsCount?: number;
   instructor?: { name?: string | null } | null;
+  settings?: { listPrice?: number | null; tierLabel?: string | null } | null;
+}
+
+/** The usual price to show struck through, only when it is above the selling price. */
+export function listPriceOf(course: { price?: number | null; settings?: { listPrice?: number | null } | null }) {
+  const lp = Number(course.settings?.listPrice || 0);
+  return lp > (course.price || 0) ? lp : null;
 }
 
 export function formatPrice(amount?: number | null, currency?: string | null) {
@@ -54,6 +61,7 @@ export function CourseCard({ course, layout = 'grid', compact = false }: { cours
   const big = !row && !compact;
   const level = (course.level || '').toUpperCase();
   const free = !course.price;
+  const listPrice = listPriceOf(course);
   const duration = formatDurationShort(course.totalDurationSeconds);
   return (
     <Link
@@ -67,7 +75,7 @@ export function CourseCard({ course, layout = 'grid', compact = false }: { cours
         ) : (
           <div className="w-full h-full bg-brand-gradient" />
         )}
-        <span className={`absolute top-3 left-0 px-3 py-1 text-[11px] font-button font-bold text-white rounded-r-md ${free ? 'bg-adred' : 'bg-adblue'} ${big ? '2xl:px-5 2xl:text-[14px]' : ''}`}>
+        <span className={`absolute top-3 left-0 pl-3 pr-4 py-1 text-[11px] font-button font-bold rounded-r-full shadow-sm ${free ? 'bg-adred text-white' : 'bg-white text-adred'} ${big ? '2xl:pl-5 2xl:pr-7 2xl:py-1.5 2xl:text-[15px]' : ''}`}>
           {free ? 'Free' : 'Paid'}
         </span>
       </div>
@@ -107,7 +115,14 @@ export function CourseCard({ course, layout = 'grid', compact = false }: { cours
           <span className={`inline-flex items-center gap-1 rounded bg-adred px-2.5 py-1 text-[11px] font-button font-bold text-white group-hover:brightness-110 ${big ? '2xl:text-[14px]' : ''}`}>
             <Eye className="w-3.5 h-3.5" /> View Course
           </span>
-          <span className={`text-sm font-extrabold text-adblue ${big ? '2xl:text-[19px]' : ''}`}>{formatPrice(course.price, course.currency)}</span>
+          {free && listPrice ? (
+            <s className={`text-sm font-bold text-slate-400 ${big ? '2xl:text-[19px]' : ''}`} aria-label={`Free, usually ${formatPrice(listPrice, course.currency)}`}>{formatPrice(listPrice, course.currency)}</s>
+          ) : (
+            <span className="flex flex-col items-end leading-none">
+              {listPrice && <s className={`text-[10px] font-semibold text-slate-400 ${big ? '2xl:text-[12px]' : ''}`}>{formatPrice(listPrice, course.currency)}</s>}
+              <span className={`text-sm font-extrabold ${free ? 'text-adred' : 'text-adblue'} ${big ? '2xl:text-[19px]' : ''}`}>{formatPrice(course.price, course.currency)}</span>
+            </span>
+          )}
         </div>
       </div>
     </Link>

@@ -7,7 +7,7 @@ import { EnquiryForm } from '../../../components/marketing/enquiry-form';
 import { track } from '../../../lib/analytics';
 import { Navbar } from '../../../components/common/navbar';
 import { Footer } from '../../../components/common/footer';
-import { formatPrice, formatDurationShort } from '../../../components/course/course-card';
+import { formatPrice, formatDurationShort, listPriceOf } from '../../../components/course/course-card';
 import { apiClient } from '../../../lib/api';
 import { ConnectBand } from '../../../components/common/connect-band';
 import {
@@ -186,7 +186,7 @@ export default function CourseDetailPage() {
   ].filter(Boolean) as { icon: any; label: string }[];
 
   const headerStats = [
-    { icon: Crown, value: course.price ? 'Premium' : 'Free', label: 'Course', featured: true },
+    { icon: Crown, value: (course.settings?.tierLabel || '').trim() || (course.price ? 'Premium' : 'Free'), label: 'Course', featured: true },
     { icon: Star, value: course.averageRating != null ? Number(course.averageRating).toFixed(1) : 'New', label: course.reviewsCount ? `${course.reviewsCount} reviews` : 'Rating', stars: course.averageRating },
     { icon: Users, value: String(course.enrolledStudentsCount ?? 0), label: 'Learners' },
     { icon: BookOpen, value: String(stats.lessons.length), label: 'Lessons' },
@@ -218,7 +218,12 @@ export default function CourseDetailPage() {
       <div className="p-5 2xl:px-6 2xl:pb-7 space-y-3">
         <div>
           <p className="text-[11px] 2xl:text-[14px] text-ink/70">Get the individual course at</p>
-          <p className="font-display font-extrabold text-3xl 2xl:text-[34px] text-adred leading-tight">{course.price ? formatPrice(course.price, course.currency) : 'FREE'}</p>
+          <p className="flex items-baseline flex-wrap gap-x-2.5 leading-tight">
+            <span className="font-display font-extrabold text-3xl 2xl:text-[34px] text-adred">{course.price ? formatPrice(course.price, course.currency) : 'FREE'}</span>
+            {listPriceOf(course) && (
+              <s className="text-lg 2xl:text-[21px] font-semibold text-slate-400" aria-label={`usually ${formatPrice(listPriceOf(course), course.currency)}`}>{formatPrice(listPriceOf(course), course.currency)}</s>
+            )}
+          </p>
           {course.price > 0 && <p className="text-[11px] 2xl:text-[13px] text-slate-500">One-time payment · GST included</p>}
         </div>
         {hasLive && !course.isEnrolled && (

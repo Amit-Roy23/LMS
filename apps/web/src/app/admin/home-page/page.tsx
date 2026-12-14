@@ -35,7 +35,7 @@ async function uploadImage(file: File): Promise<string> {
 }
 
 /** Image picker: preview, upload, or paste an address; shows the recommended size. */
-function ImageField({ label, value, onChange, hint, optional = false, aspect = 'aspect-[16/9]' }: { label: string; value: string; onChange: (v: string) => void; hint: string; optional?: boolean; aspect?: string }) {
+function ImageField({ label, value, onChange, hint, optional = false, aspect = 'aspect-[16/9]', pad = false }: { label: string; value: string; onChange: (v: string) => void; hint: string; optional?: boolean; aspect?: string; pad?: boolean }) {
   const { error: toastError } = useToast();
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -57,7 +57,7 @@ function ImageField({ label, value, onChange, hint, optional = false, aspect = '
       <p className="text-sm font-medium text-ink">
         {label} {optional && <span className="text-slate-500 font-normal">(optional)</span>}
       </p>
-      <div className={`relative ${aspect} max-w-sm rounded-lg border border-[#e2e8f0] bg-[repeating-conic-gradient(#f1f5f9_0%_25%,#fff_0%_50%)_50%/16px_16px] overflow-hidden flex items-center justify-center`}>
+      <div className={`relative ${aspect} max-w-sm rounded-lg border border-[#e2e8f0] bg-[repeating-conic-gradient(#f1f5f9_0%_25%,#fff_0%_50%)_50%/16px_16px] overflow-hidden flex items-center justify-center ${pad ? 'p-4' : ''}`}>
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={value} alt="" className="max-w-full max-h-full object-contain" />
@@ -292,7 +292,7 @@ export default function HomePageManager() {
           <Input label='Number shown in the heading (e.g. "14+")' value={c.partners.countLabel} maxLength={12} onChange={(e) => patch('partners', { countLabel: e.target.value })} />
           {c.partners.logos.map((p, i) => (
             <div key={p.id} className="rounded-lg border border-[#e2e8f0] p-4 grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4">
-              <ImageField label="Logo" value={p.logo} onChange={(v) => patch('partners', { logos: c.partners.logos.map((x, j) => (j === i ? { ...x, logo: v } : x)) })} hint="PNG or WebP, about 400 × 160 px, transparent or white background." aspect="aspect-[5/2]" />
+              <ImageField label="Logo" value={p.logo} onChange={(v) => patch('partners', { logos: c.partners.logos.map((x, j) => (j === i ? { ...x, logo: v } : x)) })} hint="PNG or WebP, about 400 × 160 px, transparent or white background." aspect="aspect-[5/2]" pad />
               <div className="space-y-3">
                 <div className="flex justify-end"><ItemTools i={i} n={c.partners.logos.length} move={(a, b) => patch('partners', { logos: moved(c.partners.logos, a, b) })} remove={() => patch('partners', { logos: c.partners.logos.filter((_, j) => j !== i) })} /></div>
                 <Input label="Institute name" value={p.name} maxLength={80} onChange={(e) => patch('partners', { logos: c.partners.logos.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)) })} />

@@ -53,6 +53,8 @@ export function MediaModal({
   }, [open, onClose]);
   if (!open) return null;
   const embed = videoUrl ? embedUrl(videoUrl) : null;
+  // YouTube Shorts are portrait: a tall frame that fits the screen height instead of a wide 16:9 one
+  const portrait = !!videoUrl && /youtube\.com\/shorts\//i.test(videoUrl);
   return (
     <div
       role="dialog"
@@ -61,7 +63,7 @@ export function MediaModal({
       className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-8 animate-fade-in"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="relative w-full max-w-5xl">
+      <div className={`relative w-full ${portrait ? 'max-w-[min(420px,calc((100vh-9rem)*9/16))]' : 'max-w-5xl'}`}>
         <button
           ref={closeRef}
           onClick={onClose}
@@ -71,7 +73,7 @@ export function MediaModal({
           <X className="w-5 h-5" />
         </button>
         {videoUrl ? (
-          <div className="aspect-video w-full overflow-hidden rounded-lg bg-black shadow-2xl">
+          <div className={`${portrait ? 'aspect-[9/16]' : 'aspect-video'} w-full overflow-hidden rounded-lg bg-black shadow-2xl`}>
             {embed ? (
               <iframe src={embed} title={title} className="w-full h-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
             ) : (

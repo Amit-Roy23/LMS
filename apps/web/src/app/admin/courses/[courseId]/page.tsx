@@ -133,6 +133,8 @@ function DetailsTab({ course, onSaved }: { course: any; onSaved: () => void }) {
     status: course.status,
     thumbnail: course.thumbnail || '',
     price: course.price,
+    listPrice: course.settings?.listPrice ?? '',
+    tierLabel: course.settings?.tierLabel ?? '',
     language: course.language || 'English',
     outcomes: (course.outcomes || []).join('\n'),
     requirements: (course.requirements || []).join('\n'),
@@ -148,7 +150,15 @@ function DetailsTab({ course, onSaved }: { course: any; onSaved: () => void }) {
         method: 'PUT',
         body: JSON.stringify({
           ...form,
+          listPrice: undefined,
+          tierLabel: undefined,
           price: Number(form.price),
+          // Send the whole settings object: the API fills missing rule keys with their defaults
+          settings: {
+            ...(course.settings || {}),
+            listPrice: form.listPrice === '' || form.listPrice === null ? null : Number(form.listPrice),
+            tierLabel: String(form.tierLabel || '').trim(),
+          },
           thumbnail: form.thumbnail || null,
           outcomes: lines(form.outcomes),
           requirements: lines(form.requirements),
@@ -191,6 +201,14 @@ function DetailsTab({ course, onSaved }: { course: any; onSaved: () => void }) {
             <Input label="Price (₹, includes GST)" type="number" min={0} value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
             <p className="text-xs text-slate-500 mt-1">Price changes need a main admin's PIN and OTP.</p>
           </div>
+          <div>
+            <Input label="Usual price, shown struck through (₹, optional)" type="number" min={0} value={form.listPrice} onChange={(e) => setForm({ ...form, listPrice: e.target.value })} />
+            <p className="text-xs text-slate-500 mt-1">E.g. 1999 shows "₹499 <s>₹1999</s>". On a free course it shows "Free <s>₹499</s>". Leave empty to hide.</p>
+          </div>
+          <div>
+            <Input label="Course label (optional)" maxLength={24} placeholder="Premium, Standard, Basic…" value={form.tierLabel} onChange={(e) => setForm({ ...form, tierLabel: e.target.value })} />
+            <p className="text-xs text-slate-500 mt-1">Shown in the first box under the course title. Empty shows Premium for paid and Free for free courses.</p>
+          </div>
         </div>
 
         <div className="rounded-xl border border-[#e2e8f0] p-4 space-y-4">
@@ -225,7 +243,7 @@ function RulesTab({ course, onSaved }: { course: any; onSaved: () => void }) {
   const save = async () => {
     setBusy(true);
     try {
-      const settings = Object.fromEntries(Object.entries(rules).map(([k, v]) => [k, typeof v === 'boolean' ? v : Number(v)]));
+      const settings = Object.fromEntries(Object.entries(rules).map(([k, v]) => [k, k in DEFAULT_RULES && typeof v !== 'boolean' ? Number(v) : v]));
       await apiClient(`/admin/courses/${course.id}`, { method: 'PUT', body: JSON.stringify({ settings }) });
       success('Pass marks saved', 'Students see the new rules straight away.');
       onSaved();
