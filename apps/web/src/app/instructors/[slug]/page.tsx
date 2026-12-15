@@ -30,6 +30,7 @@ import {
   Youtube,
   Instagram,
   ChevronRight,
+  ThumbsUp,
 } from 'lucide-react';
 
 export const revalidate = 60;
@@ -72,6 +73,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+/** First sentence or two of the bio for the banner (the design's short bio), up to about 170 characters. */
+function shortBio(bio: string, fallback: string) {
+  const text = String(bio || '').replace(/\s+/g, ' ').trim();
+  if (!text) return fallback;
+  const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) || [text];
+  let out = '';
+  for (const s of sentences) {
+    if (out && (out + s).length > 170) break;
+    out += s;
+  }
+  out = out.trim() || text;
+  return out.length > 190 ? `${out.slice(0, 187).replace(/\s+\S*$/, '')}…` : out;
+}
+
 /** Blue + red two-tone heading from the client design. */
 function Heading({ blue, red, sub }: { blue: string; red: string; sub?: string }) {
   return (
@@ -90,9 +105,11 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
   const p = await getInstructor(slug);
   if (!p) notFound();
   const showCourses = tab === 'courses';
-  const first = p.name.split(' ')[0];
+  // "Prof. Alex Morgan" -> "Alex": skip titles when addressing the instructor by first name
+  const nameParts = p.name.split(/\s+/).filter(Boolean);
+  const first = nameParts.find((w) => !/^(prof|dr|mr|mrs|ms|miss|er|sir)\.?$/i.test(w)) || nameParts[0] || p.name;
   const stats = p.stats || { courses: p.courses.length, lessons: 0, videos: 0, quizzes: 0, assignments: 0, liveSessions: 0, liveMinutes: 0 };
-  const liveTime = formatDurationShort(stats.liveMinutes * 60) || '0hrs';
+  const liveTime = formatDurationShort(stats.liveMinutes * 60) || '—';
   const experience = p.experience || [];
   const achievements = p.achievements || [];
 
@@ -134,31 +151,35 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/site/courses/hero-bg.webp" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/30 to-black/10" aria-hidden />
-        <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 2xl:pt-16 pb-36 lg:pb-32 2xl:pb-[260px]">
+        <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 2xl:pt-16 pb-28 lg:pb-[150px] 2xl:pb-[225px]">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[13px] 2xl:text-[15px] text-white/80">
             <Link href="/" className="hover:text-white">Home</Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <Link href="/instructors" className="hover:text-white">Instructors</Link>
+            <Link href="/instructors" className="hover:text-white">Instructor</Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-white font-semibold">Instructor details</span>
+            <span className="text-white font-semibold">{showCourses ? 'Courses' : 'Profile'}</span>
           </nav>
           <h1 className="mt-3 2xl:mt-4 font-display font-extrabold text-3xl sm:text-[44px] 2xl:text-[52px] leading-tight">{p.name}</h1>
-          <p className="mt-1 text-sm sm:text-base 2xl:text-[18px] text-white/85">{p.headline}</p>
+          {/* Template: a short bio under the name */}
+          <p className="mt-2 2xl:mt-3 max-w-[660px] text-sm sm:text-base 2xl:text-[18px] leading-relaxed text-white/90">{shortBio(p.bio, p.headline)}</p>
         </div>
       </section>
 
       <div className="flex-1 bg-[linear-gradient(to_bottom,#fff_0,#fff_calc(100%-200px),#0064AE_calc(100%-200px))] pb-14">
-        <div className="max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 -mt-28 lg:-mt-24 2xl:-mt-[225px] relative grid grid-cols-1 lg:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr] 2xl:grid-cols-[405px_1fr] gap-6 lg:gap-8 2xl:gap-4 items-start">
+        <div className="max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 -mt-20 lg:-mt-[80px] 2xl:-mt-[115px] relative grid grid-cols-1 lg:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr] 2xl:grid-cols-[405px_1fr] gap-6 lg:gap-8 2xl:gap-4 items-start">
           {/* Left: photo, mentorship, what they teach, enquiry */}
           <aside className="lg:col-start-1 lg:row-start-1">
             <div className="rounded-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.12)] p-3 2xl:p-5">
-              <div className="aspect-square rounded-lg overflow-hidden bg-grey1">
+              <div className="relative aspect-square w-full max-w-[300px] mx-auto lg:max-w-none rounded-lg overflow-hidden bg-grey1">
                 {p.avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={p.avatar} alt={p.name} className="w-full h-full object-cover" />
                 ) : (
-                  <span className="w-full h-full flex items-center justify-center bg-adblue text-white font-display font-extrabold text-7xl">{p.name.charAt(0)}</span>
+                  <span className="w-full h-full flex items-center justify-center bg-adblue text-white font-display font-extrabold text-7xl">{first.charAt(0)}</span>
                 )}
+                <span aria-hidden className="absolute right-2.5 bottom-2.5 2xl:right-3 2xl:bottom-3 w-11 h-11 2xl:w-14 2xl:h-14 rounded-full bg-white shadow-lift flex items-center justify-center text-adblue">
+                  <ThumbsUp className="w-5 h-5 2xl:w-7 2xl:h-7 fill-current" />
+                </span>
               </div>
               <Link
                 href={`/contact?topic=${encodeURIComponent(`1-on-1 mentorship with ${p.name}`)}`}
@@ -200,7 +221,7 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
           </aside>
 
           {/* Right: stats strip, tabs, content */}
-          <div className="min-w-0 lg:mt-[72px] 2xl:mt-[110px] space-y-6 2xl:space-y-8 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+          <div className="min-w-0 space-y-6 2xl:space-y-8 lg:col-start-2 lg:row-start-1 lg:row-span-2">
             <div className="rounded-lg bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.12)] grid grid-cols-2 sm:grid-cols-5 overflow-hidden">
               <div className="col-span-2 sm:col-span-1 bg-adblue text-white flex flex-col items-center justify-center py-3 2xl:py-4 m-1.5 rounded-md">
                 <BadgeCheck className="w-5 h-5 2xl:w-7 2xl:h-7" />
@@ -215,7 +236,7 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
               ].map(([value, label, Icon]: any, i) => (
                 <div key={label} className={`flex flex-col items-center justify-center text-center py-3 px-2 ${i ? 'sm:border-l border-grey3' : ''} ${i % 2 ? 'border-l sm:border-l' : ''} border-t sm:border-t-0 border-grey3`}>
                   <Icon className={`w-5 h-5 2xl:w-7 2xl:h-7 ${i === 0 ? 'text-amber-400 fill-amber-400' : 'text-ink'}`} />
-                  <p className="mt-1 text-base 2xl:text-[22px] font-bold text-ink leading-none">{value}</p>
+                  <p className={`mt-1 font-bold text-ink leading-none whitespace-nowrap ${String(value).length > 8 ? 'text-sm 2xl:text-[18px]' : 'text-base 2xl:text-[22px]'}`}>{value}</p>
                   <p className="text-[11px] 2xl:text-[13px] text-adblue">{label}</p>
                 </div>
               ))}
@@ -227,7 +248,7 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
                   Profile
                 </Link>
                 <Link href={`/instructors/${p.slug}?tab=courses`} scroll={false} role="tab" aria-selected={showCourses} className={tabClass(showCourses)}>
-                  View Courses ({p.courses.length})
+                  View Courses
                 </Link>
               </div>
               <div className="rounded-b-xl rounded-tr-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.10)] p-5 sm:p-7 2xl:p-9 space-y-8 2xl:space-y-10">
@@ -237,7 +258,8 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
                     {p.courses.length === 0 ? (
                       <p className="mt-5 text-sm text-slate-500">{first} has no published courses yet.</p>
                     ) : (
-                      <div className="mt-5 space-y-4">
+                      // Template: the list scrolls inside the card, so the page keeps the profile tab's height
+                      <div className={`mt-5 space-y-4 ${p.courses.length > 3 ? 'max-h-[780px] 2xl:max-h-[900px] overflow-y-auto pr-2' : ''}`}>
                         {p.courses.map((c: any) => (
                           <CourseCard key={c.id} layout="row" course={{ ...c, instructor: { name: p.name } }} />
                         ))}
@@ -247,7 +269,7 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
                 ) : (
                   <>
                     <section>
-                      <Heading blue="Instructor" red="Bio" sub={p.experienceYears ? `${p.experienceYears}+ years in the industry` : p.headline} />
+                      <Heading blue="Instructor" red="Bio" sub={[p.headline, p.experienceYears ? `${p.experienceYears}+ years in the industry` : ''].filter(Boolean).join(' · ')} />
                       <p className="mt-3 text-sm 2xl:text-[16px] leading-relaxed text-ink/75 whitespace-pre-line sm:text-justify">{p.bio}</p>
                     </section>
 
