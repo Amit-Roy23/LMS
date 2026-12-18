@@ -261,14 +261,16 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       <section id="categories" className="relative bg-adblue text-white overflow-hidden">
         {content.categories.background && (
           // eslint-disable-next-line @next/next/no-img-element
-          // Moved up by the empty sky above the "WOW" bubble so the model sits right under the courses card (template)
-          <img src={content.categories.background} alt="" aria-hidden loading="lazy" className="hidden md:block absolute inset-x-0 -top-[4.5vw] w-full h-[620px] lg:h-[760px] 2xl:h-[1080px] object-cover object-top" />
+          // Scales with the screen width so the model keeps her place: moved up by the empty sky above the
+          // "WOW" bubble (she sits just under the courses card) and faded out at the bottom into the blue.
+          <img src={content.categories.background} alt="" aria-hidden loading="lazy" className="hidden md:block absolute inset-x-0 -top-[4vw] w-full h-auto [mask-image:linear-gradient(to_bottom,#000_80%,transparent)]" />
         )}
         {/* The blue band stops part-way down the card, as in the design */}
         <div className="absolute inset-x-0 bottom-0 h-10 lg:h-14 bg-grey1" aria-hidden />
         <div className={`${CARD} relative pt-6 md:pt-0`}>
-          {/* Phones: the model cut-out (the wide background would be cropped); computers: space for the background */}
-          <div className={`relative mx-auto flex items-end justify-center ${content.categories.background ? 'h-60 sm:h-72 md:h-[290px] lg:h-[390px] 2xl:h-[520px]' : 'h-60 sm:h-72'}`}>
+          {/* Phones: the model cut-out (the wide background would be cropped); computers: space for the background,
+              so the card starts at the model's hips as in the template */}
+          <div className={`relative mx-auto flex items-end justify-center ${content.categories.background ? 'h-60 sm:h-72 md:h-[40vw]' : 'h-60 sm:h-72'}`}>
             {content.categories.person && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
