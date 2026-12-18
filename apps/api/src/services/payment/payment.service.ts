@@ -252,6 +252,21 @@ class PaymentService {
       throw new BadRequestError('This course is not open for enrolment');
     }
 
+    // Free (demo) courses: no gateway order, the student is enrolled straight away
+    if (!course.price || course.price <= 0) {
+      const enrollment = await prisma.enrollment.upsert({
+        where: { studentId_courseId: { studentId, courseId } },
+        update: { status: EnrollmentStatus.ACTIVE, paymentStatus: PaymentStatus.PAID, accessStatus: 'ACTIVE', enrolledAt: new Date() },
+        create: { studentId, courseId, status: EnrollmentStatus.ACTIVE, paymentStatus: PaymentStatus.PAID, accessStatus: 'ACTIVE', enrolledAt: new Date() },
+      });
+      logger.info({ enrollmentId: enrollment.id, studentId, courseId }, 'Student enrolled in a free course');
+      return {
+        free: true as const,
+        enrollmentId: enrollment.id,
+        course: { id: course.id, title: course.title, price: 0, currency: course.currency },
+      };
+    }
+
     const providerInstance = this.getProvider(provider);
     const order = await providerInstance.createOrder({
       amount: course.price,

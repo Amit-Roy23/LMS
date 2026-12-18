@@ -151,7 +151,10 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
   const stats = content.stats.length ? content.stats : liveStats;
   const statsReady = content.stats.length > 0 || (catalog !== null && catalog.length > 0);
 
+  const popular = useMemo(() => (catalog ? [...catalog.filter((c) => !c.price), ...catalog.filter((c) => !!c.price)] : null), [catalog]);
+
   const { hero } = content;
+  const instructorVideo = content.instructors.videoUrl || hero.videoUrl;
   const playHero = () => hero.videoUrl && setMedia({ title: hero.videoTitle || 'ADSIGN Skill Academy', videoUrl: hero.videoUrl });
 
   return (
@@ -180,7 +183,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
               <Link href="/courses" className="inline-flex items-center justify-center gap-2 h-12 px-6 2xl:min-w-[192px] rounded-md bg-adblue text-white font-button font-medium text-[15px] 2xl:text-[17px] border-2 border-white/40 shadow-soft hover:brightness-110">
                 Explore Courses
               </Link>
-              <Link href="/login" className="inline-flex items-center justify-center gap-2 h-12 px-6 2xl:min-w-[192px] rounded-md bg-adblue text-white font-button font-medium text-[15px] 2xl:text-[17px] border-2 border-white/40 shadow-soft hover:brightness-110">
+              <Link href="/courses?price=free" className="inline-flex items-center justify-center gap-2 h-12 px-6 2xl:min-w-[192px] rounded-md bg-adblue text-white font-button font-medium text-[15px] 2xl:text-[17px] border-2 border-white/40 shadow-soft hover:brightness-110">
                 Try a Live Demo
               </Link>
             </div>
@@ -243,7 +246,8 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
               red="Employers Hire For"
               text="Structured courses in technology, design and marketing, with video lessons, quizzes, mentor-reviewed projects and certificates employers can verify instantly."
             />
-            <PopularCarousel courses={catalog} />
+            {/* Free (demo) courses lead the carousel: they bring visitors in (client walkthrough) */}
+            <PopularCarousel courses={popular} />
             <div className="mt-8 text-center">
               <Link href="/courses" className="inline-flex items-center gap-2 h-11 2xl:h-[52px] px-7 2xl:px-9 2xl:text-[18px] rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
                 <Plus className="w-4 h-4" /> Explore all courses
@@ -257,13 +261,14 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       <section id="categories" className="relative bg-adblue text-white overflow-hidden">
         {content.categories.background && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={content.categories.background} alt="" aria-hidden loading="lazy" className="hidden md:block absolute inset-x-0 top-0 w-full h-[560px] lg:h-[680px] 2xl:h-[1000px] object-cover object-top" />
+          // Moved up by the empty sky above the "WOW" bubble so the model sits right under the courses card (template)
+          <img src={content.categories.background} alt="" aria-hidden loading="lazy" className="hidden md:block absolute inset-x-0 -top-[4.5vw] w-full h-[620px] lg:h-[760px] 2xl:h-[1080px] object-cover object-top" />
         )}
         {/* The blue band stops part-way down the card, as in the design */}
         <div className="absolute inset-x-0 bottom-0 h-10 lg:h-14 bg-grey1" aria-hidden />
-        <div className={`${CARD} relative pt-10`}>
+        <div className={`${CARD} relative pt-6 md:pt-0`}>
           {/* Phones: the model cut-out (the wide background would be cropped); computers: space for the background */}
-          <div className={`relative mx-auto flex items-end justify-center ${content.categories.background ? 'h-60 sm:h-72 md:h-[330px] lg:h-[440px] 2xl:h-[600px]' : 'h-60 sm:h-72'}`}>
+          <div className={`relative mx-auto flex items-end justify-center ${content.categories.background ? 'h-60 sm:h-72 md:h-[290px] lg:h-[390px] 2xl:h-[520px]' : 'h-60 sm:h-72'}`}>
             {content.categories.person && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -294,7 +299,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       </section>
 
       {/* ───────── One subscription, more ways to grow ───────── */}
-      <section className="bg-grey1 py-16 lg:py-20 2xl:pt-20 2xl:pb-24">
+      <section className="relative z-[1] bg-grey1 bg-[radial-gradient(ellipse_45%_40%_at_50%_12%,#ffffff_0%,rgba(255,255,255,0)_100%)] py-16 lg:py-20 2xl:pt-20 2xl:pb-24 shadow-[0_6px_10px_-4px_rgba(0,0,0,0.22)]">
         <div className={WRAP}>
           <SectionHead
             eyebrow="Learning access"
@@ -304,7 +309,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
           />
           <div className="mt-10 2xl:mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
             {BENEFITS.map((b, i) => (
-              <Reveal key={b.title} delay={i * 100} className="rounded-sm bg-white p-6 sm:p-7 2xl:px-6 2xl:pt-3 2xl:pb-10">
+              <Reveal key={b.title} delay={i * 100} className="rounded-sm bg-white p-6 sm:p-7 2xl:px-6 2xl:pt-3 2xl:pb-10 shadow-[0_10px_22px_-8px_rgba(0,0,0,0.2)]">
                 <BulbIcon className="w-14 h-14 xl:w-20 xl:h-20 2xl:w-[100px] 2xl:h-[100px] text-ink" />
                 <p className="mt-3 2xl:mt-5 font-display font-extrabold text-6xl xl:text-[88px] 2xl:text-[112px] text-[#e6e2db] leading-[0.8] tracking-[-0.03em]">{String(i + 1).padStart(2, '0')}</p>
                 <h3 className="mt-3 2xl:mt-6 font-display text-lg xl:text-[22px] 2xl:text-[26px] font-extrabold leading-[1.05] 2xl:max-w-[290px]">{b.title}</h3>
@@ -316,7 +321,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       </section>
 
       {/* ───────── A clear path ───────── */}
-      <section className="py-16 lg:py-20 2xl:py-[100px]">
+      <section className="relative py-16 lg:py-20 2xl:py-[100px] border-b border-grey3/70 shadow-[0_6px_10px_-6px_rgba(0,0,0,0.18)]">
         <div className={WRAP}>
           <SectionHead
             eyebrow="How it works"
@@ -328,7 +333,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
             {PATH_STEPS.map((s, i) => {
               const Icon = STEP_ICONS[i];
               return (
-                <Reveal key={s.title} delay={i * 80} className="relative rounded-lg bg-[#f4f7fb] border border-[#e3e9f1] p-5 2xl:px-7 2xl:pt-9 2xl:pb-8 2xl:min-h-[228px]">
+                <Reveal key={s.title} delay={i * 80} className="relative rounded-lg bg-[#f4f7fb] border border-[#e3e9f1] p-5 2xl:px-7 2xl:pt-9 2xl:pb-8 2xl:min-h-[228px] shadow-[0_8px_18px_-8px_rgba(16,40,80,0.22)]">
                   <span className="absolute top-3 right-4 2xl:top-4 2xl:right-6 font-display font-extrabold text-5xl xl:text-[68px] 2xl:text-[88px] text-[#dcdcdc] leading-none tracking-[-0.03em]">{String(i + 1).padStart(2, '0')}</span>
                   <Icon className="w-8 h-8 2xl:w-11 2xl:h-11 text-adblue" strokeWidth={1.4} />
                   <h3 className="mt-5 2xl:mt-9 font-display text-lg 2xl:text-[21px] font-extrabold text-adblue">{s.title}</h3>
@@ -394,7 +399,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
         <div className="relative min-h-[360px] lg:min-h-[520px] 2xl:min-h-[720px] bg-adred overflow-hidden">
           {content.instructors.background && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={content.instructors.background} alt="" aria-hidden loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+            <img src={content.instructors.background} alt="" aria-hidden loading="lazy" className="absolute inset-0 w-full h-full object-cover object-center lg:object-[8%_50%]" />
           )}
           {content.instructors.person ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -411,9 +416,11 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
             <InstructorsGraphic instructors={instructors} />
           ) : null}
           {/* Play button kept near the photo (towards the centre line), not at the screen edge */}
-          {content.instructors.videoUrl ? (
+          {/* The play button always plays a video in the pop-up (YouTube or MP4): the instructors' own video,
+              or the hero video until one is set. "View All Instructors" is the way to the Instructors page. */}
+          {instructorVideo ? (
             <button
-              onClick={() => setMedia({ title: 'Meet our instructors', videoUrl: content.instructors.videoUrl })}
+              onClick={() => setMedia({ title: content.instructors.videoUrl ? 'Meet our instructors' : hero.videoTitle || 'ADSIGN Skill Academy', videoUrl: instructorVideo })}
               aria-label="Play video: meet our instructors"
               className="absolute left-[12%] lg:left-[24%] bottom-[12%] w-20 h-20 2xl:w-24 2xl:h-24 rounded-full bg-adred flex items-center justify-center text-white shadow-lift ring-[6px] ring-white hover:brightness-110 hover:scale-105 transition-transform"
             >
@@ -469,13 +476,14 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
           <div className="rounded-b-xl bg-white px-0 sm:px-4 2xl:px-20 pb-12 2xl:pb-16 shadow-[0_10px_20px_-10px_rgba(0,0,0,0.25)]">
           <SectionHead eyebrow="Programme schedule" blue="Upcoming" red="Live Classes & Events" text="Live classes run every week for batch students. Book your seat to join the next one." />
           <div className="mt-10 2xl:mt-12 space-y-5 2xl:space-y-6 max-w-4xl xl:max-w-[1100px] 2xl:max-w-[1240px] mx-auto">
+            {/* At most two items (events first, then live classes), so the section never looks long or empty */}
             {events.slice(0, 2).map(eventCard)}
             {sessions === null ? (
               [1, 2].map((n) => <div key={n} className="h-40 rounded-lg skeleton" />)
             ) : sessions.length === 0 && events.length === 0 ? (
               <p className={`text-center text-[15px] ${BODY}`}>New live classes and events will be announced soon.</p>
             ) : (
-              sessions.slice(0, Math.max(0, 3 - Math.min(events.length, 2))).map(sessionCard)
+              sessions.slice(0, Math.max(0, 2 - Math.min(events.length, 2))).map(sessionCard)
             )}
           </div>
           <div className="mt-8 text-center">
@@ -535,6 +543,7 @@ function BulbIcon({ className }: { className?: string }) {
 /** Course categories, four at a time on computers (two on phones) with page dots, as in the design. */
 function CategoryPager({ categories }: { categories: { name: string; count: number }[] | null }) {
   const [page, setPage] = useState(0);
+  const rowRef = useRef<HTMLDivElement>(null);
   const [perPage, setPerPage] = useState(4);
   useEffect(() => {
     const update = () => setPerPage(window.innerWidth < 1024 ? 2 : 4);
@@ -548,6 +557,40 @@ function CategoryPager({ categories }: { categories: { name: string; count: numb
   const pages = categories ? Math.max(1, Math.ceil(categories.length / perPage)) : 1;
   const current = Math.min(page, pages - 1);
   const visible = categories ? categories.slice(current * perPage, current * perPage + perPage) : null;
+  // Phones and tablets: a row you swipe with the finger (two tiles in view); the dots follow the swipe
+  if (perPage === 2 && categories) {
+    return (
+      <>
+        <div
+          ref={rowRef}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            setPage(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
+          }}
+          className="mt-8 -mx-4 px-4 pb-3 sm:mx-0 sm:px-0 flex gap-3 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {categories.map((c) => (
+            <div key={c.name} className="snap-start shrink-0 w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-1rem)/2)] flex">
+              <CategoryTile c={c} />
+            </div>
+          ))}
+        </div>
+        {pages > 1 && (
+          <div className="mt-6 flex justify-center gap-1.5">
+            {Array.from({ length: pages }, (_, i) => (
+              <button
+                key={i}
+                aria-label={`Show categories page ${i + 1}`}
+                aria-current={i === current}
+                onClick={() => rowRef.current?.scrollTo({ left: i * rowRef.current.clientWidth, behavior: 'smooth' })}
+                className={`h-1.5 w-8 rounded-full transition-colors ${i === current ? 'bg-sky-300' : 'bg-white/80'}`}
+              />
+            ))}
+          </div>
+        )}
+      </>
+    );
+  }
   return (
     <>
       <div className="mt-8 2xl:mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -571,7 +614,7 @@ export function CategoryTile({ c }: { c: { name: string; count: number } }) {
   return (
     <Link
       href={`/courses?category=${encodeURIComponent(c.name)}`}
-      className="group rounded-md bg-white text-ink overflow-hidden flex flex-col shadow-[0_4px_10px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 transition-transform"
+      className="group w-full rounded-md bg-white text-ink overflow-hidden flex flex-col shadow-[0_4px_10px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 transition-transform"
     >
       <div className="flex items-start justify-between gap-2 p-4 2xl:px-6 2xl:pt-6 2xl:pb-5">
         <div className="min-w-0">
@@ -719,7 +762,11 @@ function Testimonials({
 export function TestimonialCard({ t, blue, onPlay, wide = false }: { t: HomeContent['testimonials'][number]; blue: boolean; onPlay: () => void; wide?: boolean }) {
   const [first, ...rest] = t.name.split(' ');
   return (
-    <article className={`relative min-h-[400px] lg:min-h-[480px] 2xl:min-h-[588px] rounded-xl overflow-hidden p-5 2xl:p-6 flex flex-col text-white shadow-lift ${blue ? 'bg-adblue' : 'bg-[#3a3a3a]'} ${wide ? 'snap-start shrink-0 w-[80%] sm:w-[calc((100%-2.5rem)/3)]' : ''}`}>
+    // With a video story, the whole card opens it in the pop-up (vertical reels play upright); the YouTube button marks it
+    <article
+      onClick={t.videoUrl ? onPlay : undefined}
+      className={`relative min-h-[400px] lg:min-h-[480px] 2xl:min-h-[588px] rounded-xl overflow-hidden p-5 2xl:p-6 flex flex-col text-white shadow-lift ${blue ? 'bg-adblue' : 'bg-[#3a3a3a]'} ${wide ? 'snap-start shrink-0 w-[80%] sm:w-[calc((100%-2.5rem)/3)]' : ''} ${t.videoUrl ? 'group cursor-pointer' : ''}`}
+    >
       <p className="relative z-10 text-[13px] 2xl:text-[16px] leading-snug text-white/90">“{t.quote}”</p>
       <p className="relative z-10 mt-4 font-display font-extrabold text-[32px] 2xl:text-[44px] leading-none">{first}</p>
       {rest.length > 0 && <p className="relative z-10 font-display font-extrabold text-[26px] 2xl:text-[38px] leading-[0.95]">{rest.join(' ')}</p>}
@@ -739,8 +786,17 @@ export function TestimonialCard({ t, blue, onPlay, wide = false }: { t: HomeCont
         </span>
       )}
       {t.videoUrl && (
-        <button onClick={onPlay} aria-label={`Watch ${t.name}'s story`} className="relative z-10 mt-auto self-start inline-flex w-12 h-9 rounded-lg bg-[#ff0000] items-center justify-center hover:brightness-110">
-          <Play className="w-5 h-5 fill-white" />
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onPlay();
+          }}
+          aria-label={`Watch ${t.name}'s story`}
+          className="relative z-10 mt-auto self-start inline-flex w-11 h-8 2xl:w-[52px] 2xl:h-9 rounded-[10px] bg-[#ff0000] items-center justify-center shadow-md group-hover:scale-110 transition-transform"
+        >
+          <svg viewBox="0 0 24 24" className="w-4 h-4 2xl:w-5 2xl:h-5 fill-white" aria-hidden>
+            <path d="M8 5.5v13l10.5-6.5z" />
+          </svg>
         </button>
       )}
     </article>
@@ -928,7 +984,7 @@ export function Plans() {
     <section id="plans" className="relative py-16 lg:py-20 2xl:py-24 scroll-mt-20 overflow-hidden border-t border-grey3/60">
       {/* low-poly blue backdrop from the design */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/site/home/plans-lowpoly.webp" alt="" aria-hidden loading="lazy" className="absolute inset-x-0 top-24 lg:top-32 w-full h-[calc(100%-10rem)] object-cover" />
+      <img src="/site/home/plans-lowpoly.webp" alt="" aria-hidden loading="lazy" className="absolute inset-x-0 top-24 lg:top-32 w-full h-[calc(68%-6rem)] lg:h-[calc(66%-8rem)] object-cover [mask-image:linear-gradient(to_bottom,transparent,#000_14%)]" />
       <div className={`${WRAP} relative`}>
         <SectionHead eyebrow="Membership" blue="Choose Your" red="Learning Plan" text="The right learning experience for every stage of your journey." />
         <div className="mt-10 2xl:mt-14 grid grid-cols-1 md:grid-cols-3 gap-5 2xl:gap-7 max-w-5xl 2xl:max-w-[1240px] mx-auto">

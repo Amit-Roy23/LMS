@@ -76,13 +76,21 @@ export default function CheckoutPage() {
     try {
       setIsProcessing(true);
       // 1. The server creates the order with the server-side price
-      const order = await apiClient<{ paymentId: string; providerRef?: string; checkoutPayload?: any; provider: string }>(
+      const order = await apiClient<{ paymentId: string; providerRef?: string; checkoutPayload?: any; provider: string; free?: boolean }>(
         '/enrollments/checkout',
         {
           method: 'POST',
           body: JSON.stringify({ courseId, billing: { name: billingName, state, gstin: gstin || undefined, address: address || undefined } }),
         }
       );
+
+      // Free (demo) course: the server has already enrolled the student, nothing to pay
+      if (order.free) {
+        track('sign_up_free_course', { items: [{ item_id: courseId, item_name: course?.title }] });
+        success('You are enrolled', 'This course is free. Start learning now.');
+        router.push(`/student/courses/${courseId}`);
+        return;
+      }
 
       track('begin_checkout', { value: price, currency: course?.currency || 'INR', items: [{ item_id: courseId, item_name: course?.title }] });
 
@@ -215,7 +223,13 @@ export default function CheckoutPage() {
               <p className="text-xs text-slate-500">Price includes GST. Place of supply: {state}.</p>
             </div>
             <Button variant="primary" size="lg" onClick={handlePay} isLoading={isProcessing} className="w-full">
-              <Lock className="w-4 h-4" /> Pay {formatCurrency(price, course?.currency)} &amp; enrol
+              {price > 0 ? (
+                <>
+                  <Lock className="w-4 h-4" /> Pay {formatCurrency(price, course?.currency)} &amp; enrol
+                </>
+              ) : (
+                'Enrol free & start learning'
+              )}
             </Button>
           </Card>
         </div>
