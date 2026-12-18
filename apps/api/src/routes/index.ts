@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
+import { describeDbError } from '../lib/db-diagnose.js';
 import { publicRouter } from './public.routes.js';
 import { studentRouter } from './student.routes.js';
 import { adminRouter } from './admin.routes.js';
@@ -14,6 +15,7 @@ const router = Router();
 router.get('/health', async (req, res) => {
   // Checks the database is reachable and has the latest structure (new tables and columns)
   let database = 'ok';
+  let hint: string | undefined;
   try {
     await Promise.all([
       prisma.user.findFirst({ select: { id: true, isDemo: true, pinHash: true } }),
@@ -22,10 +24,16 @@ router.get('/health', async (req, res) => {
       prisma.videoViewLog.count(),
     ]);
   } catch (err: any) {
-    database = err?.code === 'P2021' || err?.code === 'P2022' ? 'schema_outdated: run npm run db:push' : 'unreachable';
+    if (err?.code === 'P2021' || err?.code === 'P2022') database = 'schema_outdated: run npm run db:push';
+    else {
+      const d = describeDbError(err);
+      database = `unreachable: ${d.reason}`;
+      hint = d.hint;
+    }
   }
   res.status(database === 'ok' ? 200 : 503).json({
     database,
+    ...(hint ? { hint } : {}),
     status: database === 'ok' ? 'healthy' : 'degraded',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),

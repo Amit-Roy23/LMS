@@ -227,7 +227,9 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
         <div className={`${CARD} grid grid-cols-3 lg:grid-cols-6 gap-y-4 lg:divide-x divide-white/25 py-8 lg:pt-10 lg:pb-12 2xl:pt-11 2xl:pb-[52px]`}>
           {stats.map((s) => (
             <div key={s.label} className="px-2 py-2 text-center">
-              <p className="font-display font-extrabold text-[34px] sm:text-[48px] xl:text-[64px] 2xl:text-[86px] leading-[0.85] tracking-[-0.02em]">{statsReady ? s.value : '—'}</p>
+              <p className="font-display font-extrabold text-[34px] sm:text-[48px] xl:text-[64px] 2xl:text-[86px] leading-[0.85] tracking-[-0.02em]">
+                {statsReady ? s.value : <span className="inline-block h-[0.8em] w-[1.6em] rounded-md bg-white/25 animate-pulse align-middle" aria-label="Loading" />}
+              </p>
               <p className="mt-2 2xl:mt-1 text-xs sm:text-[14px] xl:text-[17px] 2xl:text-[21px] leading-tight text-white max-w-[11rem] mx-auto">{s.label}</p>
             </div>
           ))}
@@ -892,13 +894,14 @@ function PopularCarousel({ courses }: { courses: ReturnType<typeof useCatalog> }
     );
   }
   if (courses.length === 0) {
-    // No courses: the catalogue is empty, or the server could not be reached (see /api/v1/health/db)
+    // No courses: the catalogue is empty, or the server could not be reached and there is no earlier copy
+    // (see /api/v1/health). The list keeps retrying in the background and appears by itself.
     return (
       <div className="mt-8 rounded-lg border border-dashed border-grey3 bg-grey2 px-6 py-10 text-center">
         <BookOpen className="w-9 h-9 mx-auto text-adblue" strokeWidth={1.5} />
         <p className="mt-3 font-bold text-ink">{catalogFailed() ? 'Courses could not be loaded right now' : 'New courses are being added'}</p>
         <p className="mt-1 text-sm text-ink/70">
-          {catalogFailed() ? 'Please refresh the page in a moment.' : 'Check back soon, or talk to an advisor about the next batch.'}{' '}
+          {catalogFailed() ? 'A temporary connection problem. The page keeps trying again by itself.' : 'Check back soon, or talk to an advisor about the next batch.'}{' '}
           <Link href="/contact?topic=Upcoming%20courses" className="font-semibold text-adblue hover:underline">Talk to an advisor</Link>
         </p>
       </div>

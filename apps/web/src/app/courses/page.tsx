@@ -6,8 +6,8 @@ import { Navbar } from '../../components/common/navbar';
 import { Footer } from '../../components/common/footer';
 import { CourseCard, CourseCardSkeleton } from '../../components/course/course-card';
 import { OfferBanner, Plans } from '../../components/marketing/home-page';
-import { useCatalog, categoriesOf } from '../../lib/catalog';
-import { Search, SearchX, X, ChevronLeft, ChevronRight, ChevronDown, SlidersHorizontal } from 'lucide-react';
+import { useCatalog, categoriesOf, catalogFailed, retryCatalog } from '../../lib/catalog';
+import { Search, SearchX, X, ChevronLeft, ChevronRight, ChevronDown, SlidersHorizontal, RefreshCw } from 'lucide-react';
 
 // A category page has no "All levels": it starts at Beginner and shows one level at a time (client walkthrough).
 // The course gallery (/courses) keeps "All levels" first.
@@ -40,6 +40,9 @@ function Catalogue() {
   const pathname = usePathname() || '/courses';
   const params = useSearchParams() ?? new URLSearchParams();
   const catalog = useCatalog();
+  // The server could not be reached and there is no earlier copy to show: say so (it keeps retrying)
+  const unavailable = catalog !== null && catalog.length === 0 && catalogFailed();
+  const [retrying, setRetrying] = useState(false);
   // "Try a Live Demo" opens ?price=free: the free courses act as the demo courses
   const freeOnly = params.get('price') === 'free';
   const courses = useMemo(() => (catalog && freeOnly ? catalog.filter((c) => !c.price) : catalog), [catalog, freeOnly]);
@@ -197,7 +200,7 @@ function Catalogue() {
                         </label>
                       </li>
                     )}
-                    {(categories.length ? categories : Array.from({ length: 6 }, () => null)).map((c, i) =>
+                    {(categories.length || unavailable ? categories : Array.from({ length: 6 }, () => null)).map((c, i) =>
                       c ? (
                         <li key={c.name}>
                           <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${category === c.name ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
@@ -215,7 +218,7 @@ function Catalogue() {
                   </ul>
                 ) : (
                   <ul aria-label="Course categories" className={`mt-2 2xl:mt-3 space-y-1.5 2xl:space-y-2 ${showCats ? 'block' : 'hidden'} lg:block`}>
-                    {(categories.length ? categories : Array.from({ length: 6 }, () => null)).map((c, i) =>
+                    {(categories.length || unavailable ? categories : Array.from({ length: 6 }, () => null)).map((c, i) =>
                       c ? (
                         <li key={c.name}>
                           <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${ticked.includes(c.name) ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
@@ -234,6 +237,24 @@ function Catalogue() {
 
               {/* Results */}
               <div className="min-w-0">
+                {unavailable ? (
+                  <div className="rounded-xl border border-dashed border-grey3 py-16 px-4 text-center" role="status">
+                    <RefreshCw className={`w-10 h-10 text-adblue mx-auto ${retrying ? 'animate-spin' : ''}`} />
+                    <h2 className="mt-4 text-lg font-bold">Courses could not be loaded right now</h2>
+                    <p className="mt-1 text-sm text-slate-400">This is a temporary connection problem. The page keeps trying again by itself.</p>
+                    <button
+                      onClick={() => {
+                        setRetrying(true);
+                        retryCatalog().finally(() => setRetrying(false));
+                      }}
+                      disabled={retrying}
+                      className="mt-4 h-9 px-4 rounded-md bg-adblue text-white text-sm font-button font-semibold hover:brightness-110 disabled:opacity-60"
+                    >
+                      {retrying ? 'Trying again…' : 'Try again'}
+                    </button>
+                  </div>
+                ) : (
+                <>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <p className="text-sm text-slate-400" aria-live="polite">
                     {courses ? (
@@ -341,6 +362,8 @@ function Catalogue() {
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </nav>
+                )}
+                </>
                 )}
               </div>
             </div>

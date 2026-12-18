@@ -228,7 +228,7 @@ router.post('/inquiries', authRateLimiter, validateBody(createInquirySchema), ad
 // Public instructor profiles
 router.get('/instructors', async (req, res, next) => {
   try {
-    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
+    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=86400, stale-if-error=86400');
     res.json({ success: true, data: await instructorService.listPublic() });
   } catch (err) {
     next(err);
@@ -236,7 +236,7 @@ router.get('/instructors', async (req, res, next) => {
 });
 router.get('/instructors/:slug', async (req, res, next) => {
   try {
-    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
+    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=86400, stale-if-error=86400');
     res.json({ success: true, data: await instructorService.getPublic(String(req.params.slug)) });
   } catch (err) {
     next(err);
