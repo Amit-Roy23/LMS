@@ -9,12 +9,14 @@ import { OfferBanner, Plans } from '../../components/marketing/home-page';
 import { useCatalog, categoriesOf } from '../../lib/catalog';
 import { Search, SearchX, X, ChevronLeft, ChevronRight, ChevronDown, SlidersHorizontal } from 'lucide-react';
 
-// No "All levels": the list starts at Beginner and shows one level at a time (client walkthrough).
+// A category page has no "All levels": it starts at Beginner and shows one level at a time (client walkthrough).
+// The course gallery (/courses) keeps "All levels" first.
 const LEVELS = [
   ['BEGINNER', 'Beginner'],
   ['INTERMEDIATE', 'Intermediate'],
   ['ADVANCED', 'Advanced'],
 ] as const;
+const GALLERY_LEVELS = [['', 'All levels'], ...LEVELS] as const;
 const PER_PAGE = 9;
 
 export default function CoursesPage() {
@@ -26,10 +28,12 @@ export default function CoursesPage() {
 }
 
 /**
- * Course catalogue from the client design. Filters live in the address (?q=&category=&level=&page=),
- * so a filtered list can be shared or linked from an ad or a menu.
- * One category at a time (radio buttons) and one level at a time, starting from the first category
- * and Beginner. A search looks across every category until a category is picked.
+ * Course catalogue from the client design. Filters live in the address, so a filtered list can be
+ * shared or linked from an ad or a menu. Two ways in:
+ * - Category page (?category=X, from a category tile, the Categories menu or the All Categories page):
+ *   one category at a time (radio buttons) and one level at a time, starting at Beginner.
+ * - Course gallery (/courses, the Courses menu, a search, the free demo list): every course, category
+ *   check boxes (?cats=a,b) and an "All levels" tab first.
  */
 function Catalogue() {
   const router = useRouter();
@@ -47,11 +51,13 @@ function Catalogue() {
 
   const q = params.get('q') || '';
   const levelParam = (params.get('level') || '').toUpperCase();
-  // Older links may carry several categories (a,b); only the first one is used now.
+  // Older links may carry several categories (a,b); a category page uses the first one.
   const asked = (params.get('category') || '').split(',')[0].trim();
+  const byCategory = !!asked;
   const known = categories.find((c) => c.name.toLowerCase() === asked.toLowerCase())?.name;
-  // Free demo courses and searches look across every category until one is picked
-  const category = known || (asked && !courses ? asked : '') || (q || freeOnly ? '' : categories[0]?.name || '');
+  const category = byCategory ? known || (!courses ? asked : categories[0]?.name || '') : '';
+  // Gallery: any number of ticked categories; none ticked shows every course
+  const ticked = useMemo(() => (params.get('cats') || '').split(',').map((c) => c.trim()).filter(Boolean), [params]);
   const page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
   const [query, setQuery] = useState(q);
   const [showCats, setShowCats] = useState(false);
@@ -72,35 +78,44 @@ function Catalogue() {
     update({ category: name });
     setShowCats(false);
   };
+  const toggleCategory = (name: string) => {
+    const next = ticked.includes(name) ? ticked.filter((c) => c !== name) : [...ticked, name];
+    update({ cats: next.join(',') || null });
+  };
 
   // Courses in the chosen category that match the search, before the level is applied (for the level counts)
   const inCategory = useMemo(() => {
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return (courses || []).filter((c) => {
-      if (category && c.category !== category) return false;
+      if (byCategory ? category && c.category !== category : ticked.length && !ticked.includes(c.category || '')) return false;
       if (words.length) {
         const text = `${c.title} ${c.description || ''} ${c.category || ''} ${c.instructor?.name || ''}`.toLowerCase();
         if (!words.every((w) => text.includes(w))) return false;
       }
       return true;
     });
-  }, [courses, q, category]);
+  }, [courses, q, category, byCategory, ticked]);
   // A course marked "All levels" belongs under every level tab
   const atLevel = (c: { level?: string | null }, lv: string) => {
     const v = (c.level || '').toUpperCase();
     return v === lv || v === 'ALL_LEVELS';
   };
-  const levelCounts = useMemo(() => Object.fromEntries(LEVELS.map(([v]) => [v, inCategory.filter((c) => atLevel(c, v)).length])), [inCategory]);
-  // Starts at Beginner; when a category has no Beginner course, the first level that has courses opens instead
-  const level = LEVELS.some(([v]) => v === levelParam) ? levelParam : LEVELS.find(([v]) => levelCounts[v] > 0)?.[0] || 'BEGINNER';
-  const filtered = useMemo(() => inCategory.filter((c) => atLevel(c, level)), [inCategory, level]);
+  const tabs = byCategory ? LEVELS : GALLERY_LEVELS;
+  const levelCounts: Record<string, number> = useMemo(
+    () => ({ '': inCategory.length, ...Object.fromEntries(LEVELS.map(([v]) => [v, inCategory.filter((c) => atLevel(c, v)).length])) }),
+    [inCategory]
+  );
+  const asksLevel = LEVELS.some(([v]) => v === levelParam);
+  // Category page: starts at Beginner, or the first level that has courses. Gallery: all levels.
+  const level: string = asksLevel ? levelParam : byCategory ? LEVELS.find(([v]) => levelCounts[v] > 0)?.[0] || 'BEGINNER' : '';
+  const filtered = useMemo(() => (level ? inCategory.filter((c) => atLevel(c, level)) : inCategory), [inCategory, level]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const current = Math.min(page, pages);
   const visible = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
-  const hasFilters = !!(q || params.get('level') || params.get('category') || freeOnly);
-  const levelLabel = LEVELS.find(([v]) => v === level)?.[1] || 'Beginner';
-  const otherLevels = LEVELS.filter(([v]) => v !== level && levelCounts[v] > 0);
+  const hasFilters = !!(q || params.get('level') || params.get('category') || ticked.length || freeOnly);
+  const levelLabel: string = LEVELS.find(([v]) => v === level)?.[1] || '';
+  const otherLevels = tabs.filter(([v]) => v !== level && levelCounts[v] > 0);
 
   const goPage = (n: number) => {
     update({ page: n > 1 ? String(n) : null }, false);
@@ -131,7 +146,7 @@ function Catalogue() {
             onSubmit={(e) => {
               e.preventDefault();
               // A new search looks across every category; a category can then be picked within the results
-              update({ q: query.trim() || null, category: null });
+              update({ q: query.trim() || null, category: null, cats: null, level: null });
             }}
             className="mt-8 max-w-2xl xl:max-w-[1030px] mx-auto flex items-center gap-2 rounded-lg bg-white p-2 2xl:p-2.5 shadow-lift"
           >
@@ -165,37 +180,56 @@ function Catalogue() {
                   className="w-full flex items-center justify-between gap-2 rounded-md bg-adblue px-3 py-2.5 2xl:py-3 text-sm 2xl:text-[14px] font-button font-bold text-white lg:cursor-default"
                 >
                   <span className="flex items-center gap-2">
-                    <SlidersHorizontal className="w-4 h-4 lg:hidden" /> Course Categories
+                    <SlidersHorizontal className="w-4 h-4 lg:hidden" /> {byCategory ? 'Course Categories' : 'All Categories'}
                     {category && <span className="lg:hidden font-medium text-white/85 truncate max-w-[150px]">· {category}</span>}
+                    {ticked.length > 0 && <span className="rounded-full bg-white/25 px-1.5 text-[11px]">{ticked.length}</span>}
                   </span>
                   <ChevronDown className={`w-4 h-4 lg:hidden transition-transform ${showCats ? 'rotate-180' : ''}`} />
                 </button>
-                <ul role="radiogroup" aria-label="Course category" className={`mt-2 2xl:mt-3 space-y-1.5 2xl:space-y-2 ${showCats ? 'block' : 'hidden'} lg:block`}>
-                  {freeOnly && courses && (
-                    <li>
-                      <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${!category ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
-                        <input type="radio" name="category" checked={!category} onChange={() => { update({ category: null }); setShowCats(false); }} className="w-4 h-4 shrink-0 accent-[#0064ae]" />
-                        <span className="flex-1">All free courses</span>
-                        <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${!category ? 'bg-adblue text-white' : 'bg-grey2 text-slate-500'}`}>{courses.length}</span>
-                      </label>
-                    </li>
-                  )}
-                  {(categories.length ? categories : Array.from({ length: 6 }, () => null)).map((c, i) =>
-                    c ? (
-                      <li key={c.name}>
-                        <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${category === c.name ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
-                          <input type="radio" name="category" checked={category === c.name} onChange={() => pickCategory(c.name)} className="w-4 h-4 shrink-0 accent-[#0064ae]" />
-                          <span className="flex-1">{c.name}</span>
-                          <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${category === c.name ? 'bg-adblue text-white' : 'bg-grey2 text-slate-500'}`} title={`${c.count} course${c.count === 1 ? '' : 's'}`}>
-                            {c.count}
-                          </span>
+                {byCategory ? (
+                  <ul role="radiogroup" aria-label="Course category" className={`mt-2 2xl:mt-3 space-y-1.5 2xl:space-y-2 ${showCats ? 'block' : 'hidden'} lg:block`}>
+                    {freeOnly && courses && (
+                      <li>
+                        <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${!category ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
+                          <input type="radio" name="category" checked={!category} onChange={() => { update({ category: null }); setShowCats(false); }} className="w-4 h-4 shrink-0 accent-[#0064ae]" />
+                          <span className="flex-1">All free courses</span>
+                          <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${!category ? 'bg-adblue text-white' : 'bg-grey2 text-slate-500'}`}>{courses.length}</span>
                         </label>
                       </li>
-                    ) : (
-                      <li key={i} className="h-9 rounded-md skeleton" />
-                    )
-                  )}
-                </ul>
+                    )}
+                    {(categories.length ? categories : Array.from({ length: 6 }, () => null)).map((c, i) =>
+                      c ? (
+                        <li key={c.name}>
+                          <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${category === c.name ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
+                            <input type="radio" name="category" checked={category === c.name} onChange={() => pickCategory(c.name)} className="w-4 h-4 shrink-0 accent-[#0064ae]" />
+                            <span className="flex-1">{c.name}</span>
+                            <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${category === c.name ? 'bg-adblue text-white' : 'bg-grey2 text-slate-500'}`} title={`${c.count} course${c.count === 1 ? '' : 's'}`}>
+                              {c.count}
+                            </span>
+                          </label>
+                        </li>
+                      ) : (
+                        <li key={i} className="h-9 rounded-md skeleton" />
+                      )
+                    )}
+                  </ul>
+                ) : (
+                  <ul aria-label="Course categories" className={`mt-2 2xl:mt-3 space-y-1.5 2xl:space-y-2 ${showCats ? 'block' : 'hidden'} lg:block`}>
+                    {(categories.length ? categories : Array.from({ length: 6 }, () => null)).map((c, i) =>
+                      c ? (
+                        <li key={c.name}>
+                          <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${ticked.includes(c.name) ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
+                            <input type="checkbox" checked={ticked.includes(c.name)} onChange={() => toggleCategory(c.name)} className="w-4 h-4 shrink-0 accent-[#0064ae]" />
+                            <span className="flex-1">{c.name}</span>
+                            <span className="shrink-0 text-[10px] font-medium text-slate-500">{c.count}</span>
+                          </label>
+                        </li>
+                      ) : (
+                        <li key={i} className="h-9 rounded-md skeleton" />
+                      )
+                    )}
+                  </ul>
+                )}
               </aside>
 
               {/* Results */}
@@ -205,8 +239,14 @@ function Catalogue() {
                     {courses ? (
                       <>
                         <b className="text-ink">{filtered.length}</b> {freeOnly ? 'free ' : ''}
-                        {levelLabel} {filtered.length === 1 ? 'course' : 'courses'}
-                        {category ? <> in <b className="text-ink">{category}</b></> : q || freeOnly ? <> in all categories</> : null}
+                        {levelLabel ? `${levelLabel} ` : ''}{filtered.length === 1 ? 'course' : 'courses'}
+                        {category ? (
+                          <> in <b className="text-ink">{category}</b></>
+                        ) : ticked.length ? (
+                          <> in <b className="text-ink">{ticked.join(', ')}</b></>
+                        ) : q || freeOnly ? (
+                          <> in all categories</>
+                        ) : null}
                         {q && <> for “<b className="text-ink">{q}</b>”</>}
                       </>
                     ) : (
@@ -216,7 +256,7 @@ function Catalogue() {
                       <button
                         onClick={() => {
                           setQuery('');
-                          router.replace(freeOnly && (q || params.get('level') || params.get('category')) ? `${pathname}?price=free` : pathname, { scroll: false });
+                          router.replace(freeOnly && (q || params.get('level') || params.get('category') || ticked.length) ? `${pathname}?price=free` : pathname, { scroll: false });
                         }}
                         className="ml-3 inline-flex items-center gap-1 text-xs font-semibold text-adred hover:underline"
                       >
@@ -225,12 +265,12 @@ function Catalogue() {
                     )}
                   </p>
                   <div className="flex items-center gap-1 overflow-x-auto" role="tablist" aria-label="Level">
-                    {LEVELS.map(([value, label]) => (
+                    {tabs.map(([value, label]) => (
                       <button
                         key={label}
                         role="tab"
                         aria-selected={level === value}
-                        onClick={() => update({ level: value })}
+                        onClick={() => update({ level: value || null })}
                         className={`shrink-0 h-8 px-3 rounded-md text-xs font-button font-semibold transition-colors ${level === value ? 'bg-adblue/10 text-adblue' : 'text-slate-400 hover:text-ink'}`}
                       >
                         {label}
@@ -259,12 +299,12 @@ function Catalogue() {
                       ) : (
                       <>
                       <h2 className="mt-4 text-lg font-bold">
-                        No {levelLabel} courses{category ? ` in ${category}` : ''}{q ? ` for “${q}”` : ''} yet
+                        No {levelLabel ? `${levelLabel} ` : ''}courses{category ? ` in ${category}` : ticked.length ? ` in ${ticked.join(', ')}` : ''}{q ? ` for “${q}”` : ''} yet
                       </h2>
                       {otherLevels.length > 0 ? (
                         <div className="mt-4 flex flex-wrap justify-center gap-2">
                           {otherLevels.map(([v, label]) => (
-                            <button key={v} onClick={() => update({ level: v })} className="h-9 px-4 rounded-md border border-adblue text-adblue text-sm font-button font-semibold hover:bg-adblue hover:text-white">
+                            <button key={v} onClick={() => update({ level: v || null })} className="h-9 px-4 rounded-md border border-adblue text-adblue text-sm font-button font-semibold hover:bg-adblue hover:text-white">
                               See {label} ({levelCounts[v]})
                             </button>
                           ))}
