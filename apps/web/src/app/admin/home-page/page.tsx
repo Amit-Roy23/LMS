@@ -258,7 +258,7 @@ export default function HomePageManager() {
             </div>
             <ImageField label="Background" optional value={c.instructors.background} onChange={(v) => patch('instructors', { background: v })} hint="JPG or WebP, about 1000 × 720 px." aspect="aspect-[999/717]" />
             <ImageField label="Instructor cut-out" optional value={c.instructors.person} onChange={(v) => patch('instructors', { person: v })} hint="Transparent PNG or WebP, about 460 × 700 px." aspect="aspect-[458/700]" />
-            <VideoField label="Video for the play button" value={c.instructors.videoUrl} onChange={(v) => patch('instructors', { videoUrl: v })} hint="Optional. Without a video, the play button opens the Instructors page." />
+            <VideoField label="Video for the play button" value={c.instructors.videoUrl} onChange={(v) => patch('instructors', { videoUrl: v })} hint="Optional. Without one, the play button plays the hero video. YouTube or Vimeo link, or a direct .mp4 address." />
           </Card>
         </div>
       )}

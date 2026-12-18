@@ -35,16 +35,23 @@ function Catalogue() {
   const router = useRouter();
   const pathname = usePathname() || '/courses';
   const params = useSearchParams() ?? new URLSearchParams();
-  const courses = useCatalog();
-  const categories = useMemo(() => categoriesOf(courses || []), [courses]);
+  const catalog = useCatalog();
+  // "Try a Live Demo" opens ?price=free: the free courses act as the demo courses
+  const freeOnly = params.get('price') === 'free';
+  const courses = useMemo(() => (catalog && freeOnly ? catalog.filter((c) => !c.price) : catalog), [catalog, freeOnly]);
+  // Same category order as everywhere else (taken from the whole catalogue), counts for what is shown
+  const categories = useMemo(() => {
+    const counts = new Map(categoriesOf(courses || []).map((c) => [c.name, c.count]));
+    return categoriesOf(catalog || []).filter((c) => counts.has(c.name)).map((c) => ({ name: c.name, count: counts.get(c.name)! }));
+  }, [catalog, courses]);
 
   const q = params.get('q') || '';
   const levelParam = (params.get('level') || '').toUpperCase();
-  const level = LEVELS.some(([v]) => v === levelParam) ? levelParam : 'BEGINNER';
   // Older links may carry several categories (a,b); only the first one is used now.
   const asked = (params.get('category') || '').split(',')[0].trim();
   const known = categories.find((c) => c.name.toLowerCase() === asked.toLowerCase())?.name;
-  const category = known || (asked && !courses ? asked : '') || (q ? '' : categories[0]?.name || '');
+  // Free demo courses and searches look across every category until one is picked
+  const category = known || (asked && !courses ? asked : '') || (q || freeOnly ? '' : categories[0]?.name || '');
   const page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
   const [query, setQuery] = useState(q);
   const [showCats, setShowCats] = useState(false);
@@ -84,12 +91,14 @@ function Catalogue() {
     return v === lv || v === 'ALL_LEVELS';
   };
   const levelCounts = useMemo(() => Object.fromEntries(LEVELS.map(([v]) => [v, inCategory.filter((c) => atLevel(c, v)).length])), [inCategory]);
+  // Starts at Beginner; when a category has no Beginner course, the first level that has courses opens instead
+  const level = LEVELS.some(([v]) => v === levelParam) ? levelParam : LEVELS.find(([v]) => levelCounts[v] > 0)?.[0] || 'BEGINNER';
   const filtered = useMemo(() => inCategory.filter((c) => atLevel(c, level)), [inCategory, level]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const current = Math.min(page, pages);
   const visible = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
-  const hasFilters = !!(q || params.get('level') || params.get('category'));
+  const hasFilters = !!(q || params.get('level') || params.get('category') || freeOnly);
   const levelLabel = LEVELS.find(([v]) => v === level)?.[1] || 'Beginner';
   const otherLevels = LEVELS.filter(([v]) => v !== level && levelCounts[v] > 0);
 
@@ -108,10 +117,14 @@ function Catalogue() {
         <img src="/site/courses/hero-bg.webp" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-black/25" aria-hidden />
         <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-36 lg:pt-20 lg:pb-44 2xl:pt-[88px] 2xl:pb-[180px] text-center animate-fade-up">
-          <p className="text-sm 2xl:text-[19px] font-medium text-white/90">Popular programs</p>
-          <h1 className="mt-2 font-display text-[32px] sm:text-[48px] lg:text-[52px] 2xl:text-[58px] leading-[1.05] font-extrabold text-white">Find the program that fits your goals</h1>
+          <p className="text-sm 2xl:text-[19px] font-medium text-white/90">{freeOnly ? 'Live demo' : 'Popular programs'}</p>
+          <h1 className="mt-2 font-display text-[32px] sm:text-[48px] lg:text-[52px] 2xl:text-[58px] leading-[1.05] font-extrabold text-white">
+            {freeOnly ? 'Try a course for free' : 'Find the program that fits your goals'}
+          </h1>
           <p className="mt-3 text-white/90 max-w-xl 2xl:max-w-[640px] mx-auto text-sm sm:text-base 2xl:text-[19px]">
-            Technology, design and marketing programs with video lessons, projects, mentor reviews and verifiable certificates.
+            {freeOnly
+              ? 'These demo courses are free. Sign up, enrol and start learning straight away, no payment needed.'
+              : 'Technology, design and marketing programs with video lessons, projects, mentor reviews and verifiable certificates.'}
           </p>
           <form
             role="search"
@@ -158,6 +171,15 @@ function Catalogue() {
                   <ChevronDown className={`w-4 h-4 lg:hidden transition-transform ${showCats ? 'rotate-180' : ''}`} />
                 </button>
                 <ul role="radiogroup" aria-label="Course category" className={`mt-2 2xl:mt-3 space-y-1.5 2xl:space-y-2 ${showCats ? 'block' : 'hidden'} lg:block`}>
+                  {freeOnly && courses && (
+                    <li>
+                      <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${!category ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
+                        <input type="radio" name="category" checked={!category} onChange={() => { update({ category: null }); setShowCats(false); }} className="w-4 h-4 shrink-0 accent-[#0064ae]" />
+                        <span className="flex-1">All free courses</span>
+                        <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${!category ? 'bg-adblue text-white' : 'bg-grey2 text-slate-500'}`}>{courses.length}</span>
+                      </label>
+                    </li>
+                  )}
                   {(categories.length ? categories : Array.from({ length: 6 }, () => null)).map((c, i) =>
                     c ? (
                       <li key={c.name}>
@@ -182,8 +204,9 @@ function Catalogue() {
                   <p className="text-sm text-slate-400" aria-live="polite">
                     {courses ? (
                       <>
-                        <b className="text-ink">{filtered.length}</b> {levelLabel} {filtered.length === 1 ? 'course' : 'courses'}
-                        {category ? <> in <b className="text-ink">{category}</b></> : q ? <> in all categories</> : null}
+                        <b className="text-ink">{filtered.length}</b> {freeOnly ? 'free ' : ''}
+                        {levelLabel} {filtered.length === 1 ? 'course' : 'courses'}
+                        {category ? <> in <b className="text-ink">{category}</b></> : q || freeOnly ? <> in all categories</> : null}
                         {q && <> for “<b className="text-ink">{q}</b>”</>}
                       </>
                     ) : (
@@ -193,7 +216,7 @@ function Catalogue() {
                       <button
                         onClick={() => {
                           setQuery('');
-                          router.replace(pathname, { scroll: false });
+                          router.replace(freeOnly && (q || params.get('level') || params.get('category')) ? `${pathname}?price=free` : pathname, { scroll: false });
                         }}
                         className="ml-3 inline-flex items-center gap-1 text-xs font-semibold text-adred hover:underline"
                       >
@@ -207,7 +230,7 @@ function Catalogue() {
                         key={label}
                         role="tab"
                         aria-selected={level === value}
-                        onClick={() => update({ level: value === 'BEGINNER' ? null : value })}
+                        onClick={() => update({ level: value })}
                         className={`shrink-0 h-8 px-3 rounded-md text-xs font-button font-semibold transition-colors ${level === value ? 'bg-adblue/10 text-adblue' : 'text-slate-400 hover:text-ink'}`}
                       >
                         {label}
@@ -225,19 +248,31 @@ function Catalogue() {
                   ) : visible.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-grey3 py-16 text-center">
                       <SearchX className="w-10 h-10 text-slate-500 mx-auto" />
+                      {freeOnly && courses && courses.length === 0 ? (
+                        <>
+                          <h2 className="mt-4 text-lg font-bold">Free demo courses are coming soon</h2>
+                          <p className="mt-1 text-sm text-slate-400">Meanwhile, browse every course or talk to an advisor.</p>
+                          <button onClick={() => router.replace(pathname, { scroll: false })} className="mt-4 h-9 px-4 rounded-md bg-adblue text-white text-sm font-button font-semibold hover:brightness-110">
+                            Browse all courses
+                          </button>
+                        </>
+                      ) : (
+                      <>
                       <h2 className="mt-4 text-lg font-bold">
                         No {levelLabel} courses{category ? ` in ${category}` : ''}{q ? ` for “${q}”` : ''} yet
                       </h2>
                       {otherLevels.length > 0 ? (
                         <div className="mt-4 flex flex-wrap justify-center gap-2">
                           {otherLevels.map(([v, label]) => (
-                            <button key={v} onClick={() => update({ level: v === 'BEGINNER' ? null : v })} className="h-9 px-4 rounded-md border border-adblue text-adblue text-sm font-button font-semibold hover:bg-adblue hover:text-white">
+                            <button key={v} onClick={() => update({ level: v })} className="h-9 px-4 rounded-md border border-adblue text-adblue text-sm font-button font-semibold hover:bg-adblue hover:text-white">
                               See {label} ({levelCounts[v]})
                             </button>
                           ))}
                         </div>
                       ) : (
                         <p className="mt-1 text-sm text-slate-400">Try another category{q ? ' or a different keyword' : ''}.</p>
+                      )}
+                      </>
                       )}
                     </div>
                   ) : (

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { videoKind } from '@academy/shared';
 
@@ -37,6 +37,10 @@ export function MediaModal({
   imageUrl?: string;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  // Width ÷ height of the video. Uploaded files report their own shape once loaded (9:16 reels, 1:1 posts,
+  // 16:9 films), so every video plays in its own shape; YouTube Shorts are 9:16, other links 16:9.
+  const [ratio, setRatio] = useState<number | null>(null);
+  useEffect(() => setRatio(null), [videoUrl]);
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
@@ -53,8 +57,9 @@ export function MediaModal({
   }, [open, onClose]);
   if (!open) return null;
   const embed = videoUrl ? embedUrl(videoUrl) : null;
-  // YouTube Shorts are portrait: a tall frame that fits the screen height instead of a wide 16:9 one
-  const portrait = !!videoUrl && /youtube\.com\/shorts\//i.test(videoUrl);
+  const shape = ratio || (videoUrl && /youtube\.com\/shorts\//i.test(videoUrl) ? 9 / 16 : 16 / 9);
+  // As wide as fits: never taller than the screen (minus the close button and caption), never wider than 64rem
+  const frameWidth = `min(64rem, calc((100vh - 9rem) * ${shape.toFixed(4)}))`;
   return (
     <div
       role="dialog"
@@ -63,7 +68,7 @@ export function MediaModal({
       className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-8 animate-fade-in"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={`relative w-full ${portrait ? 'max-w-[min(420px,calc((100vh-9rem)*9/16))]' : 'max-w-5xl'}`}>
+      <div className={`relative w-full ${videoUrl ? '' : 'max-w-5xl'}`} style={videoUrl ? { maxWidth: frameWidth } : undefined}>
         <button
           ref={closeRef}
           onClick={onClose}
@@ -73,12 +78,23 @@ export function MediaModal({
           <X className="w-5 h-5" />
         </button>
         {videoUrl ? (
-          <div className={`${portrait ? 'aspect-[9/16]' : 'aspect-video'} w-full overflow-hidden rounded-lg bg-black shadow-2xl`}>
+          <div className="w-full overflow-hidden rounded-lg bg-black shadow-2xl" style={{ aspectRatio: String(shape) }}>
             {embed ? (
               <iframe src={embed} title={title} className="w-full h-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
             ) : (
               // eslint-disable-next-line jsx-a11y/media-has-caption
-              <video src={videoUrl} controls autoPlay playsInline controlsList="nodownload" className="w-full h-full" />
+              <video
+                src={videoUrl}
+                controls
+                autoPlay
+                playsInline
+                controlsList="nodownload"
+                onLoadedMetadata={(e) => {
+                  const v = e.currentTarget;
+                  if (v.videoWidth && v.videoHeight) setRatio(v.videoWidth / v.videoHeight);
+                }}
+                className="w-full h-full"
+              />
             )}
           </div>
         ) : imageUrl ? (
