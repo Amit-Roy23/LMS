@@ -20,6 +20,7 @@ export interface CourseCardData {
   reviewsCount?: number;
   instructor?: { name?: string | null } | null;
   settings?: { listPrice?: number | null; tierLabel?: string | null } | null;
+  createdAt?: string | null;
 }
 
 /** The usual price to show struck through, only when it is above the selling price. */
