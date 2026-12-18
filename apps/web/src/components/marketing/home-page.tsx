@@ -285,7 +285,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
             <CategoryPager categories={catalog === null ? null : categories} />
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link href="/subscribe" className="inline-flex items-center justify-center h-11 2xl:h-[60px] px-7 2xl:min-w-[222px] rounded 2xl:text-[21px] bg-white text-adblue font-button font-bold hover:bg-grey1">Subscribe Skills</Link>
-              <Link href="/courses" className="inline-flex items-center justify-center gap-1.5 h-11 2xl:h-[60px] px-7 2xl:min-w-[222px] rounded 2xl:text-[21px] border border-white text-white font-button font-bold hover:bg-white/10">
+              <Link href="/categories" className="inline-flex items-center justify-center gap-1.5 h-11 2xl:h-[60px] px-7 2xl:min-w-[222px] rounded 2xl:text-[21px] border border-white text-white font-button font-bold hover:bg-white/10">
                 <Plus className="w-4 h-4" /> All Categories
               </Link>
             </div>
@@ -552,24 +552,7 @@ function CategoryPager({ categories }: { categories: { name: string; count: numb
     <>
       <div className="mt-8 2xl:mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {visible
-          ? visible.map((c) => (
-              <Link
-                key={c.name}
-                href={`/courses?category=${encodeURIComponent(c.name)}`}
-                className="group rounded-md bg-white text-ink overflow-hidden flex flex-col shadow-[0_4px_10px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 transition-transform"
-              >
-                <div className="flex items-start justify-between gap-2 p-4 2xl:px-6 2xl:pt-6 2xl:pb-5">
-                  <div className="min-w-0">
-                    <h3 className={`font-display font-extrabold text-base sm:text-lg leading-[1.05] ${c.name.split(' ').some((w) => w.length > 10) ? 'text-[15px] 2xl:text-[23px]' : '2xl:text-[29px]'}`}>{c.name}</h3>
-                    <p className="mt-2 2xl:mt-4 text-[13px] 2xl:text-[20px] text-ink/80">{String(c.count).padStart(2, '0')} Course{c.count === 1 ? '' : 's'}</p>
-                  </div>
-                  {React.createElement(iconFor(c.name), { className: 'w-8 h-8 2xl:w-[64px] 2xl:h-[64px] text-adblue shrink-0', strokeWidth: 1.4 })}
-                </div>
-                <span className="mt-auto flex items-center gap-2 bg-grey1 px-4 2xl:px-6 py-2 2xl:py-3.5 text-[13px] 2xl:text-[15px] font-medium text-ink group-hover:bg-adred group-hover:text-white transition-colors">
-                  <ExternalLink className="w-3.5 h-3.5 2xl:w-5 2xl:h-5 text-adred group-hover:text-white" /> Start Learning
-                </span>
-              </Link>
-            ))
+          ? visible.map((c) => <CategoryTile key={c.name} c={c} />)
           : Array.from({ length: perPage }, (_, i) => <div key={i} className="h-28 2xl:h-[205px] rounded-md bg-white/20 animate-pulse" />)}
       </div>
       {pages > 1 && (
@@ -580,6 +563,27 @@ function CategoryPager({ categories }: { categories: { name: string; count: numb
         </div>
       )}
     </>
+  );
+}
+
+/** One category tile (name, course count, icon, "Start Learning"), shared by the home page and the categories page. */
+export function CategoryTile({ c }: { c: { name: string; count: number } }) {
+  return (
+    <Link
+      href={`/courses?category=${encodeURIComponent(c.name)}`}
+      className="group rounded-md bg-white text-ink overflow-hidden flex flex-col shadow-[0_4px_10px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 transition-transform"
+    >
+      <div className="flex items-start justify-between gap-2 p-4 2xl:px-6 2xl:pt-6 2xl:pb-5">
+        <div className="min-w-0">
+          <h3 className={`font-display font-extrabold text-base sm:text-lg leading-[1.05] ${c.name.split(' ').some((w) => w.length > 10) ? 'text-[15px] 2xl:text-[23px]' : '2xl:text-[29px]'}`}>{c.name}</h3>
+          <p className="mt-2 2xl:mt-4 text-[13px] 2xl:text-[20px] text-ink/80">{String(c.count).padStart(2, '0')} Course{c.count === 1 ? '' : 's'}</p>
+        </div>
+        {React.createElement(iconFor(c.name), { className: 'w-8 h-8 2xl:w-[64px] 2xl:h-[64px] text-adblue shrink-0', strokeWidth: 1.4 })}
+      </div>
+      <span className="mt-auto flex items-center gap-2 bg-grey1 px-4 2xl:px-6 py-2 2xl:py-3.5 text-[13px] 2xl:text-[15px] font-medium text-ink group-hover:bg-adred group-hover:text-white transition-colors">
+        <ExternalLink className="w-3.5 h-3.5 2xl:w-5 2xl:h-5 text-adred group-hover:text-white" /> Start Learning
+      </span>
+    </Link>
   );
 }
 

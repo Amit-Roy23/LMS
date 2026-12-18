@@ -214,8 +214,8 @@ export function Navbar() {
                       </Link>
                     ))
                   )}
-                  <Link href="/courses" onClick={() => setCatOpen(false)} className="mt-1 block rounded-lg px-3 py-2 text-sm font-bold text-adblue hover:bg-grey2">
-                    All courses →
+                  <Link href="/categories" onClick={() => setCatOpen(false)} className="mt-1 block rounded-lg px-3 py-2 text-sm font-bold text-adblue hover:bg-grey2">
+                    All categories →
                   </Link>
                 </div>
               )}
@@ -339,6 +339,9 @@ export function Navbar() {
                       {c.name}
                     </Link>
                   ))}
+                  <Link href="/categories" onClick={() => setMobileMenuOpen(false)} className="rounded-full border border-adblue px-3 py-1.5 text-xs font-bold text-adblue active:bg-indigo-50">
+                    All categories →
+                  </Link>
                 </div>
               </div>
             )}

@@ -39,9 +39,20 @@ export function useCatalog(): CourseCardData[] | null {
   return courses;
 }
 
-/** Category names with course counts, most courses first. */
+/**
+ * Category names with course counts, in one fixed order used everywhere (home, menu, categories page,
+ * course filters): the order categories were first used, so a new category is added at the end.
+ */
 export function categoriesOf(courses: CourseCardData[]): { name: string; count: number }[] {
-  const counts = new Map<string, number>();
-  for (const c of courses) if (c.category) counts.set(c.category, (counts.get(c.category) || 0) + 1);
-  return [...counts.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  const seen = new Map<string, { name: string; count: number; first: number }>();
+  for (const c of courses) {
+    if (!c.category) continue;
+    const t = c.createdAt ? new Date(c.createdAt).getTime() || 0 : 0;
+    const e = seen.get(c.category);
+    if (e) {
+      e.count += 1;
+      e.first = Math.min(e.first, t);
+    } else seen.set(c.category, { name: c.category, count: 1, first: t });
+  }
+  return [...seen.values()].sort((a, b) => a.first - b.first || a.name.localeCompare(b.name)).map(({ name, count }) => ({ name, count }));
 }
