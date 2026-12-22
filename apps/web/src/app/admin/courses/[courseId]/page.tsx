@@ -135,6 +135,7 @@ function DetailsTab({ course, onSaved }: { course: any; onSaved: () => void }) {
     price: course.price,
     listPrice: course.settings?.listPrice ?? '',
     tierLabel: course.settings?.tierLabel ?? '',
+    promoVideoUrl: course.settings?.promoVideoUrl ?? '',
     language: course.language || 'English',
     outcomes: (course.outcomes || []).join('\n'),
     requirements: (course.requirements || []).join('\n'),
@@ -152,12 +153,14 @@ function DetailsTab({ course, onSaved }: { course: any; onSaved: () => void }) {
           ...form,
           listPrice: undefined,
           tierLabel: undefined,
+          promoVideoUrl: undefined,
           price: Number(form.price),
           // Send the whole settings object: the API fills missing rule keys with their defaults
           settings: {
             ...(course.settings || {}),
             listPrice: form.listPrice === '' || form.listPrice === null ? null : Number(form.listPrice),
             tierLabel: String(form.tierLabel || '').trim(),
+            promoVideoUrl: String(form.promoVideoUrl || '').trim(),
           },
           thumbnail: form.thumbnail || null,
           outcomes: lines(form.outcomes),
@@ -198,12 +201,16 @@ function DetailsTab({ course, onSaved }: { course: any; onSaved: () => void }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input label="Cover image (web address or /media/... path)" value={form.thumbnail} onChange={(e) => setForm({ ...form, thumbnail: e.target.value })} />
           <div>
-            <Input label="Price (₹, includes GST)" type="number" min={0} value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
+            <Input label="Offer price: what the learner pays (₹, includes GST)" type="number" min={0} value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
             <p className="text-xs text-slate-500 mt-1">Price changes need a main admin's PIN and OTP.</p>
           </div>
           <div>
-            <Input label="Usual price, shown struck through (₹, optional)" type="number" min={0} value={form.listPrice} onChange={(e) => setForm({ ...form, listPrice: e.target.value })} />
-            <p className="text-xs text-slate-500 mt-1">E.g. 1999 shows "₹499 <s>₹1999</s>". On a free course it shows "Free <s>₹499</s>". Leave empty to hide.</p>
+            <Input label="Actual price, shown struck through (₹, optional)" type="number" min={0} value={form.listPrice} onChange={(e) => setForm({ ...form, listPrice: e.target.value })} />
+            <p className="text-xs text-slate-500 mt-1">E.g. offer 5999 and actual 8999 shows "Offer price ₹5,999 <s>₹8,999</s> 33% off". On a free course it shows "Free <s>₹499</s>". Leave empty to show one price only.</p>
+          </div>
+          <div>
+            <Input label="Promo video (optional)" placeholder="https://youtu.be/… or https://…/intro.mp4" value={form.promoVideoUrl} onChange={(e) => setForm({ ...form, promoVideoUrl: e.target.value })} />
+            <p className="text-xs text-slate-500 mt-1">A short video where the instructor introduces the course (YouTube, Vimeo or .mp4). It plays when visitors click the course picture. Empty plays the free preview lesson instead.</p>
           </div>
           <div>
             <Input label="Course label (optional)" maxLength={24} placeholder="Premium, Standard, Basic…" value={form.tierLabel} onChange={(e) => setForm({ ...form, tierLabel: e.target.value })} />

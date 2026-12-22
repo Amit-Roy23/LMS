@@ -44,8 +44,18 @@ function Catalogue() {
   const unavailable = catalog !== null && catalog.length === 0 && catalogFailed();
   const [retrying, setRetrying] = useState(false);
   // "Try a Live Demo" opens ?price=free: the free courses act as the demo courses
-  const freeOnly = params.get('price') === 'free';
-  const courses = useMemo(() => (catalog && freeOnly ? catalog.filter((c) => !c.price) : catalog), [catalog, freeOnly]);
+  // Price filter (client): All / Free / Paid. "Try a Live Demo" opens it on Free. Free courses always come
+  // first, so a visitor finds them without looking through the whole list.
+  const priceParam = params.get('price');
+  const price = priceParam === 'free' || priceParam === 'paid' ? priceParam : '';
+  const freeOnly = price === 'free';
+  const courses = useMemo(() => {
+    if (!catalog) return catalog;
+    const list = price === 'free' ? catalog.filter((c) => !c.price) : price === 'paid' ? catalog.filter((c) => !!c.price) : catalog;
+    return [...list.filter((c) => !c.price), ...list.filter((c) => !!c.price)];
+  }, [catalog, price]);
+  const freeTotal = (catalog || []).filter((c) => !c.price).length;
+  const paidTotal = (catalog || []).length - freeTotal;
   // Same category order as everywhere else (taken from the whole catalogue), counts for what is shown
   const categories = useMemo(() => {
     const counts = new Map(categoriesOf(courses || []).map((c) => [c.name, c.count]));
@@ -116,7 +126,7 @@ function Catalogue() {
   const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const current = Math.min(page, pages);
   const visible = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
-  const hasFilters = !!(q || params.get('level') || params.get('category') || ticked.length || freeOnly);
+  const hasFilters = !!(q || params.get('level') || params.get('category') || ticked.length || price);
   const levelLabel: string = LEVELS.find(([v]) => v === level)?.[1] || '';
   const otherLevels = tabs.filter(([v]) => v !== level && levelCounts[v] > 0);
 
@@ -259,7 +269,7 @@ function Catalogue() {
                   <p className="text-sm text-slate-400" aria-live="polite">
                     {courses ? (
                       <>
-                        <b className="text-ink">{filtered.length}</b> {freeOnly ? 'free ' : ''}
+                        <b className="text-ink">{filtered.length}</b> {freeOnly ? 'free ' : price === 'paid' ? 'paid ' : ''}
                         {levelLabel ? `${levelLabel} ` : ''}{filtered.length === 1 ? 'course' : 'courses'}
                         {category ? (
                           <> in <b className="text-ink">{category}</b></>
@@ -285,6 +295,20 @@ function Catalogue() {
                       </button>
                     )}
                   </p>
+                  <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                  <label className="flex items-center gap-1.5 text-xs font-button font-semibold text-slate-400">
+                    <span className="sr-only sm:not-sr-only">Price</span>
+                    <select
+                      value={price}
+                      onChange={(e) => update({ price: e.target.value || null })}
+                      aria-label="Price"
+                      className={`h-8 rounded-md border px-2 text-xs font-button font-semibold focus:outline-none focus:ring-2 focus:ring-adblue/30 ${price ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 bg-white text-ink'}`}
+                    >
+                      <option value="">All courses{catalog ? ` (${catalog.length})` : ''}</option>
+                      <option value="free">Free courses{catalog ? ` (${freeTotal})` : ''}</option>
+                      <option value="paid">Paid courses{catalog ? ` (${paidTotal})` : ''}</option>
+                    </select>
+                  </label>
                   <div className="flex items-center gap-1 overflow-x-auto" role="tablist" aria-label="Level">
                     {tabs.map(([value, label]) => (
                       <button
@@ -298,6 +322,7 @@ function Catalogue() {
                         {courses && <span className="ml-1 font-medium opacity-70">({levelCounts[value]})</span>}
                       </button>
                     ))}
+                  </div>
                   </div>
                 </div>
 

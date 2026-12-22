@@ -7,7 +7,7 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const staticPages = ['', '/courses', '/categories', '/events', '/instructors', '/subscribe', '/creatives', '/testimonials', '/about', '/career', '/ai', '/contact', '/terms', '/privacy', '/refund-policy'];
+  const staticPages = ['', '/courses', '/categories', '/events', '/instructors', '/subscribe', '/creatives', '/testimonials', '/about', '/career', '/ai', '/contact', '/terms', '/privacy', '/refund-policy', '/subscription-policy'];
   const [courses, instructors, { seo }, events] = await Promise.all([
     fetchPublic<any>('/courses?limit=100', 3600),
     fetchPublic<any[]>('/instructors', 3600),

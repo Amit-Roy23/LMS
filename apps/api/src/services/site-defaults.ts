@@ -86,12 +86,8 @@ Passwords are stored encrypted, connections use HTTPS, sign-ins from new devices
 - After the first live class, you can move to a later batch once at no cost instead of a refund.
 - If the academy cancels or reschedules a batch and the new date does not suit you, you get a full refund.
 
-## Subscription plans (Learner, Innovator, Master)
-- **Learner** gives access to any 4 learning categories, **Innovator** to any 10, and **Master** to every category. You choose the categories when you subscribe; admissions confirms them before activation.
-- A plan is valid for **12 or 24 months** from activation, as chosen at checkout. Courses added later to your chosen categories are included at no extra cost while the plan is active.
-- Within the first **7 days** you can change your categories once, or move up to a higher plan by paying the difference.
-- Full refund if you cancel within **7 days of activation** and have watched **less than 20%** of the included content. After that, the plan runs until its end date and is not refunded part-way.
-- Plans do not renew automatically. Access ends on the end date unless you renew; your certificates and progress stay on your account.
+## Subscription plans
+Subscriptions follow our [Subscription Policy](/subscription-policy).
 
 ## How to request a refund
 - Send your request through the [contact page](/contact) with your registered mobile number and invoice number.
@@ -100,6 +96,39 @@ Passwords are stored encrypted, connections use HTTPS, sign-ins from new devices
 
 ## Failed or duplicate payments
 If money was deducted but your enrolment did not complete, it is confirmed automatically or refunded in full, usually within 5–7 working days. Contact us with the payment reference if it takes longer.`,
+  },
+  'subscription-policy': {
+    title: 'Subscription Policy',
+    content: `A subscription gives you every course of one level band in **one category you choose**, for 12 or 24 months.
+
+## What each plan includes
+- **Learner**: all **Beginner** courses in your chosen category.
+- **Innovator**: all **Beginner and Intermediate** courses in your chosen category.
+- **Master**: all **Beginner, Intermediate and Advanced** courses in your chosen category.
+- Courses added later to your category at these levels are included at no extra cost while the plan is active.
+- A course you buy on its own stays yours for its access period, whether or not you also subscribe.
+
+## Choosing your category
+- You choose one category on the [subscription page](/subscribe). Our admissions team confirms it before activation.
+- Want more than one category? Take a separate plan for each one.
+
+## Price and validity
+- The price is shown for 12 months and for 24 months. Some categories can have their own price; the subscription page always shows the price for the category you choose.
+- The plan is valid for **12 or 24 months from activation**, as chosen when you subscribe.
+- Plans do not renew automatically. Access ends on the end date unless you renew; your certificates and progress stay on your account.
+
+## Changes and upgrades
+- Within the first **7 days** you can change your category once.
+- You can move up to a higher plan (Learner to Innovator, or Innovator to Master) at any time by paying the difference for the time left.
+
+## Cancellation and refund
+- Full refund if you cancel within **7 days of activation** and have watched **less than 20%** of the included content.
+- After that, the plan runs until its end date and is not refunded part-way.
+- Send a cancellation request through the [contact page](/contact) with your registered mobile number. Approved refunds go back to the original payment method through Razorpay within 5–7 working days.
+
+## Fair use
+- A subscription is for one learner. Videos are watermarked and can be watched on one phone and one computer.
+- Sharing your account or recording lessons ends the subscription without a refund.`,
   },
   contact: {
     title: 'Talk to an advisor',

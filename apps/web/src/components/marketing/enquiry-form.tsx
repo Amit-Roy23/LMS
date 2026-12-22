@@ -49,6 +49,10 @@ export function EnquiryForm({ courseId, courseTitle, source, compact, initialMes
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // The short form's question is optional: no question means "please call me"; a very short one is kept with it.
+    const fallback = courseTitle ? `Please call me about ${courseTitle}.` : 'Please call me back.';
+    const typed = form.message.trim();
+    const message = typed.length >= 5 ? typed : typed ? `${fallback} ${typed}` : fallback;
     setBusy(true);
     setError(null);
     try {
@@ -57,7 +61,7 @@ export function EnquiryForm({ courseId, courseTitle, source, compact, initialMes
         body: JSON.stringify({
           ...form,
           courseId: form.courseId || undefined,
-          message: form.message || (courseTitle ? `Please call me about ${courseTitle}.` : 'Please call me back.'),
+          message,
           source,
           campaign: campaign || undefined,
           utm: readUtm(),
@@ -100,12 +104,15 @@ export function EnquiryForm({ courseId, courseTitle, source, compact, initialMes
           </select>
         </div>
       )}
-      {!compact && (
-        <Textarea label="Your question" placeholder="Batch timings, fees, EMI, career support…" rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required minLength={5} />
+      {compact ? (
+        // Client (video 6): "Ask an advisor" needs a place to write the question
+        <Textarea label="Your question (optional)" placeholder="Batch timings, fees, EMI, career support…" rows={3} maxLength={1000} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+      ) : (
+        <Textarea label="Your question" placeholder="Batch timings, fees, EMI, career support…" rows={4} maxLength={1000} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} required minLength={5} />
       )}
       {error && <p className="text-sm font-medium text-rose-400" role="alert">{error}</p>}
       <Button type="submit" variant="primary" className="w-full" isLoading={busy}>
-        <Send className="w-4 h-4" /> {compact ? 'Request a call back' : 'Send enquiry'}
+        <Send className="w-4 h-4" /> {compact ? (form.message.trim() ? 'Send my question' : 'Request a call back') : 'Send enquiry'}
       </Button>
       <p className="text-xs text-slate-500">We use your details only to answer this enquiry.</p>
     </form>

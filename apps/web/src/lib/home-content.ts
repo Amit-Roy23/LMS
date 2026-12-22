@@ -1,3 +1,4 @@
+import type { PlanKey } from '@academy/shared';
 /**
  * Fixed text of the home page sections (from the client design).
  *
@@ -40,40 +41,39 @@ export const INSTRUCTOR_POINTS = [
   'Certificate of course completion',
 ];
 
+/**
+ * Subscription plans (client, video 6): each plan is for ONE category the learner chooses, and the
+ * plan sets the levels. Learner = Beginner, Innovator = Beginner + Intermediate, Master = Beginner,
+ * Intermediate and Advanced. Every course at those levels in that category is included, also the
+ * ones added later. Prices come from Console → Home page → Plan prices (see planPriceFor).
+ */
 export const PLANS = [
   {
+    key: 'learner' as PlanKey,
     name: 'Learner',
     tagline: 'Start Your Learning Journey',
-    /** How many learning categories the plan unlocks; null means every category. */
-    categories: 4 as number | null,
     /** Course levels the plan unlocks (ALL_LEVELS courses are in every plan); null means every level. */
     levels: ['BEGINNER'] as string[] | null,
-    annual: 4999,
-    twoYear: 8999,
     heading: 'Included features',
-    features: ['Any 4 learning categories', 'Beginner-level courses', 'Recorded video courses', 'Basic study materials', 'Basic progress tracking', 'Downloadable learning resources', 'Practice exercises & quizzes', 'Personal learning dashboard', 'Course completion certificates'],
+    features: ['One learning category of your choice', 'All Beginner-level courses', 'New Beginner courses as they are added', 'Recorded video courses', 'Basic study materials', 'Practice exercises & quizzes', 'Personal learning dashboard', 'Course completion certificates'],
     highlight: false,
   },
   {
+    key: 'innovator' as PlanKey,
     name: 'Innovator',
     tagline: 'Learn More. Practise More. Grow Faster.',
-    categories: 10 as number | null,
     levels: ['BEGINNER', 'INTERMEDIATE'] as string[] | null,
-    annual: 6999,
-    twoYear: 11999,
     heading: 'Everything in Learner +',
-    features: ['Any 10 learning categories', 'Beginner + Intermediate courses', 'Expanded course library', 'Complete study materials', 'Practical assignments & projects', 'Project submission & expert review', 'Live group classes', 'Selected workshops & webinars', 'Priority student support'],
+    features: ['One learning category of your choice', 'Beginner + Intermediate courses', 'New courses at both levels as they are added', 'Complete study materials', 'Practical assignments & projects', 'Project submission & expert review', 'Live group classes', 'Priority student support'],
     highlight: true,
   },
   {
+    key: 'master' as PlanKey,
     name: 'Master',
     tagline: 'Master Skills. Build Your Future.',
-    categories: null as number | null,
     levels: null as string[] | null,
-    annual: 11999,
-    twoYear: 13999,
     heading: 'Everything in Innovator +',
-    features: ['All learning categories', 'Beginner to Advanced courses', 'Complete eligible course library', 'All eligible new courses', 'Advanced project evaluation', 'Premium live classes & workshops', 'Personal 1:1 mentorship', 'Portfolio development', 'Career guidance'],
+    features: ['One learning category of your choice', 'Beginner, Intermediate & Advanced courses', 'Every new course in the category', 'Advanced project evaluation', 'Premium live classes & workshops', 'Personal 1:1 mentorship', 'Portfolio development', 'Career guidance'],
     highlight: false,
   },
 ];

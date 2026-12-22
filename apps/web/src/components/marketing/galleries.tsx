@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import type { HomeContent } from '@academy/shared';
 import { MediaModal } from '../common/media-modal';
-import { CreativeTile, TestimonialCard } from './home-page';
+import { CreativeTile, TestimonialCard, testimonialMedia } from './home-page';
 
 type Media = { title: string; videoUrl?: string; imageUrl?: string } | null;
 
@@ -13,7 +13,7 @@ export function CreativesGallery({ items }: { items: HomeContent['creatives'] })
   const [type, setType] = useState<'all' | 'image' | 'video' | 'link'>('all');
   const types = (['image', 'video', 'link'] as const).filter((t) => items.some((c) => c.type === t));
   const shown = type === 'all' ? items : items.filter((c) => c.type === type);
-  const label = { image: 'Images', video: 'Videos', link: 'Links' } as const;
+  const label = { image: 'Images', video: 'Videos', link: 'Websites' } as const;
   return (
     <>
       <MediaModal open={!!media} onClose={() => setMedia(null)} title={media?.title || ''} videoUrl={media?.videoUrl} imageUrl={media?.imageUrl} />
@@ -46,7 +46,7 @@ export function TestimonialsGrid({ items }: { items: HomeContent['testimonials']
     <>
       <MediaModal open={!!media} onClose={() => setMedia(null)} title={media?.title || ''} videoUrl={media?.videoUrl} />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {items.map((t, i) => <TestimonialCard key={t.id} t={t} blue={i % 3 === 1} onPlay={() => setMedia({ title: `${t.name}'s story`, videoUrl: t.videoUrl })} />)}
+        {items.map((t, i) => <TestimonialCard key={t.id} t={t} blue={i % 3 === 1} onPlay={() => setMedia(testimonialMedia(t))} />)}
       </div>
     </>
   );
