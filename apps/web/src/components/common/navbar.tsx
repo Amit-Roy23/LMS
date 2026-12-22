@@ -1,15 +1,14 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../providers/auth-provider';
 import { useToast } from '../../providers/toast-provider';
 import { Role } from '@academy/shared';
 import { Button } from '../ui/button';
 import { DEMO_ACCOUNTS, DemoAccountKey } from '../../lib/demo-accounts';
 import { useRouter } from 'next/navigation';
-import { useCatalog, categoriesOf } from '../../lib/catalog';
 import {
   Search,
   Award,
@@ -36,6 +35,19 @@ function NavIcon({ name, className = 'hidden xl:block xl:w-[clamp(16px,1.25vw,24
   return <img src={`/site/icons/${name}.png`} alt="" aria-hidden width={20} height={20} className={`${className} shrink-0 object-contain`} />;
 }
 
+/** The Categories menu holds only these two pages (client request). */
+const CATEGORY_MENU = [
+  { href: '/categories', label: 'All Categories' },
+  { href: '/subscribe', label: 'Subscription' },
+];
+
+/** Reports whether the URL has ?category=… (the courses page filtered to one category). */
+function CategoryParamWatcher({ onChange }: { onChange: (has: boolean) => void }) {
+  const has = !!useSearchParams()?.get('category');
+  useEffect(() => onChange(has), [has, onChange]);
+  return null;
+}
+
 const NAV_ITEM = 'relative inline-flex items-center gap-1.5 h-10 px-2 xl:px-[clamp(5px,0.52vw,10px)] rounded-md text-[12px] xl:text-[clamp(12px,0.885vw,17px)] whitespace-nowrap font-medium uppercase tracking-wide transition-colors';
 
 export function Navbar() {
@@ -53,8 +65,12 @@ export function Navbar() {
   const catRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
-  const catalog = useCatalog();
-  const categories = categoriesOf(catalog || []);
+  const [hasCategoryParam, setHasCategoryParam] = useState(false);
+  // "Categories" is the active tab on the category pages, the subscription pages and the courses
+  // page when it is showing one category; "Courses" is active on the rest of /courses.
+  const categoriesActive =
+    ['/categories', '/subscribe', '/subscription-policy'].some((p) => pathname.startsWith(p)) ||
+    (pathname === '/courses' && hasCategoryParam);
 
   const submitSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,7 +154,8 @@ export function Navbar() {
   };
 
   const navLink = ({ href, label, icon }: (typeof NAV_LINKS)[number]) => {
-    const active = href === '/' ? pathname === '/' : !href.includes('#') && pathname.startsWith(href);
+    const active =
+      href === '/' ? pathname === '/' : href === '/courses' ? pathname.startsWith('/courses') && !categoriesActive : pathname.startsWith(href);
     return (
       <Link key={href} href={href} className={`${NAV_ITEM} ${active ? 'text-adblue' : 'text-ink hover:text-adblue'}`}>
         <NavIcon name={icon} /> {label}
@@ -175,6 +192,9 @@ export function Navbar() {
     <nav
       className={`sticky top-0 z-40 w-full bg-white transition-shadow duration-300 border-b border-grey3/70 xl:border-b-[clamp(4px,0.365vw,7px)] xl:border-[#d2d2d2] ${scrolled ? 'shadow-card xl:[--nav-h:clamp(60px,3.96vw,76px)]' : 'xl:[--nav-h:clamp(72px,5.83vw,112px)]'}`}
     >
+      <Suspense fallback={null}>
+        <CategoryParamWatcher onChange={setHasCategoryParam} />
+      </Suspense>
       <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-[clamp(24px,4.17vw,80px)]">
         <div className={`flex items-center justify-between ${scrolled ? 'h-14' : 'h-16'} lg:h-[76px] xl:h-[var(--nav-h)] gap-4 transition-[height] duration-300`}>
           {/* Brand */}
@@ -193,30 +213,25 @@ export function Navbar() {
                 type="button"
                 onClick={() => setCatOpen((o) => !o)}
                 aria-expanded={catOpen}
-                className={`${NAV_ITEM} ${catOpen ? 'text-adblue' : 'text-ink hover:text-adblue'}`}
+                aria-haspopup="menu"
+                className={`${NAV_ITEM} ${catOpen || categoriesActive ? 'text-adblue' : 'text-ink hover:text-adblue'}`}
               >
                 <NavIcon name="category" /> Categories <ChevronDown className={`w-3.5 h-3.5 transition-transform ${catOpen ? 'rotate-180' : ''}`} />
+                {categoriesActive && <span className="absolute left-3 right-3 -bottom-[17px] xl:-bottom-[calc(var(--nav-h)/2_-_21px)] h-[3px] rounded-t bg-adblue" />}
               </button>
               {catOpen && (
-                <div className="absolute left-0 mt-2 w-72 rounded-xl border border-grey3 bg-white p-2 shadow-lift z-50 animate-scale-in origin-top-left">
-                  {categories.length === 0 ? (
-                    <p className="px-3 py-2 text-sm text-slate-500">Loading…</p>
-                  ) : (
-                    categories.map((c) => (
-                      <Link
-                        key={c.name}
-                        href={`/courses?category=${encodeURIComponent(c.name)}`}
-                        onClick={() => setCatOpen(false)}
-                        className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-ink hover:bg-grey2 hover:text-adblue"
-                      >
-                        {c.name}
-                        <span className="text-xs text-slate-500">{c.count}</span>
-                      </Link>
-                    ))
-                  )}
-                  <Link href="/categories" onClick={() => setCatOpen(false)} className="mt-1 block rounded-lg px-3 py-2 text-sm font-bold text-adblue hover:bg-grey2">
-                    All categories →
-                  </Link>
+                <div role="menu" className="absolute left-0 mt-2 w-52 rounded-xl border border-grey3 bg-white p-2 shadow-lift z-50 animate-scale-in origin-top-left">
+                  {CATEGORY_MENU.map((m) => (
+                    <Link
+                      key={m.href}
+                      role="menuitem"
+                      href={m.href}
+                      onClick={() => setCatOpen(false)}
+                      className={`block rounded-lg px-3 py-2 text-sm font-semibold hover:bg-grey2 hover:text-adblue ${pathname.startsWith(m.href) ? 'text-adblue' : 'text-ink'}`}
+                    >
+                      {m.label}
+                    </Link>
+                  ))}
                 </div>
               )}
             </div>
@@ -323,28 +338,23 @@ export function Navbar() {
               ))}
             </div>
 
-            {categories.length > 0 && (
-              <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                  <NavIcon name="category" className="w-4 h-4" /> Categories
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {categories.map((c) => (
-                    <Link
-                      key={c.name}
-                      href={`/courses?category=${encodeURIComponent(c.name)}`}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="rounded-full border border-grey3 px-3 py-1.5 text-xs font-semibold text-ink active:bg-indigo-50"
-                    >
-                      {c.name}
-                    </Link>
-                  ))}
-                  <Link href="/categories" onClick={() => setMobileMenuOpen(false)} className="rounded-full border border-adblue px-3 py-1.5 text-xs font-bold text-adblue active:bg-indigo-50">
-                    All categories →
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <NavIcon name="category" className="w-4 h-4" /> Categories
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {CATEGORY_MENU.map((m) => (
+                  <Link
+                    key={m.href}
+                    href={m.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="p-3 rounded-xl border border-[#e2e8f0] text-sm font-semibold text-ink active:bg-indigo-50"
+                  >
+                    {m.label}
                   </Link>
-                </div>
+                ))}
               </div>
-            )}
+            </div>
 
             {user ? (
               <div className="grid gap-2">

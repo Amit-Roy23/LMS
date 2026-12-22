@@ -67,7 +67,7 @@ export function Footer() {
   const categories = categoriesOf(useCatalog() || []);
   const programs: FooterLink[] = [
     { href: '/courses', label: 'All Courses' },
-    { href: '/courses', label: 'All Categories' },
+    { href: '/categories', label: 'All Categories' },
     ...categories.map((c) => ({ href: `/courses?category=${encodeURIComponent(c.name)}`, label: c.name })),
   ];
 

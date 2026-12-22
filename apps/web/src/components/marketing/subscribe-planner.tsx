@@ -145,13 +145,13 @@ export function SubscribePlanner() {
                   </ul>
                 </div>
                 {/* Client: validity and price sit at the bottom, level with the end of the feature list */}
-                <div className="md:w-60 2xl:w-72 flex flex-col justify-end gap-5 md:pb-1">
+                <div className="md:w-64 2xl:w-72 flex flex-col justify-end gap-5 md:pb-1">
                   <div className="flex gap-5" role="radiogroup" aria-label="Validity">
                     {([12, 24] as const).map((m) => (
                       <label key={m} className="flex items-center gap-2 cursor-pointer">
                         <input type="radio" name="validity" checked={months === m} onChange={() => setMonths(m)} className="w-5 h-5 accent-[#DC290C]" />
                         <span className="leading-tight">
-                          <span className="block font-bold 2xl:text-[19px]">{m} Months</span>
+                          <span className="block font-bold whitespace-nowrap 2xl:text-[19px]">{m} Months</span>
                           <span className="block text-[11px] text-white/80">Validity</span>
                         </span>
                       </label>
