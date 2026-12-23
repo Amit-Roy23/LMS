@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { videoKind } from '../home-content';
 import {
   Role,
   DeliveryMode,
@@ -106,6 +107,10 @@ export const courseSettingsSchema = z.object({
   listPrice: z.number().min(0).nullable().optional(),
   /** Label in the course page's first stat tile, e.g. Premium, Standard, Basic. Empty uses Premium/Free. */
   tierLabel: z.string().trim().max(24).optional(),
+  /** Short promo video (YouTube, Vimeo or .mp4) where the instructor introduces the course; opens from the course picture. */
+  promoVideoUrl: z
+    .union([z.literal(''), z.string().trim().max(400).refine((v) => videoKind(v) !== null, 'Promo video: use a YouTube or Vimeo link, or an .mp4 address')])
+    .optional(),
 });
 
 /** Bullet lists on the course page ("What you'll learn" etc.): blank lines dropped, up to 20 points. */

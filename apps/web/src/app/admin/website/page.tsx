@@ -14,7 +14,7 @@ import { Markdown, PROSE } from '../../../components/legal/markdown';
 import { formatDateTime } from '../../../lib/utils';
 import { FileText, ExternalLink, History, RotateCcw, Eye, Pencil, Phone, MessageCircle, Save } from 'lucide-react';
 
-const PAGE_PATH: Record<string, string> = { terms: '/terms', privacy: '/privacy', 'refund-policy': '/refund-policy', contact: '/contact' };
+const PAGE_PATH: Record<string, string> = { terms: '/terms', privacy: '/privacy', 'refund-policy': '/refund-policy', 'subscription-policy': '/subscription-policy', contact: '/contact' };
 
 interface PageSummary { slug: string; title: string; updatedAt: string | null; versions: number }
 interface Version { id: string; title: string; content: string; createdAt: string; author: string }

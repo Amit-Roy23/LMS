@@ -270,8 +270,10 @@ Guides:
 1. **Seed the production database once** from your machine:
    `DATABASE_URL=... DIRECT_URL=... npm run db:push && DATABASE_URL=... DIRECT_URL=... npm run db:seed`
 2. **Use a pooled connection string** for `DATABASE_URL` on the `api` service (Neon "pooled", Supabase
-   pooler on port 6543 with `?pgbouncer=true&connection_limit=5`) and the direct one for `DIRECT_URL`.
-   Serverless functions open many short-lived connections; pooling avoids slow connection set-up.
+   pooler on port 6543 with `?pgbouncer=true&connection_limit=1`) and the direct one for `DIRECT_URL`.
+   Serverless functions open many short-lived connections; pooling avoids slow connection set-up. With the
+   session pooler (port 5432) the connection limit fills up and the site shows no courses until it frees.
+   `/api/v1/health` names the reason when the database cannot be used.
 3. **Put the functions in the same region as the database** (Vercel → Project → Settings → Functions →
    Region). A cross-region round trip adds 100–250 ms to *every* query and is the most common cause of a
    slow deployment.

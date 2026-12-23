@@ -25,7 +25,8 @@ function stripAnswerKeys<T>(course: T): T {
 }
 
 // Edge cache for public, non-personalised responses (served stale while refreshing)
-const PUBLIC_CACHE = 'public, max-age=0, s-maxage=60, stale-while-revalidate=600';
+// Fresh for a minute; if the database is slow or down, Vercel keeps serving the last good copy for up to a day
+const PUBLIC_CACHE = 'public, max-age=0, s-maxage=60, stale-while-revalidate=86400, stale-if-error=86400';
 
 export class CourseController {
   async listPublicCourses(req: Request, res: Response, next: NextFunction) {

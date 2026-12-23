@@ -7,6 +7,7 @@ const POLICIES = [
   { href: '/terms', label: 'Terms & Conditions' },
   { href: '/privacy', label: 'Privacy Policy' },
   { href: '/refund-policy', label: 'Refund & Cancellation' },
+  { href: '/subscription-policy', label: 'Subscription Policy' },
   { href: '/contact', label: 'Contact us' },
 ];
 

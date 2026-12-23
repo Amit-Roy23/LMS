@@ -2,7 +2,8 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Role, DEFAULT_HOME_CONTENT, videoKind, type HomeContent } from '@academy/shared';
+import { Role, DEFAULT_HOME_CONTENT, DEFAULT_PLAN_PRICES, PLAN_KEYS, videoKind, type HomeContent, type PlanKey } from '@academy/shared';
+import { useCatalog, categoriesOf } from '../../../lib/catalog';
 import { apiClient, authHeaders, getApiBase } from '../../../lib/api';
 import { useAuth } from '../../../providers/auth-provider';
 import { useToast } from '../../../providers/toast-provider';
@@ -12,7 +13,7 @@ import { Badge } from '../../../components/ui/badge';
 import { Input, Textarea } from '../../../components/ui/input';
 import { ExternalLink, Upload, Trash2, Plus, ArrowUp, ArrowDown, Save, RotateCcw, Image as ImageIcon, Loader2, Eye, EyeOff, AlertCircle } from 'lucide-react';
 
-type Tab = 'photos' | 'offer' | 'partners' | 'testimonials' | 'creatives' | 'numbers';
+type Tab = 'photos' | 'offer' | 'partners' | 'testimonials' | 'creatives' | 'numbers' | 'plans';
 const TABS: [Tab, string][] = [
   ['photos', 'Photos & video'],
   ['offer', 'Offer of the month'],
@@ -20,7 +21,12 @@ const TABS: [Tab, string][] = [
   ['testimonials', 'Testimonials'],
   ['creatives', 'Student creatives'],
   ['numbers', 'Headline numbers'],
+  ['plans', 'Plan prices'],
 ];
+
+const PLAN_LABEL: Record<PlanKey, string> = { learner: 'Learner (Beginner)', innovator: 'Innovator (Beginner + Intermediate)', master: 'Master (all levels)' };
+/** Whole rupees from a number field; empty counts as 0. */
+const toRupees = (v: string) => Math.max(0, Math.min(10_000_000, Math.round(Number(v.replace(/[^\d.]/g, '')) || 0)));
 
 const newId = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
@@ -129,6 +135,8 @@ export default function HomePageManager() {
   const [tab, setTab] = useState<Tab>('photos');
   const [busy, setBusy] = useState(false);
   const isMainAdmin = user?.role === Role.ADMIN;
+  const catalog = useCatalog();
+  const categoryNames = useMemo(() => categoriesOf(catalog || []).map((x) => x.name), [catalog]);
 
   useEffect(() => {
     apiClient<HomeContent>('/admin/home-content')
@@ -168,7 +176,7 @@ export default function HomePageManager() {
   };
 
   const reset = async () => {
-    if (!window.confirm('Restore the original artwork and remove all saved home page changes (testimonials, creatives, logos and photos)?')) return;
+    if (!window.confirm('Restore the original artwork and remove all saved home page changes (testimonials, creatives, logos, photos and plan prices)?')) return;
     setBusy(true);
     try {
       const d = await apiClient<HomeContent>('/admin/home-content', { method: 'DELETE' });
@@ -190,7 +198,7 @@ export default function HomePageManager() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-ink">Home page</h1>
-          <p className="text-sm text-slate-400">Photos, the hero video, the offer of the month, institute logos, testimonials, student creatives and headline numbers.</p>
+          <p className="text-sm text-slate-400">Photos, the hero video, the offer of the month, institute logos, testimonials, student creatives, headline numbers and plan prices.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/" target="_blank" className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#e2e8f0] text-xs font-semibold text-ink hover:bg-cream-100">
@@ -369,13 +377,16 @@ export default function HomePageManager() {
                       <select value={x.type} onChange={(e) => upd({ type: e.target.value as any })} className="mt-1.5 w-full h-10 rounded-lg border border-[#e2e8f0] bg-white px-3 text-sm">
                         <option value="image">Picture (enlarges)</option>
                         <option value="video">Video (plays in a pop-up)</option>
-                        <option value="link">Link (new tab)</option>
+                        <option value="link">Website or link (opens in a new tab)</option>
                       </select>
                     </label>
                     {x.type === 'video' ? (
                       <VideoField label="Video link" value={x.url} onChange={(v) => upd({ url: v })} hint="YouTube, Vimeo or .mp4." />
                     ) : x.type === 'link' ? (
-                      <Input label="Link" value={x.url} placeholder="https://www.behance.net/…" onChange={(e) => upd({ url: e.target.value.trim() })} />
+                      <div>
+                        <Input label="Website address" value={x.url} placeholder="https://www.student-project.com" onChange={(e) => upd({ url: e.target.value.trim() })} />
+                        <p className="mt-1 text-xs text-slate-500">For a website or app project: use a screenshot as the image. Clicking it opens the live site in a new tab.</p>
+                      </div>
                     ) : (
                       <p className="self-end pb-2 text-xs text-slate-500 flex items-center gap-1.5"><Eye className="w-4 h-4" /> Visitors see the image enlarged.</p>
                     )}
@@ -389,6 +400,76 @@ export default function HomePageManager() {
           </Button>
         </div>
       )}
+
+      {tab === 'plans' && (() => {
+        const plans = c.plans || DEFAULT_PLAN_PRICES;
+        const setPlans = (next: Partial<HomeContent['plans']>) => set('plans', { ...plans, ...next });
+        const unused = categoryNames.filter((n) => !plans.byCategory.some((r) => r.category.toLowerCase() === n.toLowerCase()));
+        const priceInput = (label: string, value: number, onChange: (n: number) => void, placeholder?: string) => (
+          <Input label={label} inputMode="numeric" value={value ? String(value) : ''} placeholder={placeholder} onChange={(e) => onChange(toRupees(e.target.value))} />
+        );
+        return (
+          <div className="space-y-5 max-w-4xl">
+            <Card className="p-6 space-y-5">
+              <div>
+                <h2 className="font-bold text-ink">Standard prices</h2>
+                <p className="text-sm text-slate-400">
+                  Each plan is for one category the learner chooses. Learner includes the Beginner courses of that category, Innovator Beginner + Intermediate, and Master every level, including courses added later. These prices apply to every category unless a category has its own price below.
+                </p>
+              </div>
+              {PLAN_KEYS.map((k) => (
+                <div key={k} className="grid grid-cols-1 sm:grid-cols-[220px_1fr_1fr] gap-3 items-end">
+                  <p className="text-sm font-semibold text-ink pb-2.5">{PLAN_LABEL[k]}</p>
+                  {priceInput('12 months (₹)', plans[k].annual, (n) => setPlans({ [k]: { ...plans[k], annual: n } } as any))}
+                  {priceInput('24 months (₹)', plans[k].twoYear, (n) => setPlans({ [k]: { ...plans[k], twoYear: n } } as any))}
+                </div>
+              ))}
+            </Card>
+
+            <Card className="p-6 space-y-4">
+              <div>
+                <h2 className="font-bold text-ink">Category prices (optional)</h2>
+                <p className="text-sm text-slate-400">Give a category its own price, for example when it has many more videos. Leave a box empty to use the standard price.</p>
+              </div>
+              {plans.byCategory.length === 0 && <p className="text-sm text-slate-500">Every category uses the standard prices.</p>}
+              {plans.byCategory.map((row, i) => {
+                const upd = (v: Partial<typeof row>) => setPlans({ byCategory: plans.byCategory.map((r, j) => (j === i ? { ...r, ...v } : r)) });
+                return (
+                  <div key={i} className="rounded-xl border border-[#e2e8f0] p-4 space-y-3">
+                    <div className="flex items-end justify-between gap-3">
+                      <label className="block flex-1 max-w-xs">
+                        <span className="block text-sm font-medium text-ink">Category</span>
+                        <select value={row.category} onChange={(e) => upd({ category: e.target.value })} className="mt-1.5 w-full h-10 rounded-lg border border-[#e2e8f0] bg-white px-3 text-sm">
+                          {[row.category, ...unused].filter((n, j, a) => n && a.indexOf(n) === j).map((n) => <option key={n} value={n}>{n}</option>)}
+                        </select>
+                      </label>
+                      <Button type="button" variant="ghost" size="sm" aria-label="Remove this category price" onClick={() => setPlans({ byCategory: plans.byCategory.filter((_, j) => j !== i) })}>
+                        <Trash2 className="w-4 h-4 text-rose-500" />
+                      </Button>
+                    </div>
+                    {PLAN_KEYS.map((k) => (
+                      <div key={k} className="grid grid-cols-1 sm:grid-cols-[220px_1fr_1fr] gap-3 items-end">
+                        <p className="text-sm text-ink pb-2.5">{PLAN_LABEL[k]}</p>
+                        {priceInput('12 months (₹)', row[k].annual, (n) => upd({ [k]: { ...row[k], annual: n } } as any), `Standard ${plans[k].annual}`)}
+                        {priceInput('24 months (₹)', row[k].twoYear, (n) => upd({ [k]: { ...row[k], twoYear: n } } as any), `Standard ${plans[k].twoYear}`)}
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+              <Button
+                type="button"
+                variant="outline"
+                disabled={unused.length === 0}
+                onClick={() => setPlans({ byCategory: [...plans.byCategory, { category: unused[0], learner: { annual: 0, twoYear: 0 }, innovator: { annual: 0, twoYear: 0 }, master: { annual: 0, twoYear: 0 } }] })}
+              >
+                <Plus className="w-4 h-4" /> Add a category price
+              </Button>
+              {catalog !== null && categoryNames.length === 0 && <p className="text-xs text-slate-500">Categories appear here once courses are published.</p>}
+            </Card>
+          </div>
+        );
+      })()}
 
       {tab === 'numbers' && (
         <Card className="p-6 space-y-5 max-w-3xl">

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import type { HomeContent } from '@academy/shared';
+import { planPriceFor, type HomeContent } from '@academy/shared';
 import { Navbar } from '../common/navbar';
 import { Footer } from '../common/footer';
 import { MediaModal } from '../common/media-modal';
@@ -227,7 +227,9 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
         <div className={`${CARD} grid grid-cols-3 lg:grid-cols-6 gap-y-4 lg:divide-x divide-white/25 py-8 lg:pt-10 lg:pb-12 2xl:pt-11 2xl:pb-[52px]`}>
           {stats.map((s) => (
             <div key={s.label} className="px-2 py-2 text-center">
-              <p className="font-display font-extrabold text-[34px] sm:text-[48px] xl:text-[64px] 2xl:text-[86px] leading-[0.85] tracking-[-0.02em]">{statsReady ? s.value : '—'}</p>
+              <p className="font-display font-extrabold text-[34px] sm:text-[48px] xl:text-[64px] 2xl:text-[86px] leading-[0.85] tracking-[-0.02em]">
+                {statsReady ? s.value : <span className="inline-block h-[0.8em] w-[1.6em] rounded-md bg-white/25 animate-pulse align-middle" aria-label="Loading" />}
+              </p>
               <p className="mt-2 2xl:mt-1 text-xs sm:text-[14px] xl:text-[17px] 2xl:text-[21px] leading-tight text-white max-w-[11rem] mx-auto">{s.label}</p>
             </div>
           ))}
@@ -237,7 +239,15 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       {/* ───────── Popular programs (white card over red/blue band) ───────── */}
       <section id="programs" className="relative">
         <div className="absolute inset-x-0 top-0 h-16 lg:h-40 2xl:h-[225px] bg-adred" aria-hidden />
-        <div className="absolute inset-x-0 bottom-0 h-16 lg:h-40 2xl:h-[190px] bg-adblue" aria-hidden />
+        {/* Blue band behind the bottom of the card, about 80–90px as in the template (client: it was ~190px of plain blue).
+            The categories picture continues into it, so the band and the section below read as one background. */}
+        <div className="absolute inset-x-0 bottom-0 h-10 lg:h-20 2xl:h-[88px] bg-adblue overflow-hidden" aria-hidden>
+          {content.categories.background && (
+            // Same picture, same scale and place as in the categories section (its top is 4vw above that section)
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={content.categories.background} alt="" loading="lazy" className="hidden md:block absolute inset-x-0 top-[calc(100%-4vw)] w-full h-auto max-w-none" />
+          )}
+        </div>
         <div className={`${CARD} relative`}>
           <div className="rounded-xl bg-white shadow-lift px-4 sm:px-10 2xl:px-20 py-10 sm:py-12 2xl:pt-[78px] 2xl:pb-16">
             <SectionHead
@@ -262,7 +272,8 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
         {content.categories.background && (
           // eslint-disable-next-line @next/next/no-img-element
           // Scales with the screen width so the model keeps her place: moved up by the empty sky above the
-          // "WOW" bubble (she sits just under the courses card) and faded out at the bottom into the blue.
+          // "WOW" bubble (she sits just under the courses card; client: "looks perfect"), and faded out at the
+          // bottom into the blue.
           <img src={content.categories.background} alt="" aria-hidden loading="lazy" className="hidden md:block absolute inset-x-0 -top-[4vw] w-full h-auto [mask-image:linear-gradient(to_bottom,#000_80%,transparent)]" />
         )}
         {/* The blue band stops part-way down the card, as in the design */}
@@ -287,7 +298,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
               light
               eyebrow="Course categories"
               blue={`${Math.max(categories.length, 1)}+ Skills. One Platform. One Subscription.`}
-              text="Pick a category to see its courses. One subscription covers learning across categories."
+              text="Pick a category to see its courses. A subscription covers every course of your level in the category you choose."
             />
             <CategoryPager categories={catalog === null ? null : categories} />
             <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -394,7 +405,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       <OfferBanner offer={content.offer} />
 
       {/* ───────── Learners experience (Console → Home page testimonials; student reviews as a fallback) ───────── */}
-      <Testimonials items={content.testimonials.filter((t) => t.showOnHome).slice(0, 5)} reviews={reviews} onPlay={(t) => setMedia({ title: `${t.name}'s story`, videoUrl: t.videoUrl })} total={content.testimonials.length} />
+      <Testimonials items={content.testimonials.filter((t) => t.showOnHome).slice(0, 5)} reviews={reviews} onPlay={(t) => setMedia(testimonialMedia(t))} total={content.testimonials.length} />
 
       {/* ───────── Expert instructors ───────── */}
       <section className="grid grid-cols-1 lg:grid-cols-[44%_56%] border-y border-grey3/60">
@@ -468,7 +479,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       <Showcase items={content.creatives.filter((c) => c.showOnHome).slice(0, 5)} onOpen={setMedia} />
 
       {/* ───────── Learning plans ───────── */}
-      <Plans />
+      <Plans content={content} />
 
       {/* ───────── Upcoming live classes ───────── */}
       <section id="live-classes" className="relative pt-16 lg:pt-20 2xl:pt-24 scroll-mt-20 border-t border-grey3/60">
@@ -761,6 +772,11 @@ function Testimonials({
   );
 }
 
+/** What a testimonial's YouTube button opens: the video story, or the photo with the learner's words until a video is added. */
+export function testimonialMedia(t: HomeContent['testimonials'][number]): Media {
+  return t.videoUrl ? { title: `${t.name}'s story`, videoUrl: t.videoUrl } : { title: `${t.name}: “${t.quote}”`, imageUrl: t.photo };
+}
+
 export function TestimonialCard({ t, blue, onPlay, wide = false }: { t: HomeContent['testimonials'][number]; blue: boolean; onPlay: () => void; wide?: boolean }) {
   const [first, ...rest] = t.name.split(' ');
   return (
@@ -787,13 +803,14 @@ export function TestimonialCard({ t, blue, onPlay, wide = false }: { t: HomeCont
           {rest[0]?.charAt(0)}
         </span>
       )}
-      {t.videoUrl && (
+      {/* Template: the YouTube button is on every card. With a video it plays the story; until one is added it opens the learner's photo and words. */}
+      {(t.videoUrl || t.photo) && (
         <button
           onClick={(e) => {
             e.stopPropagation();
             onPlay();
           }}
-          aria-label={`Watch ${t.name}'s story`}
+          aria-label={t.videoUrl ? `Watch ${t.name}'s story` : `Open ${t.name}'s story`}
           className="relative z-10 mt-auto self-start inline-flex w-11 h-8 2xl:w-[52px] 2xl:h-9 rounded-[10px] bg-[#ff0000] items-center justify-center shadow-md group-hover:scale-110 transition-transform"
         >
           <svg viewBox="0 0 24 24" className="w-4 h-4 2xl:w-5 2xl:h-5 fill-white" aria-hidden>
@@ -805,6 +822,7 @@ export function TestimonialCard({ t, blue, onPlay, wide = false }: { t: HomeCont
   );
 }
 
+// A website project shows the link mark (client asked for it) and opens the site in a new tab
 const CREATIVE_ICON = { image: ImageIcon, video: Play, link: Link2 } as const;
 
 /** Opens a creative: picture in the viewer, video in the player, links in a new tab. */
@@ -892,13 +910,14 @@ function PopularCarousel({ courses }: { courses: ReturnType<typeof useCatalog> }
     );
   }
   if (courses.length === 0) {
-    // No courses: the catalogue is empty, or the server could not be reached (see /api/v1/health/db)
+    // No courses: the catalogue is empty, or the server could not be reached and there is no earlier copy
+    // (see /api/v1/health). The list keeps retrying in the background and appears by itself.
     return (
       <div className="mt-8 rounded-lg border border-dashed border-grey3 bg-grey2 px-6 py-10 text-center">
         <BookOpen className="w-9 h-9 mx-auto text-adblue" strokeWidth={1.5} />
         <p className="mt-3 font-bold text-ink">{catalogFailed() ? 'Courses could not be loaded right now' : 'New courses are being added'}</p>
         <p className="mt-1 text-sm text-ink/70">
-          {catalogFailed() ? 'Please refresh the page in a moment.' : 'Check back soon, or talk to an advisor about the next batch.'}{' '}
+          {catalogFailed() ? 'A temporary connection problem. The page keeps trying again by itself.' : 'Check back soon, or talk to an advisor about the next batch.'}{' '}
           <Link href="/contact?topic=Upcoming%20courses" className="font-semibold text-adblue hover:underline">Talk to an advisor</Link>
         </p>
       </div>
@@ -980,7 +999,9 @@ function SwipeRow({ courses }: { courses: NonNullable<ReturnType<typeof useCatal
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
-export function Plans() {
+/** Plan cards. Each plan is for one category; prices come from Console → Home page → Plan prices. */
+export function Plans({ content: initial }: { content?: HomeContent }) {
+  const content = useHomeContent(initial);
   const [term, setTerm] = useState<Record<string, 'annual' | 'twoYear'>>({});
   return (
     <section id="plans" className="relative py-16 lg:py-20 2xl:py-24 scroll-mt-20 overflow-hidden border-t border-grey3/60">
@@ -992,8 +1013,12 @@ export function Plans() {
         <div className="mt-10 2xl:mt-14 grid grid-cols-1 md:grid-cols-3 gap-5 2xl:gap-7 max-w-5xl 2xl:max-w-[1240px] mx-auto">
           {PLANS.map((p) => {
             const t = term[p.name] || 'annual';
-            const price = t === 'annual' ? p.annual : p.twoYear;
-            const other = t === 'annual' ? p.twoYear : p.annual;
+            const std = planPriceFor(content.plans, p.key);
+            // A category can have its own price: then the card says "From" the lowest one.
+            const special = (content.plans?.byCategory || []).map((r) => r[p.key]?.[t] || 0).filter((n) => n > 0 && n !== std[t]);
+            const price = Math.min(std[t], ...special);
+            const from = special.length > 0;
+            const other = t === 'annual' ? std.twoYear : std.annual;
             return (
               <div key={p.name} className={`rounded-xl bg-white overflow-hidden shadow-lift flex flex-col ${p.highlight ? 'ring-2 ring-adblue md:-translate-y-2' : ''}`}>
                 <div className={`px-5 pt-4 text-center ${p.highlight ? 'bg-adblue text-white' : 'bg-grey3/70 text-ink'}`}>
@@ -1015,14 +1040,15 @@ export function Plans() {
                 </div>
                 <div className="px-5 pt-5 pb-6 2xl:px-8 2xl:pt-7 2xl:pb-8 flex-1 flex flex-col">
                   <p className="flex items-baseline gap-3">
+                    {from && <span className="text-sm 2xl:text-[17px] font-semibold text-slate-500">From</span>}
                     <span className={`font-display font-extrabold text-4xl 2xl:text-[52px] ${p.highlight ? 'text-adblue' : 'text-ink'}`}>{inr(price)}</span>
-                    <span className="font-display font-bold text-2xl 2xl:text-[32px] text-grey3 line-through decoration-2">{inr(other)}</span>
+                    {!from && <span className="font-display font-bold text-2xl 2xl:text-[32px] text-grey3 line-through decoration-2">{inr(other)}</span>}
                   </p>
-                  <p className="text-[11px] text-slate-500">{t === 'annual' ? 'per year' : 'for 24 months'}</p>
+                  <p className="text-[11px] 2xl:text-[13px] text-slate-500">{t === 'annual' ? 'per year' : 'for 24 months'}, for one category</p>
                   <p className="mt-4 text-sm 2xl:text-[18px] font-bold text-adblue">{p.heading}</p>
                   <ul className="mt-2 divide-y divide-grey3/70 text-[13px] 2xl:text-[16px] text-ink/75 flex-1">
-                    {p.features.map((f, fi) => (
-                      <li key={f} className={`flex items-center gap-2 py-2 2xl:py-3 ${p.name === 'Master' && fi > 1 ? 'text-ink/35' : ''}`}>
+                    {p.features.map((f) => (
+                      <li key={f} className="flex items-center gap-2 py-2 2xl:py-3">
                         <CheckCircle2 className="w-3.5 h-3.5 text-adblue shrink-0" /> {f}
                       </li>
                     ))}
@@ -1031,7 +1057,7 @@ export function Plans() {
                     href={`/subscribe?plan=${encodeURIComponent(p.name.toLowerCase())}&term=${t === 'annual' ? '12' : '24'}`}
                     className={`mt-5 inline-flex items-center justify-center gap-1.5 h-11 2xl:h-14 2xl:text-[18px] rounded-md font-button font-bold transition-colors ${p.highlight ? 'bg-adblue text-white hover:brightness-110' : 'border border-adblue text-adblue hover:bg-adblue hover:text-white'}`}
                   >
-                    {p.name === 'Master' && <Crown className="w-4 h-4" />} {p.name === 'Master' ? 'Unlock' : 'Choose'} {p.name}
+                    {p.name === 'Master' && <Crown className="w-4 h-4" />} Choose {p.name}
                   </Link>
                 </div>
               </div>
@@ -1039,7 +1065,7 @@ export function Plans() {
           })}
         </div>
         <p className="mt-4 max-w-5xl 2xl:max-w-[1240px] mx-auto text-right text-[11px] 2xl:text-[14px]">
-          <Link href="/refund-policy" className="text-adred hover:underline">*Subscription Policy</Link>
+          <Link href="/subscription-policy" className="text-adred hover:underline">*Subscription Policy</Link>
         </p>
       </div>
     </section>

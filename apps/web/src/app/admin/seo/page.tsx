@@ -15,7 +15,7 @@ interface Target { key: string; label: string; group: string; path: string }
 const MAIN_PAGES: [string, string][] = [
   ['/', 'Home'], ['/courses', 'All courses'], ['/events', 'Events'], ['/instructors', 'Instructors'], ['/subscribe', 'Subscribe'], ['/creatives', 'Student creatives'], ['/testimonials', 'Learner stories'], ['/about', 'About us'],
   ['/career', 'Career support'], ['/ai', 'AI & Labs'], ['/contact', 'Contact'],
-  ['/terms', 'Terms & Conditions'], ['/privacy', 'Privacy Policy'], ['/refund-policy', 'Refund & Cancellation'],
+  ['/terms', 'Terms & Conditions'], ['/privacy', 'Privacy Policy'], ['/refund-policy', 'Refund & Cancellation'], ['/subscription-policy', 'Subscription Policy'],
 ];
 
 const TRACKING: [string, string, string, string][] = [

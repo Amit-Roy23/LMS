@@ -41,6 +41,19 @@ const video = z
 const text = (max: number) => z.string().trim().max(max).default('');
 const id = z.string().trim().min(1).max(40);
 
+/** Rupees, whole numbers. In a category row, 0 means "same as the standard price". */
+const rupees = z.number().int('Use whole rupees').min(0).max(10_000_000);
+const planPrice = z.object({ annual: rupees, twoYear: rupees }).strict();
+export const PLAN_KEYS = ['learner', 'innovator', 'master'] as const;
+export type PlanKey = (typeof PLAN_KEYS)[number];
+/** Standard subscription prices (client, video 6): the same for every category unless a category row changes them. */
+export const DEFAULT_PLAN_PRICES = {
+  learner: { annual: 4999, twoYear: 8999 },
+  innovator: { annual: 6999, twoYear: 11999 },
+  master: { annual: 11999, twoYear: 13999 },
+  byCategory: [] as { category: string; learner: { annual: number; twoYear: number }; innovator: { annual: number; twoYear: number }; master: { annual: number; twoYear: number } }[],
+};
+
 export const homeContentSchema = z.object({
   hero: z
     .object({
@@ -137,7 +150,42 @@ export const homeContentSchema = z.object({
     )
     .max(200)
     .default([]),
+  /** Subscription prices (Console → Home page → Plan prices). A plan covers one category, so a category row can set its own price. */
+  plans: z
+    .object({
+      learner: planPrice,
+      innovator: planPrice,
+      master: planPrice,
+      byCategory: z
+        .array(z.object({ category: z.string().trim().min(1, 'Choose a category').max(80), learner: planPrice, innovator: planPrice, master: planPrice }).strict())
+        .max(60)
+        .default([]),
+    })
+    .strict()
+    .superRefine((p, ctx) => {
+      for (const k of PLAN_KEYS) {
+        if (!p[k].annual || !p[k].twoYear) ctx.addIssue({ code: 'custom', path: [k], message: 'Set both standard prices (12 and 24 months)' });
+      }
+      const seen = new Set<string>();
+      for (const row of p.byCategory) {
+        const key = row.category.toLowerCase();
+        if (seen.has(key)) ctx.addIssue({ code: 'custom', path: ['byCategory'], message: `"${row.category}" has two price rows; keep one` });
+        seen.add(key);
+      }
+    })
+    .default(DEFAULT_PLAN_PRICES),
 });
+
+/**
+ * Price of a plan for a category: the category's own price when the team set one (non-zero),
+ * otherwise the standard price.
+ */
+export function planPriceFor(plans: HomeContent['plans'] | undefined, plan: PlanKey, category?: string | null): { annual: number; twoYear: number } {
+  const p = plans || DEFAULT_PLAN_PRICES;
+  const std = p[plan] || DEFAULT_PLAN_PRICES[plan];
+  const row = category ? p.byCategory?.find((r) => r.category.toLowerCase() === category.toLowerCase()) : undefined;
+  return { annual: row?.[plan]?.annual || std.annual, twoYear: row?.[plan]?.twoYear || std.twoYear };
+}
 
 export type HomeContent = z.infer<typeof homeContentSchema>;
 
@@ -182,5 +230,6 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
     { id: 'c4', title: 'Butterfly concept art', student: '', image: '/site/showcase/project-5.webp', type: 'image', url: '', showOnHome: true },
     { id: 'c5', title: 'Golden hour landscape', student: '', image: '/site/showcase/project-4.webp', type: 'image', url: '', showOnHome: true },
   ],
+  plans: DEFAULT_PLAN_PRICES,
 };
 

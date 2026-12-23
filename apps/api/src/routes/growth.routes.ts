@@ -53,7 +53,7 @@ growthPublicRouter.post('/landing-pages/:slug/view', authRateLimiter, h(async (r
 
 /** Home page photos, offer artwork, partner logos, testimonials and creatives (Console → Home page). */
 growthPublicRouter.get('/home-content', h(async (req, res) => {
-  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=300');
+  res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=86400, stale-if-error=86400');
   return sendSuccess(res, await homeContentService.get());
 }));
 

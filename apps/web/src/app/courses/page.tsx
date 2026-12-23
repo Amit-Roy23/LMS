@@ -6,8 +6,8 @@ import { Navbar } from '../../components/common/navbar';
 import { Footer } from '../../components/common/footer';
 import { CourseCard, CourseCardSkeleton } from '../../components/course/course-card';
 import { OfferBanner, Plans } from '../../components/marketing/home-page';
-import { useCatalog, categoriesOf } from '../../lib/catalog';
-import { Search, SearchX, X, ChevronLeft, ChevronRight, ChevronDown, SlidersHorizontal } from 'lucide-react';
+import { useCatalog, categoriesOf, catalogFailed, retryCatalog } from '../../lib/catalog';
+import { Search, SearchX, X, ChevronLeft, ChevronRight, ChevronDown, SlidersHorizontal, RefreshCw } from 'lucide-react';
 
 // A category page has no "All levels": it starts at Beginner and shows one level at a time (client walkthrough).
 // The course gallery (/courses) keeps "All levels" first.
@@ -40,9 +40,22 @@ function Catalogue() {
   const pathname = usePathname() || '/courses';
   const params = useSearchParams() ?? new URLSearchParams();
   const catalog = useCatalog();
+  // The server could not be reached and there is no earlier copy to show: say so (it keeps retrying)
+  const unavailable = catalog !== null && catalog.length === 0 && catalogFailed();
+  const [retrying, setRetrying] = useState(false);
   // "Try a Live Demo" opens ?price=free: the free courses act as the demo courses
-  const freeOnly = params.get('price') === 'free';
-  const courses = useMemo(() => (catalog && freeOnly ? catalog.filter((c) => !c.price) : catalog), [catalog, freeOnly]);
+  // Price filter (client): All / Free / Paid. "Try a Live Demo" opens it on Free. Free courses always come
+  // first, so a visitor finds them without looking through the whole list.
+  const priceParam = params.get('price');
+  const price = priceParam === 'free' || priceParam === 'paid' ? priceParam : '';
+  const freeOnly = price === 'free';
+  const courses = useMemo(() => {
+    if (!catalog) return catalog;
+    const list = price === 'free' ? catalog.filter((c) => !c.price) : price === 'paid' ? catalog.filter((c) => !!c.price) : catalog;
+    return [...list.filter((c) => !c.price), ...list.filter((c) => !!c.price)];
+  }, [catalog, price]);
+  const freeTotal = (catalog || []).filter((c) => !c.price).length;
+  const paidTotal = (catalog || []).length - freeTotal;
   // Same category order as everywhere else (taken from the whole catalogue), counts for what is shown
   const categories = useMemo(() => {
     const counts = new Map(categoriesOf(courses || []).map((c) => [c.name, c.count]));
@@ -113,7 +126,7 @@ function Catalogue() {
   const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const current = Math.min(page, pages);
   const visible = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
-  const hasFilters = !!(q || params.get('level') || params.get('category') || ticked.length || freeOnly);
+  const hasFilters = !!(q || params.get('level') || params.get('category') || ticked.length || price);
   const levelLabel: string = LEVELS.find(([v]) => v === level)?.[1] || '';
   const otherLevels = tabs.filter(([v]) => v !== level && levelCounts[v] > 0);
 
@@ -197,7 +210,7 @@ function Catalogue() {
                         </label>
                       </li>
                     )}
-                    {(categories.length ? categories : Array.from({ length: 6 }, () => null)).map((c, i) =>
+                    {(categories.length || unavailable ? categories : Array.from({ length: 6 }, () => null)).map((c, i) =>
                       c ? (
                         <li key={c.name}>
                           <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${category === c.name ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
@@ -215,7 +228,7 @@ function Catalogue() {
                   </ul>
                 ) : (
                   <ul aria-label="Course categories" className={`mt-2 2xl:mt-3 space-y-1.5 2xl:space-y-2 ${showCats ? 'block' : 'hidden'} lg:block`}>
-                    {(categories.length ? categories : Array.from({ length: 6 }, () => null)).map((c, i) =>
+                    {(categories.length || unavailable ? categories : Array.from({ length: 6 }, () => null)).map((c, i) =>
                       c ? (
                         <li key={c.name}>
                           <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${ticked.includes(c.name) ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
@@ -234,11 +247,29 @@ function Catalogue() {
 
               {/* Results */}
               <div className="min-w-0">
+                {unavailable ? (
+                  <div className="rounded-xl border border-dashed border-grey3 py-16 px-4 text-center" role="status">
+                    <RefreshCw className={`w-10 h-10 text-adblue mx-auto ${retrying ? 'animate-spin' : ''}`} />
+                    <h2 className="mt-4 text-lg font-bold">Courses could not be loaded right now</h2>
+                    <p className="mt-1 text-sm text-slate-400">This is a temporary connection problem. The page keeps trying again by itself.</p>
+                    <button
+                      onClick={() => {
+                        setRetrying(true);
+                        retryCatalog().finally(() => setRetrying(false));
+                      }}
+                      disabled={retrying}
+                      className="mt-4 h-9 px-4 rounded-md bg-adblue text-white text-sm font-button font-semibold hover:brightness-110 disabled:opacity-60"
+                    >
+                      {retrying ? 'Trying again…' : 'Try again'}
+                    </button>
+                  </div>
+                ) : (
+                <>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <p className="text-sm text-slate-400" aria-live="polite">
                     {courses ? (
                       <>
-                        <b className="text-ink">{filtered.length}</b> {freeOnly ? 'free ' : ''}
+                        <b className="text-ink">{filtered.length}</b> {freeOnly ? 'free ' : price === 'paid' ? 'paid ' : ''}
                         {levelLabel ? `${levelLabel} ` : ''}{filtered.length === 1 ? 'course' : 'courses'}
                         {category ? (
                           <> in <b className="text-ink">{category}</b></>
@@ -264,6 +295,20 @@ function Catalogue() {
                       </button>
                     )}
                   </p>
+                  <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                  <label className="flex items-center gap-1.5 text-xs font-button font-semibold text-slate-400">
+                    <span className="sr-only sm:not-sr-only">Price</span>
+                    <select
+                      value={price}
+                      onChange={(e) => update({ price: e.target.value || null })}
+                      aria-label="Price"
+                      className={`h-8 rounded-md border px-2 text-xs font-button font-semibold focus:outline-none focus:ring-2 focus:ring-adblue/30 ${price ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 bg-white text-ink'}`}
+                    >
+                      <option value="">All courses{catalog ? ` (${catalog.length})` : ''}</option>
+                      <option value="free">Free courses{catalog ? ` (${freeTotal})` : ''}</option>
+                      <option value="paid">Paid courses{catalog ? ` (${paidTotal})` : ''}</option>
+                    </select>
+                  </label>
                   <div className="flex items-center gap-1 overflow-x-auto" role="tablist" aria-label="Level">
                     {tabs.map(([value, label]) => (
                       <button
@@ -277,6 +322,7 @@ function Catalogue() {
                         {courses && <span className="ml-1 font-medium opacity-70">({levelCounts[value]})</span>}
                       </button>
                     ))}
+                  </div>
                   </div>
                 </div>
 
@@ -341,6 +387,8 @@ function Catalogue() {
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </nav>
+                )}
+                </>
                 )}
               </div>
             </div>

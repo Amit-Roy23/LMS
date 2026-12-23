@@ -228,7 +228,7 @@ router.post('/inquiries', authRateLimiter, validateBody(createInquirySchema), ad
 // Public instructor profiles
 router.get('/instructors', async (req, res, next) => {
   try {
-    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
+    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=86400, stale-if-error=86400');
     res.json({ success: true, data: await instructorService.listPublic() });
   } catch (err) {
     next(err);
@@ -236,7 +236,7 @@ router.get('/instructors', async (req, res, next) => {
 });
 router.get('/instructors/:slug', async (req, res, next) => {
   try {
-    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
+    res.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=86400, stale-if-error=86400');
     res.json({ success: true, data: await instructorService.getPublic(String(req.params.slug)) });
   } catch (err) {
     next(err);
@@ -257,7 +257,9 @@ router.get('/files/:id', async (req, res, next) => {
     const { file, bytes } = await fileService.read(String(req.params.id));
     if (!file.isPublic) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'File not found' } });
     res.setHeader('Content-Type', file.mimetype);
-    res.setHeader('Cache-Control', 'public, max-age=86400, immutable');
+    // A file's address never changes (a new upload gets a new id), so Vercel's servers and browsers can
+    // keep it for a year: images keep showing even while the database is slow or unreachable.
+    res.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.end(bytes);
   } catch (err) {

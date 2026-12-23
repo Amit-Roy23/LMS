@@ -10,6 +10,7 @@ import { Footer } from '../../../components/common/footer';
 import { formatPrice, formatDurationShort, listPriceOf } from '../../../components/course/course-card';
 import { apiClient } from '../../../lib/api';
 import { ConnectBand } from '../../../components/common/connect-band';
+import { MediaModal } from '../../../components/common/media-modal';
 import {
   Award,
   BookOpen,
@@ -92,6 +93,7 @@ export default function CourseDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [preview, setPreview] = useState<{ title: string; videoUrl: string } | null>(null);
+  const [promoOpen, setPromoOpen] = useState(false);
   const [wantsLive, setWantsLive] = useState(false);
 
   useEffect(() => {
@@ -164,6 +166,7 @@ export default function CourseDetailPage() {
   const enrollHref = course.isEnrolled ? `/student/courses/${course.id}/learn` : `/checkout/${course.id}`;
   const livePrice = course.livePrice != null ? Number(course.livePrice) : null;
   const hasLive = !!course.hasLive && !!livePrice;
+  const promoUrl: string = String(course.settings?.promoVideoUrl || '').trim();
   const instructor = course.instructor;
   const profile = instructor?.instructorProfile;
   const instructorAvatar = profile?.avatar || instructor?.avatar;
@@ -193,37 +196,54 @@ export default function CourseDetailPage() {
     { icon: Clock3, value: duration || '—', label: 'Duration' },
   ];
 
+  const goToAsk = (e: React.MouseEvent) => {
+    const box = ['ask', 'ask-below'].map((x) => document.getElementById(x)).find((el) => el && el.offsetParent !== null);
+    if (!box) return;
+    e.preventDefault();
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    box.querySelector<HTMLInputElement>('input:not([type="hidden"]):not([tabindex="-1"])')?.focus({ preventScroll: true });
+  };
   const PurchaseCard = (
     <div className="rounded-lg bg-white border border-grey3 shadow-lift overflow-hidden">
       <button
         type="button"
-        disabled={!stats.previewLesson}
-        onClick={() => stats.previewLesson && setPreview({ title: stats.previewLesson.title, videoUrl: stats.previewLesson.videoUrl })}
+        disabled={!promoUrl && !stats.previewLesson}
+        onClick={() => (promoUrl ? setPromoOpen(true) : stats.previewLesson && setPreview({ title: stats.previewLesson.title, videoUrl: stats.previewLesson.videoUrl }))}
         className="group relative block w-full aspect-video 2xl:aspect-[410/235] bg-grey1 overflow-hidden disabled:cursor-default"
-        aria-label={stats.previewLesson ? 'Watch the free preview' : undefined}
+        aria-label={promoUrl ? 'Watch the course introduction' : stats.previewLesson ? 'Watch the free preview' : undefined}
       >
         {course.thumbnail && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={course.thumbnail} alt="" className="w-full h-full object-cover" />
         )}
-        {stats.previewLesson && (
+        {(promoUrl || stats.previewLesson) && (
           <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/25 group-hover:bg-black/35 transition-colors">
             <span className="w-14 h-14 rounded-full border-2 border-white bg-white/20 backdrop-blur flex items-center justify-center">
               <PlayCircle className="w-8 h-8 text-white" />
             </span>
-            <span className="text-xs font-semibold text-white drop-shadow">Preview this course</span>
+            <span className="text-xs font-semibold text-white drop-shadow">{promoUrl ? 'Watch the course introduction' : 'Preview this course'}</span>
           </span>
         )}
       </button>
       <div className="p-5 2xl:px-6 2xl:pb-7 space-y-3">
         <div>
-          <p className="text-[11px] 2xl:text-[14px] text-ink/70">Get the individual course at</p>
+          <p className="text-[11px] 2xl:text-[14px] text-ink/70">{listPriceOf(course) && course.price ? 'Offer price for the individual course' : 'Get the individual course at'}</p>
           <p className="flex items-baseline flex-wrap gap-x-2.5 leading-tight">
             <span className="font-display font-extrabold text-3xl 2xl:text-[34px] text-adred">{course.price ? formatPrice(course.price, course.currency) : 'FREE'}</span>
             {listPriceOf(course) && (
-              <s className="text-lg 2xl:text-[21px] font-semibold text-slate-400" aria-label={`usually ${formatPrice(listPriceOf(course), course.currency)}`}>{formatPrice(listPriceOf(course), course.currency)}</s>
+              <>
+                <s className="text-lg 2xl:text-[21px] font-semibold text-slate-400" aria-label={`actual price ${formatPrice(listPriceOf(course), course.currency)}`}>{formatPrice(listPriceOf(course), course.currency)}</s>
+                {course.price > 0 && (
+                  <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] 2xl:text-[13px] font-bold text-emerald-700">
+                    {Math.round((1 - course.price / (listPriceOf(course) as number)) * 100)}% off
+                  </span>
+                )}
+              </>
             )}
           </p>
+          {listPriceOf(course) && course.price > 0 && (
+            <p className="text-[11px] 2xl:text-[13px] text-slate-500">Actual price {formatPrice(listPriceOf(course), course.currency)}</p>
+          )}
           {course.price > 0 && <p className="text-[11px] 2xl:text-[13px] text-slate-500">One-time payment · GST included</p>}
         </div>
         {hasLive && !course.isEnrolled && (
@@ -238,7 +258,7 @@ export default function CourseDetailPage() {
         >
           {course.isEnrolled ? 'Continue learning' : wantsLive ? 'Book a live batch seat' : 'Enrol Now'}
         </Link>
-        <a href="#ask" className="flex items-center justify-center h-11 2xl:h-12 rounded-md border border-adblue text-adblue text-sm 2xl:text-[17px] font-button font-bold hover:bg-adblue hover:text-white transition-colors">
+        <a href="#ask" onClick={goToAsk} className="flex items-center justify-center h-11 2xl:h-12 rounded-md border border-adblue text-adblue text-sm 2xl:text-[17px] font-button font-bold hover:bg-adblue hover:text-white transition-colors">
           Ask an advisor
         </a>
         <div className="pt-2">
@@ -255,8 +275,10 @@ export default function CourseDetailPage() {
     </div>
   );
 
-  const AskCard = (
-    <div id="ask" className="rounded-lg bg-white border border-grey3 shadow-lift p-5 2xl:p-6 scroll-mt-24">
+  // Shown twice (beside the course on computers, below it on phones): each copy has its own id and
+  // "Ask an advisor" scrolls to the one on screen and puts the cursor in it.
+  const askCard = (id: string) => (
+    <div id={id} className="rounded-lg bg-white border border-grey3 shadow-lift p-5 2xl:p-6 scroll-mt-24">
       <p className="text-sm 2xl:text-[16px] font-bold text-ink">Questions about this course?</p>
       <p className="text-[11px] text-slate-500 mb-3">Leave your number and an advisor will call you.</p>
       <EnquiryForm courseId={course.id} courseTitle={course.title} source="COURSE_PAGE" compact />
@@ -304,7 +326,7 @@ export default function CourseDetailPage() {
         <aside className="lg:order-2 lg:-mt-[300px] 2xl:-mt-[236px] space-y-5 relative z-10 pt-6 lg:pt-0">
           <div className="lg:sticky lg:top-24 space-y-5">
             {PurchaseCard}
-            <div className="hidden lg:block">{AskCard}</div>
+            <div className="hidden lg:block">{askCard('ask')}</div>
           </div>
         </aside>
 
@@ -417,7 +439,7 @@ export default function CourseDetailPage() {
         <InfoAccordion title="Requirements" intro="What you need before you start. Everything else is taught in the course." points={course.requirements} />
         <InfoAccordion title="Who this course is for" intro="This course is a good fit if you are one of these learners." points={course.audience} />
         <InfoAccordion title="About this course" intro={course.description} defaultOpen={false} />
-        <div className="lg:hidden">{AskCard}</div>
+        <div className="lg:hidden">{askCard('ask-below')}</div>
       </section>
 
       {/* Instructor + reviews */}
@@ -475,6 +497,7 @@ export default function CourseDetailPage() {
       <Footer />
 
       {/* Preview modal */}
+      {promoUrl && <MediaModal open={promoOpen} onClose={() => setPromoOpen(false)} title={`${course.title}: introduction`} videoUrl={promoUrl} />}
       {preview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={preview.title}>
           <button className="absolute inset-0 bg-night-950/80 backdrop-blur-sm animate-fade-in" onClick={() => setPreview(null)} aria-label="Close preview" />

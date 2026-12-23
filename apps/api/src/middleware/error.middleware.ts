@@ -3,6 +3,7 @@ import { AppError } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
 import { sendError } from '../lib/utils.js';
 import { ZodError } from 'zod';
+import { describeDbError } from '../lib/db-diagnose.js';
 
 export function errorHandler(
   err: any,
@@ -54,11 +55,11 @@ export function errorHandler(
     /prepared statement|Can't reach database|connection pool|Authentication failed against database/i.test(String(err?.message || ''))
   ) {
     // Database down, unreachable, wrong credentials, or pool exhausted: say so instead of a generic 500
-    const ref = err?.code || err?.errorCode || err?.name || 'DB';
-    logger.error({ prismaCode: ref, errorMessage: err?.message, url: req.originalUrl }, 'Database unavailable');
+    const { reason, hint } = describeDbError(err);
+    logger.error({ prismaCode: err?.code || err?.errorCode || err?.name, reason, errorMessage: err?.message, url: req.originalUrl }, 'Database unavailable');
     return sendError(
       res,
-      `The database is not reachable right now (${ref}). Check that the Supabase project is running and that DATABASE_URL / DIRECT_URL on the server are correct, then try again.`,
+      `The database is not reachable right now (${reason}). ${hint}`,
       503,
       'DB_UNAVAILABLE'
     );

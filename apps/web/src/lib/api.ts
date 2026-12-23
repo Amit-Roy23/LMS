@@ -231,7 +231,24 @@ export async function openAuthenticatedFile(endpoint: string): Promise<void> {
 }
 
 /** Server-side fetch for public pages (SEO): cached, never throws, returns null on failure. */
+// Last good answer per address on this server: used when the API or database has a hiccup, so a page
+// keeps its real content instead of falling back to the built-in defaults.
+const lastGood = new Map<string, unknown>();
+
 export async function fetchPublic<T>(endpoint: string, revalidate = 60): Promise<T | null> {
+  const data = await fetchPublicOnce<T>(endpoint, revalidate);
+  if (data === NOT_FOUND) {
+    // Really gone (e.g. a deleted course): never show the old copy
+    lastGood.delete(endpoint);
+    return null;
+  }
+  if (data !== null) lastGood.set(endpoint, data);
+  return data !== null ? data : ((lastGood.get(endpoint) as T | undefined) ?? null);
+}
+
+const NOT_FOUND = Symbol('not-found');
+
+async function fetchPublicOnce<T>(endpoint: string, revalidate: number): Promise<T | null | typeof NOT_FOUND> {
   try {
     // Preview deployments stay behind Vercel's login wall: pass it with the project's automation bypass secret, when set
     const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
@@ -239,7 +256,8 @@ export async function fetchPublic<T>(endpoint: string, revalidate = 60): Promise
     const res = await fetch(`${getApiBase()}${endpoint}`, { headers, next: { revalidate } } as any);
     if (!res.ok) {
       // Visible in the Vercel function logs instead of failing silently
-      if (res.status !== 404) console.error(`[fetchPublic] ${endpoint}: HTTP ${res.status}`);
+      if (res.status === 404) return NOT_FOUND;
+      console.error(`[fetchPublic] ${endpoint}: HTTP ${res.status}`);
       return null;
     }
     const body = await res.json();

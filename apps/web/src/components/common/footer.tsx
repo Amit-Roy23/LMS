@@ -25,13 +25,14 @@ const STUDENTS: FooterLink[] = [
 
 const ACADEMY: FooterLink[] = [
   { href: '/about', label: 'About us' },
-  { href: '/contact', label: 'Admissions Portal' },
-  { href: '/contact', label: 'Scholarship' },
-  { href: '/contact', label: 'Entrance Test' },
+  { href: '/admissions', label: 'Admissions Portal' },
+  { href: '/scholarship', label: 'Scholarship' },
+  { href: '/entrance-test', label: 'Entrance Test' },
   { href: '/terms', label: 'Terms & Conditions' },
   { href: '/privacy', label: 'Privacy Policy' },
   { href: '/refund-policy', label: 'Refund Policy' },
   { href: '/refund-policy', label: 'Cancellation Policy' },
+  { href: '/subscription-policy', label: 'Subscription Policy' },
 ];
 
 const CAREER: FooterLink[] = [
@@ -66,7 +67,7 @@ export function Footer() {
   const categories = categoriesOf(useCatalog() || []);
   const programs: FooterLink[] = [
     { href: '/courses', label: 'All Courses' },
-    { href: '/courses', label: 'All Categories' },
+    { href: '/categories', label: 'All Categories' },
     ...categories.map((c) => ({ href: `/courses?category=${encodeURIComponent(c.name)}`, label: c.name })),
   ];
 
