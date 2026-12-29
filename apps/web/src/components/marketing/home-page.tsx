@@ -184,10 +184,10 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
               certificates employers can verify instantly.
             </p>
             <div className="mt-7 2xl:mt-10 flex flex-wrap gap-3">
-              <Link href="/courses" className="inline-flex items-center justify-center gap-2 h-12 px-6 2xl:min-w-[192px] rounded-md bg-adblue text-white font-button font-medium text-[15px] 2xl:text-[17px] border-2 border-white/40 shadow-soft hover:brightness-110">
+              <Link href="/courses" className="btn-shine inline-flex items-center justify-center gap-2 h-12 px-6 2xl:min-w-[192px] rounded-md bg-adblue text-white font-button font-medium text-[15px] 2xl:text-[17px] border-2 border-white/40 shadow-soft hover:brightness-110">
                 Explore Courses
               </Link>
-              <Link href="/courses?price=free" className="inline-flex items-center justify-center gap-2 h-12 px-6 2xl:min-w-[192px] rounded-md bg-adblue text-white font-button font-medium text-[15px] 2xl:text-[17px] border-2 border-white/40 shadow-soft hover:brightness-110">
+              <Link href="/courses?price=free" className="btn-shine inline-flex items-center justify-center gap-2 h-12 px-6 2xl:min-w-[192px] rounded-md bg-adblue text-white font-button font-medium text-[15px] 2xl:text-[17px] border-2 border-white/40 shadow-soft hover:brightness-110">
                 Try a Live Demo
               </Link>
             </div>
@@ -1061,7 +1061,7 @@ export function Plans({ content: initial }: { content?: HomeContent }) {
                   </ul>
                   <Link
                     href={`/subscribe?plan=${encodeURIComponent(p.name.toLowerCase())}&term=${t === 'annual' ? '12' : '24'}`}
-                    className={`mt-5 inline-flex items-center justify-center gap-1.5 h-11 2xl:h-14 2xl:text-[18px] rounded-md font-button font-bold transition-colors ${p.highlight ? 'bg-adblue text-white hover:brightness-110' : 'border border-adblue text-adblue hover:bg-adblue hover:text-white'}`}
+                    className={`btn-shine mt-5 inline-flex items-center justify-center gap-1.5 h-11 2xl:h-14 2xl:text-[18px] rounded-md font-button font-bold transition-all ${p.highlight ? 'bg-adblue text-white hover:brightness-110' : 'border border-adblue text-adblue hover:bg-adblue hover:text-white'}`}
                   >
                     {p.name === 'Master' && <Crown className="w-4 h-4" />} Choose {p.name}
                   </Link>
@@ -1124,7 +1124,7 @@ function FreeSpotlight({ courses }: { courses: { slug: string; title: string }[]
         </div>
         <Link
           href={one ? `/courses/${courses[0].slug}` : '/courses?price=free'}
-          className="shrink-0 inline-flex items-center justify-center gap-2 h-12 2xl:h-[58px] px-7 2xl:px-9 rounded-md bg-white text-adred font-button font-extrabold text-base 2xl:text-[19px] shadow-md hover:scale-[1.03] transition-transform"
+          className="btn-shine shrink-0 inline-flex items-center justify-center gap-2 h-12 2xl:h-[58px] px-7 2xl:px-9 rounded-md bg-white text-adred font-button font-extrabold text-base 2xl:text-[19px] shadow-md hover:scale-[1.03] transition-transform"
         >
           Start Learning Free <ChevronRight className="w-5 h-5" />
         </Link>
