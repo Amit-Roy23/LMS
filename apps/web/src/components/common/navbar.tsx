@@ -48,7 +48,7 @@ function CategoryParamWatcher({ onChange }: { onChange: (has: boolean) => void }
   return null;
 }
 
-const NAV_ITEM = 'relative inline-flex items-center gap-1.5 h-10 px-2 xl:px-[clamp(5px,0.52vw,10px)] rounded-md text-[12px] xl:text-[clamp(12px,0.885vw,17px)] whitespace-nowrap font-medium uppercase tracking-wide transition-colors';
+const NAV_ITEM = 'group relative inline-flex items-center gap-1.5 h-10 px-2 xl:px-[clamp(5px,0.52vw,10px)] rounded-md text-[12px] xl:text-[clamp(12px,0.885vw,17px)] whitespace-nowrap font-medium uppercase tracking-wide transition-colors';
 
 export function Navbar() {
   const { user, logout, loginAsDemo } = useAuth();
@@ -159,7 +159,8 @@ export function Navbar() {
     return (
       <Link key={href} href={href} className={`${NAV_ITEM} ${active ? 'text-adblue' : 'text-ink hover:text-adblue'}`}>
         <NavIcon name={icon} /> {label}
-        {active && <span className="absolute left-3 right-3 -bottom-[17px] xl:-bottom-[calc(var(--nav-h)/2_-_21px)] h-[3px] rounded-t bg-adblue" />}
+        {/* Underline: stays on the current page, slides in under the others on hover */}
+        <span aria-hidden className={`absolute left-3 right-3 -bottom-[17px] xl:-bottom-[calc(var(--nav-h)/2_-_21px)] h-[3px] rounded-t bg-adblue origin-left transition-transform duration-300 ease-out ${active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
       </Link>
     );
   };
@@ -217,7 +218,7 @@ export function Navbar() {
                 className={`${NAV_ITEM} ${catOpen || categoriesActive ? 'text-adblue' : 'text-ink hover:text-adblue'}`}
               >
                 <NavIcon name="category" /> Categories <ChevronDown className={`w-3.5 h-3.5 transition-transform ${catOpen ? 'rotate-180' : ''}`} />
-                {categoriesActive && <span className="absolute left-3 right-3 -bottom-[17px] xl:-bottom-[calc(var(--nav-h)/2_-_21px)] h-[3px] rounded-t bg-adblue" />}
+                <span aria-hidden className={`absolute left-3 right-3 -bottom-[17px] xl:-bottom-[calc(var(--nav-h)/2_-_21px)] h-[3px] rounded-t bg-adblue origin-left transition-transform duration-300 ease-out ${categoriesActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} />
               </button>
               {catOpen && (
                 <div role="menu" className="absolute left-0 mt-2 w-52 rounded-xl border border-grey3 bg-white p-2 shadow-lift z-50 animate-scale-in origin-top-left">

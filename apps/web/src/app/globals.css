@@ -235,6 +235,117 @@
     70%, 100% { transform: scale(1.5); opacity: 0; }
   }
 
+  /* Scroll reveal for anything marked data-reveal (started by the inline script in the layout) */
+  .js-motion [data-reveal]:not([data-done]) {
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .js-motion [data-reveal]:not([data-in]) {
+    opacity: 0;
+    transform: translateY(26px) scale(0.985);
+  }
+  .js-motion [data-reveal='left']:not([data-in]) {
+    transform: translateX(-32px);
+  }
+  .js-motion [data-reveal='right']:not([data-in]) {
+    transform: translateX(32px);
+  }
+  .js-motion [data-reveal='zoom']:not([data-in]) {
+    transform: scale(0.92);
+  }
+
+  /* 3D tilt + a soft light under the pointer (see MotionLayer) */
+  [data-tilt] {
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  [data-tilt][data-tilting] {
+    transition: transform 0.12s ease-out, box-shadow 0.3s ease !important;
+    box-shadow: 0 22px 44px -20px rgba(41, 80, 167, 0.45) !important;
+  }
+  [data-tilt]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.35), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 5;
+  }
+  [data-tilt][data-tilting]::after {
+    opacity: 1;
+  }
+
+  /* Banner photos drift slowly (Ken Burns) */
+  .ken-burns {
+    animation: ken-burns 22s ease-in-out infinite alternate;
+    transform-origin: 60% 40%;
+  }
+  @keyframes ken-burns {
+    from { transform: scale(1); }
+    to { transform: scale(1.09) translate(-1%, -1%); }
+  }
+
+  /* Headings that rise in word by word */
+  .word-rise {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(0.55em) rotate(2deg);
+    filter: blur(6px);
+    animation: word-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes word-rise {
+    to { opacity: 1; transform: none; filter: blur(0); }
+  }
+
+  /* A light that travels round the border of the featured card */
+  .glow-border {
+    border: 3px solid transparent;
+    background:
+      linear-gradient(#fff, #fff) padding-box,
+      conic-gradient(from var(--glow-angle, 0deg), #2950a7, #c11001, #3462c8, #2950a7) border-box;
+    animation: glow-spin 5s linear infinite;
+  }
+  @keyframes glow-spin {
+    to { --glow-angle: 360deg; }
+  }
+
+  /* A light sweep that crosses a band every few seconds */
+  .sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .sheen::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -40%;
+    width: 30%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+    transform: skewX(-20deg);
+    animation: sheen 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes sheen {
+    0%, 55% { left: -40%; }
+    85%, 100% { left: 130%; }
+  }
+
+  /* Small attention wiggle (gift icon) */
+  .wiggle {
+    animation: wiggle 3.2s ease-in-out infinite;
+    transform-origin: 50% 80%;
+  }
+  @keyframes wiggle {
+    0%, 70%, 100% { transform: rotate(0); }
+    75% { transform: rotate(-12deg) scale(1.08); }
+    80% { transform: rotate(10deg) scale(1.08); }
+    85% { transform: rotate(-6deg); }
+    90% { transform: rotate(4deg); }
+  }
+
   /* Loading skeleton */
   .skeleton {
     background: linear-gradient(90deg, #eef2f7 0px, #f8fafc 120px, #eef2f7 240px);
@@ -276,8 +387,15 @@
     transform: none;
   }
   .btn-shine::after,
-  .pulse-ring::before {
+  .pulse-ring::before,
+  .sheen::after,
+  [data-tilt]::after {
     display: none;
+  }
+  .word-rise {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
 }
 
@@ -305,4 +423,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-\[marquee_40s_linear_infinite\] { animation: none; }
+}
+
+/* Lets the featured card's border light turn (registered outside the layers) */
+@property --glow-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
 }

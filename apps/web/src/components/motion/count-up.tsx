@@ -10,10 +10,11 @@ import { useEffect, useRef, useState } from 'react';
  */
 export function CountUp({ value, duration = 1100, className }: { value: string; duration?: number; className?: string }) {
   // Only plain numbers count ("21", "4.8", "50+", "94%"); mixed text like "31hrs 30mins" stays as it is
-  const match = /^(\d+(?:\.\d+)?)([+%]?)$/.exec(value.trim());
-  const target = match ? Number(match[1]) : NaN;
-  const decimals = match && match[1].includes('.') ? match[1].split('.')[1].length : 0;
-  const suffix = match ? match[2] : '';
+  const match = /^(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?([+%]?)$/.exec(value.trim());
+  const commas = !!match && match[1].includes(',');
+  const target = match ? Number(match[1].replace(/,/g, '') + (match[2] || '')) : NaN;
+  const decimals = match && match[2] ? match[2].length - 1 : 0;
+  const suffix = match ? match[3] : '';
   const [shown, setShown] = useState(value);
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -27,7 +28,8 @@ export function CountUp({ value, duration = 1100, className }: { value: string; 
       const tick = (now: number) => {
         const t = Math.min(1, (now - start) / duration);
         const eased = 1 - Math.pow(1 - t, 3);
-        setShown((target * eased).toFixed(decimals) + suffix);
+        const n = target * eased;
+        setShown((commas ? Math.floor(n).toLocaleString('en-US') : n.toFixed(decimals)) + suffix);
         if (t < 1) frame = requestAnimationFrame(tick);
         else setShown(value);
       };
@@ -47,7 +49,7 @@ export function CountUp({ value, duration = 1100, className }: { value: string; 
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [target, decimals, suffix, value, duration]);
+  }, [target, decimals, suffix, commas, value, duration]);
 
   return (
     <span ref={ref} className={className}>

@@ -23,13 +23,15 @@ export function PageHero({
   return (
     <section className="relative overflow-hidden bg-[#2b2b2b] text-white">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" />
+      <img src={image} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover ken-burns" />
       <div className="absolute inset-0 bg-black/25" aria-hidden />
-      <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-36 lg:pt-20 lg:pb-44 2xl:pt-[88px] 2xl:pb-[180px] text-center animate-fade-up">
-        {eyebrow ? <p className="text-sm 2xl:text-[19px] font-medium text-white/90">{eyebrow}</p> : null}
-        <h1 className="mt-2 font-display text-[32px] sm:text-[48px] lg:text-[52px] 2xl:text-[58px] leading-[1.05] font-extrabold text-white">{title}</h1>
-        {text ? <p className="mt-3 text-white/90 max-w-xl 2xl:max-w-[640px] mx-auto text-sm sm:text-base 2xl:text-[19px]">{text}</p> : null}
-        {children}
+      <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-36 lg:pt-20 lg:pb-44 2xl:pt-[88px] 2xl:pb-[180px] text-center">
+        {eyebrow ? <p className="text-sm 2xl:text-[19px] font-medium text-white/90 animate-fade-up">{eyebrow}</p> : null}
+        <h1 className="mt-2 font-display text-[32px] sm:text-[48px] lg:text-[52px] 2xl:text-[58px] leading-[1.05] font-extrabold text-white">
+          <RisingWords text={title} />
+        </h1>
+        {text ? <p className="mt-3 text-white/90 max-w-xl 2xl:max-w-[640px] mx-auto text-sm sm:text-base 2xl:text-[19px] animate-fade-up [animation-delay:350ms]">{text}</p> : null}
+        {children ? <div className="animate-fade-up [animation-delay:450ms]">{children}</div> : null}
       </div>
     </section>
   );
@@ -65,5 +67,27 @@ export function PagePanel({
         )}
       </div>
     </section>
+  );
+}
+
+/**
+ * A heading whose words rise in one after another. Screen readers and search engines read the
+ * plain heading; non-text titles are shown as they are.
+ */
+export function RisingWords({ text, delay = 80, start = 120 }: { text: React.ReactNode; delay?: number; start?: number }) {
+  if (typeof text !== 'string') return <>{text}</>;
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
+        {words.map((w, i) => (
+          <React.Fragment key={i}>
+            <span className="word-rise" style={{ animationDelay: `${start + i * delay}ms` }}>{w}</span>
+            {i < words.length - 1 ? ' ' : null}
+          </React.Fragment>
+        ))}
+      </span>
+    </>
   );
 }

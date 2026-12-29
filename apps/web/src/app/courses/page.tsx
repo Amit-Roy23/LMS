@@ -1,5 +1,6 @@
 'use client';
 
+import { RisingWords } from '../../components/marketing/page-shell';
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Navbar } from '../../components/common/navbar';
@@ -142,12 +143,12 @@ function Catalogue() {
       {/* Hero with search */}
       <section className="relative overflow-hidden bg-[#2b2b2b] text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/site/courses/hero-bg.webp" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" />
+        <img src="/site/courses/hero-bg.webp" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover ken-burns" />
         <div className="absolute inset-0 bg-black/25" aria-hidden />
         <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-36 lg:pt-20 lg:pb-44 2xl:pt-[88px] 2xl:pb-[180px] text-center animate-fade-up">
           <p className="text-sm 2xl:text-[19px] font-medium text-white/90">{freeOnly ? 'Live demo' : 'Popular programs'}</p>
           <h1 className="mt-2 font-display text-[32px] sm:text-[48px] lg:text-[52px] 2xl:text-[58px] leading-[1.05] font-extrabold text-white">
-            {freeOnly ? 'Try a course for free' : 'Find the program that fits your goals'}
+            <RisingWords key={freeOnly ? 'free' : 'all'} text={freeOnly ? 'Try a course for free' : 'Find the program that fits your goals'} />
           </h1>
           <p className="mt-3 text-white/90 max-w-xl 2xl:max-w-[640px] mx-auto text-sm sm:text-base 2xl:text-[19px]">
             {freeOnly

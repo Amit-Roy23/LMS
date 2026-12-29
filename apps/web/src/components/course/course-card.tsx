@@ -67,7 +67,9 @@ export function CourseCard({ course, layout = 'grid', compact = false }: { cours
   return (
     <Link
       href={`/courses/${course.slug}`}
-      className={`group flex flex-col ${row ? 'sm:flex-row' : ''} h-full rounded-xl bg-white border ${free ? 'border-adred/50 ring-1 ring-adred/20' : 'border-grey3'} overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:shadow-[0_12px_28px_rgba(41,80,167,0.16)] hover:-translate-y-0.5 transition-all duration-300`}
+      data-reveal
+      data-tilt="5"
+      className={`group relative flex flex-col ${row ? 'sm:flex-row' : ''} h-full rounded-xl bg-white border ${free ? 'border-adred/50 ring-1 ring-adred/20' : 'border-grey3'} overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:shadow-[0_12px_28px_rgba(41,80,167,0.16)] hover:-translate-y-0.5 transition-all duration-300`}
     >
       <div className={`relative aspect-[16/10] overflow-hidden bg-grey1 ${row ? 'sm:aspect-auto sm:w-56 sm:shrink-0' : ''}`}>
         {course.thumbnail ? (
