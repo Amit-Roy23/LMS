@@ -8,6 +8,7 @@ import { CourseCard, formatDurationShort } from '../../../components/course/cour
 import { EnquiryForm } from '../../../components/marketing/enquiry-form';
 import { fetchPublic } from '../../../lib/api';
 import { CountUp } from '../../../components/motion/count-up';
+import { BannerLights } from '../../../components/marketing/page-shell';
 import { SITE_URL } from '../../../lib/site';
 import { withSeo } from '../../../lib/site-server';
 import {
@@ -148,10 +149,11 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
       {/* Dark hero with the instructor's photo in the background */}
-      <section className="relative overflow-hidden bg-[#141414] text-white">
+      <section data-spotlight className="relative overflow-hidden bg-[#141414] text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/site/courses/hero-bg.webp" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" />
+        <img src="/site/courses/hero-bg.webp" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover ken-burns" />
         <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/30 to-black/10" aria-hidden />
+        <BannerLights />
         <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 2xl:pt-16 pb-28 lg:pb-[150px] 2xl:pb-[225px]">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[13px] 2xl:text-[15px] text-white/80">
             <Link href="/" className="hover:text-white">Home</Link>

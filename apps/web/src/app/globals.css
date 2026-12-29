@@ -378,6 +378,173 @@
     90% { transform: rotate(4deg); }
   }
 
+  /* Click ripple (added by MotionLayer inside .btn-shine / [data-ripple]) */
+  .ripple-dot {
+    position: absolute;
+    border-radius: 9999px;
+    background: currentColor;
+    opacity: 0.28;
+    transform: scale(0);
+    animation: ripple 0.6s ease-out forwards;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes ripple {
+    to { transform: scale(1); opacity: 0; }
+  }
+  [data-ripple] {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-shine,
+  [data-magnetic] {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), translate 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+  }
+
+  /* Scroll depth: elements marked data-parallax drift at their own speed */
+  [data-parallax] {
+    translate: 0 var(--py, 0px);
+    transition: translate 0.15s linear;
+  }
+  [data-depth] {
+    transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Soft light that follows the pointer over a banner */
+  .spotlight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(420px circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, 0.16), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  [data-spot-on] .spotlight {
+    opacity: 1;
+  }
+
+  /* Glowing colour orbs that float slowly behind banner text */
+  .orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(60px);
+    opacity: 0.55;
+    pointer-events: none;
+    animation: orb-float 14s ease-in-out infinite alternate;
+  }
+  .orb-b {
+    animation-duration: 18s;
+    animation-delay: -6s;
+  }
+  .orb-c {
+    animation-duration: 22s;
+    animation-delay: -11s;
+  }
+  @keyframes orb-float {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(40px, -30px) scale(1.15); }
+    100% { transform: translate(-30px, 20px) scale(0.95); }
+  }
+
+  /* Tiny sparks rising through a banner */
+  .spark {
+    position: absolute;
+    bottom: -10px;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    pointer-events: none;
+    animation: spark-rise 9s linear infinite;
+  }
+  @keyframes spark-rise {
+    0% { transform: translateY(0) scale(0.6); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.8; }
+    100% { transform: translateY(-420px) translateX(30px) scale(1); opacity: 0; }
+  }
+
+  /* Marker swipe behind the coloured words of section titles (draws in as the title appears) */
+  .marker {
+    background-image: linear-gradient(rgba(193, 16, 1, 0.14), rgba(193, 16, 1, 0.14));
+    background-repeat: no-repeat;
+    background-position: 0 88%;
+    background-size: 100% 0.32em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    padding: 0 0.08em;
+  }
+  .marker-light {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.22));
+  }
+  .js-motion [data-reveal] .marker {
+    background-size: 0% 0.32em;
+    transition: background-size 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+  }
+  .js-motion [data-reveal][data-in] .marker {
+    background-size: 100% 0.32em;
+  }
+
+  /* Red text with a light running through it */
+  .text-shimmer {
+    background: linear-gradient(100deg, #c11001 0%, #c11001 40%, #ff6a4d 50%, #c11001 60%, #c11001 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: text-shimmer 4.5s ease-in-out infinite;
+  }
+  @keyframes text-shimmer {
+    0%, 30% { background-position: 100% 0; }
+    70%, 100% { background-position: 0% 0; }
+  }
+
+  /* Pictures are uncovered by a brand-blue curtain that slides away */
+  .js-motion [data-reveal='wipe']:not([data-in]) {
+    transform: none;
+    opacity: 1;
+  }
+  .js-motion [data-reveal='wipe']::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: linear-gradient(90deg, #2950a7, #3462c8);
+    transform-origin: right center;
+    transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+    transition-delay: inherit;
+    pointer-events: none;
+  }
+  .js-motion [data-reveal='wipe'][data-in]::before {
+    transform: scaleX(0);
+  }
+
+  /* Accordion panel that opens smoothly */
+  .accordion-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    opacity: 0;
+  }
+  .accordion-panel[data-open='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .accordion-panel > * {
+    overflow: hidden;
+  }
+
+  /* Numbers that roll when they change (plan prices) */
+  .num-roll {
+    display: inline-block;
+    animation: num-roll 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes num-roll {
+    from { transform: translateY(-40%); opacity: 0; filter: blur(3px); }
+    to { transform: none; opacity: 1; filter: none; }
+  }
+
   /* Loading skeleton */
   .skeleton {
     background: linear-gradient(90deg, #eef2f7 0px, #f8fafc 120px, #eef2f7 240px);
@@ -421,8 +588,17 @@
   .btn-shine::after,
   .pulse-ring::before,
   .sheen::after,
-  [data-tilt]::after {
+  [data-tilt]::after,
+  .orb,
+  .spark,
+  .spotlight,
+  .ripple-dot {
     display: none;
+  }
+  .text-shimmer {
+    animation: none;
+    background: none;
+    color: #c11001;
   }
   .word-rise {
     opacity: 1;
