@@ -234,6 +234,14 @@ growthPublicRouter.get('/certificates/:certificateId/pdf', h(async (req, res) =>
 // Home page content: office staff and main admins
 const siteImageUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 3 * 1024 * 1024, files: 1 } });
 
+// Image picker used across the Console (course and event covers, landing pages, share images). Instructors
+// use it for their own course covers, so every Console role may upload; the picture is public like any
+// website image and only its address is saved, by an editor the person is already allowed to use.
+growthAdminRouter.post('/admin/images', ...anyConsole, siteImageUpload.single('file'), h(async (req, res) => {
+  if (!req.file) throw new BadRequestError('Choose a JPG, PNG or WebP image (up to 3 MB)');
+  return sendSuccess(res, await homeContentService.uploadImage(req.file, req.user!.userId), 201);
+}));
+
 growthAdminRouter.get('/admin/home-content', ...office, h(async (req, res) => sendSuccess(res, await homeContentService.get())));
 
 growthAdminRouter.put('/admin/home-content', ...office, h(async (req, res) => {

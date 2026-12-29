@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { BookOpen, Star, Users, Clock3, Eye } from 'lucide-react';
+import { BookOpen, Star, Users, Clock3, Eye, Gift, PlayCircle } from 'lucide-react';
 
 export interface CourseCardData {
   id: string;
@@ -67,7 +67,7 @@ export function CourseCard({ course, layout = 'grid', compact = false }: { cours
   return (
     <Link
       href={`/courses/${course.slug}`}
-      className={`group flex flex-col ${row ? 'sm:flex-row' : ''} h-full rounded-xl bg-white border border-grey3 overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:shadow-[0_12px_28px_rgba(0,100,174,0.16)] hover:-translate-y-0.5 transition-all duration-300`}
+      className={`group flex flex-col ${row ? 'sm:flex-row' : ''} h-full rounded-xl bg-white border ${free ? 'border-adred/50 ring-1 ring-adred/20' : 'border-grey3'} overflow-hidden shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:shadow-[0_12px_28px_rgba(0,100,174,0.16)] hover:-translate-y-0.5 transition-all duration-300`}
     >
       <div className={`relative aspect-[16/10] overflow-hidden bg-grey1 ${row ? 'sm:aspect-auto sm:w-56 sm:shrink-0' : ''}`}>
         {course.thumbnail ? (
@@ -77,8 +77,24 @@ export function CourseCard({ course, layout = 'grid', compact = false }: { cours
           <div className="w-full h-full bg-brand-gradient" />
         )}
         <span className={`absolute top-3 left-0 pl-3 pr-4 py-1 text-[11px] font-button font-bold rounded-r-full shadow-sm ${free ? 'bg-adred text-white' : 'bg-white text-adred'} ${big ? '2xl:pl-5 2xl:pr-7 2xl:py-1.5 2xl:text-[15px]' : ''}`}>
-          {free ? 'Free' : 'Paid'}
+          {free ? (
+            <span className="inline-flex items-center gap-1">
+              <Gift className={`w-3.5 h-3.5 ${big ? '2xl:w-4 2xl:h-4' : ''}`} /> Free
+            </span>
+          ) : (
+            'Paid'
+          )}
         </span>
+        {/* Free courses invite a try: they bring in learners the team can follow up */}
+        {free && (
+          <span className={`absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-button font-bold text-adred shadow ${big ? '2xl:text-[13px] 2xl:px-3.5' : ''}`}>
+            <span className="relative flex w-2 h-2" aria-hidden>
+              <span className="absolute inline-flex h-full w-full rounded-full bg-adred opacity-60 animate-ping" />
+              <span className="relative inline-flex w-2 h-2 rounded-full bg-adred" />
+            </span>
+            No payment needed
+          </span>
+        )}
       </div>
 
       <div className={`flex flex-col flex-1 p-4 gap-2.5 ${big ? '2xl:px-5 2xl:pt-4 2xl:pb-4 2xl:gap-3' : ''}`}>
@@ -114,7 +130,7 @@ export function CourseCard({ course, layout = 'grid', compact = false }: { cours
         <div className="flex items-center gap-2 pt-3 border-t border-grey3">
           <span className={`text-[11px] text-slate-500 truncate flex-1 ${big ? '2xl:text-[14px]' : ''}`}>{course.instructor?.name ? `by ${course.instructor.name}` : 'by Adsign Team'}</span>
           <span className={`inline-flex items-center gap-1 rounded bg-adred px-2.5 py-1 text-[11px] font-button font-bold text-white group-hover:brightness-110 ${big ? '2xl:text-[14px]' : ''}`}>
-            <Eye className="w-3.5 h-3.5" /> View Course
+            {free ? <PlayCircle className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />} {free ? 'Start Free' : 'View Course'}
           </span>
           {free && listPrice ? (
             <s className={`text-sm font-bold text-slate-400 ${big ? '2xl:text-[19px]' : ''}`} aria-label={`Free, usually ${formatPrice(listPrice, course.currency)}`}>{formatPrice(listPrice, course.currency)}</s>

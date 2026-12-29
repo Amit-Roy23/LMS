@@ -1,17 +1,18 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Role, DEFAULT_HOME_CONTENT, DEFAULT_PLAN_PRICES, PLAN_KEYS, videoKind, type HomeContent, type PlanKey } from '@academy/shared';
 import { useCatalog, categoriesOf } from '../../../lib/catalog';
-import { apiClient, authHeaders, getApiBase } from '../../../lib/api';
+import { apiClient } from '../../../lib/api';
 import { useAuth } from '../../../providers/auth-provider';
 import { useToast } from '../../../providers/toast-provider';
 import { Card } from '../../../components/ui/card';
 import { Button } from '../../../components/ui/button';
 import { Badge } from '../../../components/ui/badge';
 import { Input, Textarea } from '../../../components/ui/input';
-import { ExternalLink, Upload, Trash2, Plus, ArrowUp, ArrowDown, Save, RotateCcw, Image as ImageIcon, Loader2, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { ImagePicker } from '../../../components/admin/image-picker';
+import { ExternalLink, Trash2, Plus, ArrowUp, ArrowDown, Save, RotateCcw, Eye, EyeOff, AlertCircle } from 'lucide-react';
 
 type Tab = 'photos' | 'offer' | 'partners' | 'testimonials' | 'creatives' | 'numbers' | 'plans';
 const TABS: [Tab, string][] = [
@@ -30,64 +31,9 @@ const toRupees = (v: string) => Math.max(0, Math.min(10_000_000, Math.round(Numb
 
 const newId = (p: string) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
-/** Upload a website image (JPG, PNG or WebP up to 3 MB) and return its public address. */
-async function uploadImage(file: File): Promise<string> {
-  const body = new FormData();
-  body.append('file', file, file.name);
-  const res = await fetch(`${getApiBase()}/admin/home-content/image`, { method: 'POST', body, headers: authHeaders(undefined, body), credentials: 'include' });
-  const json = await res.json().catch(() => null);
-  if (!res.ok || !json?.success) throw new Error(json?.error?.message || 'Upload failed');
-  return json.data.url as string;
-}
-
-/** Image picker: preview, upload, or paste an address; shows the recommended size. */
-function ImageField({ label, value, onChange, hint, optional = false, aspect = 'aspect-[16/9]', pad = false }: { label: string; value: string; onChange: (v: string) => void; hint: string; optional?: boolean; aspect?: string; pad?: boolean }) {
-  const { error: toastError } = useToast();
-  const ref = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
-  const pick = async (f?: File) => {
-    if (!f) return;
-    if (f.size > 3 * 1024 * 1024) return toastError('Image too large', 'Use an image up to 3 MB (WebP or JPG at the recommended size is usually far smaller).');
-    setBusy(true);
-    try {
-      onChange(await uploadImage(f));
-    } catch (e: any) {
-      toastError('Upload failed', e.message);
-    } finally {
-      setBusy(false);
-      if (ref.current) ref.current.value = '';
-    }
-  };
-  return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-ink">
-        {label} {optional && <span className="text-slate-500 font-normal">(optional)</span>}
-      </p>
-      <div className={`relative ${aspect} max-w-sm rounded-lg border border-[#e2e8f0] bg-[repeating-conic-gradient(#f1f5f9_0%_25%,#fff_0%_50%)_50%/16px_16px] overflow-hidden flex items-center justify-center ${pad ? 'p-4' : ''}`}>
-        {value ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt="" className="max-w-full max-h-full object-contain" />
-        ) : (
-          <span className="flex flex-col items-center text-xs text-slate-500"><ImageIcon className="w-6 h-6 mb-1" /> No image</span>
-        )}
-        {busy && (
-          <span className="absolute inset-0 bg-white/70 flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-adblue" /></span>
-        )}
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
-        <Button type="button" variant="outline" size="sm" onClick={() => ref.current?.click()} disabled={busy}>
-          <Upload className="w-4 h-4" /> {value ? 'Replace' : 'Upload'}
-        </Button>
-        {optional && value && (
-          <Button type="button" variant="ghost" size="sm" onClick={() => onChange('')}>
-            <Trash2 className="w-4 h-4" /> Remove
-          </Button>
-        )}
-      </div>
-      <p className="text-xs text-slate-500">{hint}</p>
-    </div>
-  );
+/** Home page images: the Console's image picker (click to choose from the computer or the phone's gallery). */
+function ImageField(props: { label: string; value: string; onChange: (v: string) => void; hint: string; optional?: boolean; aspect?: string; pad?: boolean }) {
+  return <ImagePicker {...props} endpoint="/admin/home-content/image" />;
 }
 
 function VideoField({ label, value, onChange, hint }: { label: string; value: string; onChange: (v: string) => void; hint: string }) {
