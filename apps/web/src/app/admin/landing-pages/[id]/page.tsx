@@ -13,6 +13,7 @@ import { Input, Textarea } from '../../../../components/ui/input';
 import { LandingBlock, Block, BlockType } from '../../../../components/landing/blocks';
 import { formatDateTime } from '../../../../lib/utils';
 import { ArrowLeft, ArrowUp, ArrowDown, Copy, Trash2, Plus, Save, ExternalLink, Eye, Inbox, Monitor, Smartphone, ChevronDown, ChevronRight } from 'lucide-react';
+import { ImagePicker } from '../../../../components/admin/image-picker';
 
 type Field = { key: string; label: string; kind: 'text' | 'textarea' | 'link' | 'image' | 'number'; max?: number; hint?: string };
 type ListField = { key: string; label: string; item: Field[]; max: number };
@@ -52,10 +53,12 @@ const newId = () => `b${Math.random().toString(36).slice(2, 9)}`;
 
 function FieldInput({ f, value, onChange }: { f: Field; value: any; onChange: (v: any) => void }) {
   if (f.kind === 'textarea') return <Textarea label={f.label} rows={3} value={value ?? ''} maxLength={f.max} onChange={(e) => onChange(e.target.value)} />;
+  if (f.kind === 'image')
+    return <ImagePicker label={f.label.replace(/\s*\(optional\)/i, '')} optional={/optional/i.test(f.label)} value={value ?? ''} onChange={onChange} hint={f.hint || 'Wide JPG or WebP, about 1600 × 900 px.'} />;
   if (f.kind === 'number') return <Input label={f.label} type="number" min={1} max={12} value={value ?? 3} onChange={(e) => onChange(Number(e.target.value) || 1)} />;
   return (
     <div>
-      <Input label={f.label} value={value ?? ''} maxLength={f.max} placeholder={f.kind === 'image' ? 'https://… or /site/photo.jpg' : undefined} onChange={(e) => onChange(e.target.value)} />
+      <Input label={f.label} value={value ?? ''} maxLength={f.max} onChange={(e) => onChange(e.target.value)} />
       {f.hint && <p className="mt-1 text-[11px] text-slate-500">{f.hint}</p>}
     </div>
   );
@@ -234,7 +237,7 @@ export default function LandingPageEditor() {
           </div>
           <Input label="Google title (optional, up to 70 characters)" value={page.seoTitle || ''} maxLength={70} onChange={(e) => setPage({ ...page, seoTitle: e.target.value })} />
           <Textarea label="Google description (optional, up to 200 characters)" rows={2} value={page.seoDescription || ''} maxLength={200} onChange={(e) => setPage({ ...page, seoDescription: e.target.value })} />
-          <Input label="Share image for WhatsApp/Facebook (1200 × 630, optional)" value={page.ogImage || ''} onChange={(e) => setPage({ ...page, ogImage: e.target.value })} />
+          <ImagePicker label="Share image for WhatsApp/Facebook" optional value={page.ogImage || ''} onChange={(v) => setPage({ ...page, ogImage: v })} aspect="aspect-[1200/630]" hint="1200 × 630 px JPG or PNG." />
           <p className="text-xs text-slate-500">Tip: add <span className="font-code">?utm_source=facebook&amp;utm_campaign=dec-admissions</span> to the link in your ads; each lead then shows which ad it came from.</p>
         </Card>
       )}

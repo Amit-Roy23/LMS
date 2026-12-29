@@ -54,6 +54,8 @@ import {
   GraduationCap,
   Link2,
   BookOpen,
+  FileText,
+  Gift,
 } from 'lucide-react';
 
 const WRAP = 'max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8';
@@ -152,6 +154,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
   const statsReady = content.stats.length > 0 || (catalog !== null && catalog.length > 0);
 
   const popular = useMemo(() => (catalog ? [...catalog.filter((c) => !c.price), ...catalog.filter((c) => !!c.price)] : null), [catalog]);
+  const freeCourses = useMemo(() => (catalog || []).filter((c) => !c.price), [catalog]);
 
   const { hero } = content;
   const instructorVideo = content.instructors.videoUrl || hero.videoUrl;
@@ -256,7 +259,9 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
               red="Employers Hire For"
               text="Structured courses in technology, design and marketing, with video lessons, quizzes, mentor-reviewed projects and certificates employers can verify instantly."
             />
-            {/* Free (demo) courses lead the carousel: they bring visitors in (client walkthrough) */}
+            {/* Free courses: a spotlight above the carousel, and they lead it. Trying one needs a free account
+                (name, email, mobile), so the team gets a lead to follow up (Console → Enrolments → Free course learners). */}
+            {freeCourses.length > 0 && <FreeSpotlight courses={freeCourses} />}
             <PopularCarousel courses={popular} />
             <div className="mt-8 text-center">
               <Link href="/courses" className="inline-flex items-center gap-2 h-11 2xl:h-[52px] px-7 2xl:px-9 2xl:text-[18px] rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
@@ -783,20 +788,20 @@ export function TestimonialCard({ t, blue, onPlay, wide = false }: { t: HomeCont
     // With a video story, the whole card opens it in the pop-up (vertical reels play upright); the YouTube button marks it
     <article
       onClick={t.videoUrl ? onPlay : undefined}
-      className={`relative min-h-[400px] lg:min-h-[480px] 2xl:min-h-[588px] rounded-xl overflow-hidden p-5 2xl:p-6 flex flex-col text-white shadow-lift ${blue ? 'bg-adblue' : 'bg-[#3a3a3a]'} ${wide ? 'snap-start shrink-0 w-[80%] sm:w-[calc((100%-2.5rem)/3)]' : ''} ${t.videoUrl ? 'group cursor-pointer' : ''}`}
+      className={`relative min-h-[330px] sm:min-h-[400px] lg:min-h-[480px] 2xl:min-h-[588px] rounded-xl overflow-hidden p-5 2xl:p-6 flex flex-col text-white shadow-lift ${blue ? 'bg-adblue' : 'bg-[#3a3a3a]'} ${wide ? 'snap-start shrink-0 w-[80%] sm:w-[calc((100%-2.5rem)/3)]' : ''} ${t.videoUrl ? 'group cursor-pointer' : ''}`}
     >
-      <p className="relative z-10 text-[13px] 2xl:text-[16px] leading-snug text-white/90">“{t.quote}”</p>
+      <p className="relative z-10 text-[14px] sm:text-[13px] 2xl:text-[16px] leading-snug text-white/90">“{t.quote}”</p>
       <p className="relative z-10 mt-4 font-display font-extrabold text-[32px] 2xl:text-[44px] leading-none">{first}</p>
       {rest.length > 0 && <p className="relative z-10 font-display font-extrabold text-[26px] 2xl:text-[38px] leading-[0.95]">{rest.join(' ')}</p>}
       {(t.program || t.year) && (
-        <p className="relative z-10 mt-3 2xl:mt-5 max-w-[48%] text-[13px] 2xl:text-[18px] font-bold leading-snug">
+        <p className="relative z-10 mt-3 2xl:mt-5 max-w-[50%] sm:max-w-[48%] text-[13px] 2xl:text-[18px] font-bold leading-snug">
           {t.program}
           {t.year && <span className="block">{t.year}</span>}
         </p>
       )}
       {t.photo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={t.photo} alt={t.name} loading="lazy" className="absolute right-0 bottom-0 h-[58%] max-w-[62%] object-contain object-bottom" />
+        <img src={t.photo} alt={t.name} loading="lazy" className="absolute right-0 bottom-0 h-[62%] sm:h-[58%] max-w-[46%] sm:max-w-[62%] object-contain object-bottom" />
       ) : (
         <span className="absolute -right-4 -bottom-4 w-32 h-32 rounded-full bg-white/10 flex items-center justify-center font-display font-extrabold text-4xl text-white/60" aria-hidden>
           {first.charAt(0)}
@@ -1064,11 +1069,67 @@ export function Plans({ content: initial }: { content?: HomeContent }) {
             );
           })}
         </div>
-        <p className="mt-4 max-w-5xl 2xl:max-w-[1240px] mx-auto text-right text-[11px] 2xl:text-[14px]">
-          <Link href="/subscription-policy" className="text-adred hover:underline">*Subscription Policy</Link>
-        </p>
+        {/* Client: the policy link must be easy to see, not small print */}
+        <div className="mt-6 2xl:mt-8 max-w-5xl 2xl:max-w-[1240px] mx-auto flex justify-center sm:justify-end">
+          <Link
+            href="/subscription-policy"
+            className="inline-flex items-center gap-2 rounded-full border-2 border-adred bg-white px-5 py-2.5 2xl:px-6 2xl:py-3 text-sm sm:text-base 2xl:text-[18px] font-button font-bold text-adred shadow-card hover:bg-adred hover:text-white transition-colors"
+          >
+            <FileText className="w-4 h-4 2xl:w-5 2xl:h-5" /> Read the Subscription Policy <ChevronRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
     </section>
+  );
+}
+
+/** Bright "start free" band: says how many courses are free, names them, and leads to the free list. */
+function FreeSpotlight({ courses }: { courses: { slug: string; title: string }[] }) {
+  const one = courses.length === 1;
+  return (
+    <div className="relative mt-8 2xl:mt-10 mb-2 overflow-hidden rounded-xl bg-gradient-to-r from-adred via-[#e8401f] to-[#f26b2b] text-white shadow-lift">
+      {/* soft circles for depth */}
+      <span className="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-white/10" aria-hidden />
+      <span className="absolute -bottom-20 left-1/3 w-64 h-64 rounded-full bg-white/[0.07]" aria-hidden />
+      <div className="relative flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-8 p-5 sm:p-6 2xl:px-10 2xl:py-8">
+        <span className="hidden sm:flex shrink-0 w-16 h-16 2xl:w-20 2xl:h-20 rounded-2xl bg-white text-adred items-center justify-center shadow-md rotate-[-6deg]">
+          <Gift className="w-8 h-8 2xl:w-10 2xl:h-10" />
+        </span>
+        <div className="flex-1 min-w-0">
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] 2xl:text-[13px] font-bold uppercase tracking-wider">
+            <span className="relative flex w-2 h-2" aria-hidden>
+              <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-70 animate-ping" />
+              <span className="relative inline-flex w-2 h-2 rounded-full bg-white" />
+            </span>
+            Start for free · No payment
+          </p>
+          <h3 className="mt-2 font-display text-[22px] sm:text-[28px] 2xl:text-[36px] font-extrabold leading-tight">
+            {one ? 'Try a full course free today' : `Try ${courses.length} full courses free today`}
+          </h3>
+          <p className="mt-1 text-sm 2xl:text-[17px] text-white/90 max-w-2xl">
+            Video lessons, quizzes and a certificate at no cost. Create your free account in a minute and start learning now.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {courses.slice(0, 3).map((c) => (
+              <Link
+                key={c.slug}
+                href={`/courses/${c.slug}`}
+                className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/15 hover:bg-white hover:text-adred px-3 py-1.5 text-xs 2xl:text-[14px] font-semibold transition-colors"
+              >
+                <PlayCircle className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{c.title}</span>
+              </Link>
+            ))}
+            {courses.length > 3 && <span className="inline-flex items-center px-2 text-xs font-semibold text-white/85">+{courses.length - 3} more</span>}
+          </div>
+        </div>
+        <Link
+          href={one ? `/courses/${courses[0].slug}` : '/courses?price=free'}
+          className="shrink-0 inline-flex items-center justify-center gap-2 h-12 2xl:h-[58px] px-7 2xl:px-9 rounded-md bg-white text-adred font-button font-extrabold text-base 2xl:text-[19px] shadow-md hover:scale-[1.03] transition-transform"
+        >
+          Start Learning Free <ChevronRight className="w-5 h-5" />
+        </Link>
+      </div>
+    </div>
   );
 }
 
@@ -1100,7 +1161,7 @@ function ScheduleCard({
   const time = (x: Date) => x.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
   return (
     <div className="grid grid-cols-1 sm:grid-cols-[170px_1fr_150px] xl:grid-cols-[230px_1fr_200px] 2xl:grid-cols-[280px_1fr_216px] gap-4 2xl:gap-6 rounded-lg bg-grey2 border border-grey3/70 p-3 2xl:p-4 shadow-[0_2px_10px_rgba(15,23,42,0.06)]">
-      <div className="aspect-[16/10] sm:aspect-auto sm:min-h-[150px] 2xl:min-h-[260px] rounded-md overflow-hidden bg-adblue">
+      <div className="aspect-[2/1] sm:aspect-auto sm:min-h-[150px] 2xl:min-h-[260px] rounded-md overflow-hidden bg-adblue">
         {image && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={image} alt="" loading="lazy" className="w-full h-full object-cover" />
@@ -1110,10 +1171,13 @@ function ScheduleCard({
         <p className="flex items-center gap-2 text-[11px] 2xl:text-[14px]">
           <span className="rounded-full bg-adblue px-2.5 2xl:px-4 py-0.5 font-semibold text-white truncate">{tag}</span>
           {live && <span className="font-bold text-adred 2xl:text-[19px]">Live</span>}
+          {/* Phones: the mode sits here instead of the strip below */}
+          <span className="sm:hidden ml-auto inline-flex items-center gap-1 text-ink/70">{mode === 'Online' ? <Video className="w-3.5 h-3.5" /> : <MapPin className="w-3.5 h-3.5" />} {mode}</span>
         </p>
         <h3 className="mt-2 font-display text-lg xl:text-[22px] 2xl:text-[27px] font-bold leading-tight text-ink line-clamp-2">{title}</h3>
-        <p className="mt-1 2xl:mt-2 text-xs 2xl:text-[16px] text-slate-500 line-clamp-3">{text}</p>
-        <div className="mt-auto pt-3">
+        <p className="mt-1 2xl:mt-2 text-xs 2xl:text-[16px] text-slate-500 line-clamp-2 sm:line-clamp-3">{text}</p>
+        {place && <p className="sm:hidden mt-1 text-xs text-ink/70">Live from: {place}</p>}
+        <div className="hidden sm:block mt-auto pt-3">
           <p className="flex flex-wrap gap-x-10 gap-y-1 rounded-t-md bg-white px-4 py-2 2xl:py-3 text-xs 2xl:text-[18px] text-ink/85 shadow-[0_-2px_8px_rgba(15,23,42,0.05)]">
             <span className="inline-flex items-center gap-1.5">{mode === 'Online' ? <Video className="w-3.5 h-3.5 2xl:w-4 2xl:h-4" /> : <MapPin className="w-3.5 h-3.5 2xl:w-4 2xl:h-4" />} {mode}</span>
             {place && <span>Live from: {place}</span>}
@@ -1121,12 +1185,12 @@ function ScheduleCard({
           <span className="block h-1.5 rounded-b bg-adblue" aria-hidden />
         </div>
       </div>
-      <div className="grid grid-cols-[auto_1fr] sm:flex sm:flex-col items-center gap-3 sm:gap-2 sm:justify-center sm:border-l sm:border-grey3 sm:pl-4">
-        <div className="rounded-md bg-adblue text-white text-center px-4 py-2 2xl:py-3 sm:w-full">
+      <div className="grid grid-cols-[auto_1fr] sm:flex sm:flex-col items-center gap-x-4 gap-y-3 sm:gap-2 sm:justify-center border-t border-grey3 pt-3 sm:pt-0 sm:border-t-0 sm:border-l sm:pl-4">
+        <div className="rounded-md bg-adblue text-white text-center px-4 py-2 2xl:py-3 min-w-[96px] sm:min-w-0 sm:w-full">
           <p className="font-display font-extrabold text-4xl 2xl:text-[80px] leading-none">{d.toLocaleDateString('en-IN', { day: '2-digit', timeZone: 'Asia/Kolkata' })}</p>
           <p className="text-sm 2xl:text-[26px] font-semibold">{d.toLocaleDateString('en-IN', { month: 'long', timeZone: 'Asia/Kolkata' })}</p>
         </div>
-        <div className="text-[11px] 2xl:text-[16px] text-ink/80 sm:text-center">
+        <div className="space-y-0.5 text-[13px] sm:text-[11px] 2xl:text-[16px] text-ink/80 sm:text-center">
           <p className="inline-flex items-center gap-1 font-semibold text-adblue"><Clock3 className="w-3 h-3 2xl:w-4 2xl:h-4" /> {time(d)} – {time(new Date(endsAt))}</p>
           <p className="flex sm:justify-center items-center gap-1"><CalendarDays className="w-3 h-3 2xl:w-4 2xl:h-4" /> {d.toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' })}</p>
           <Link href={href} className="mt-1 inline-block font-medium text-ink hover:text-adblue hover:underline">More Details</Link>

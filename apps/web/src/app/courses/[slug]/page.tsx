@@ -256,8 +256,11 @@ export default function CourseDetailPage() {
           href={wantsLive ? `/contact?topic=${encodeURIComponent(`the live batch of ${course.title}`)}` : enrollHref}
           className="flex items-center justify-center h-11 2xl:h-12 rounded-md bg-adblue text-white text-sm 2xl:text-[17px] font-button font-bold hover:brightness-110"
         >
-          {course.isEnrolled ? 'Continue learning' : wantsLive ? 'Book a live batch seat' : 'Enrol Now'}
+          {course.isEnrolled ? 'Continue learning' : wantsLive ? 'Book a live batch seat' : course.price > 0 ? 'Enrol Now' : 'Start Learning Free'}
         </Link>
+        {!course.isEnrolled && !(course.price > 0) && (
+          <p className="-mt-1 text-[11px] 2xl:text-[13px] text-slate-500 text-center">No payment. Create a free account with your name, email and mobile, and start straight away.</p>
+        )}
         <a href="#ask" onClick={goToAsk} className="flex items-center justify-center h-11 2xl:h-12 rounded-md border border-adblue text-adblue text-sm 2xl:text-[17px] font-button font-bold hover:bg-adblue hover:text-white transition-colors">
           Ask an advisor
         </a>

@@ -8,6 +8,7 @@ import { Button } from '../../../components/ui/button';
 import { Badge } from '../../../components/ui/badge';
 import { Input, Textarea } from '../../../components/ui/input';
 import { Search, Save, BarChart3, Globe, EyeOff, X } from 'lucide-react';
+import { ImagePicker } from '../../../components/admin/image-picker';
 
 interface Entry { key: string; title: string | null; description: string | null; image: string | null; noindex: boolean }
 interface Target { key: string; label: string; group: string; path: string }
@@ -121,7 +122,7 @@ function EntryEditor({ target, entry, onClose, onSaved }: { target: Target; entr
         <Textarea label="Description" rows={3} value={form.description} maxLength={200} placeholder="Leave empty to use the page's own description" onChange={(e) => setForm({ ...form, description: e.target.value })} />
         <p className="mt-1 text-xs text-slate-500">{form.description.length}/200 · Google shows about 155 characters</p>
       </div>
-      <Input label="Share image (1200 × 630)" value={form.image} placeholder="https://… or /brand/og.png" onChange={(e) => setForm({ ...form, image: e.target.value })} />
+      <ImagePicker label="Share image" optional value={form.image} onChange={(v) => setForm({ ...form, image: v })} aspect="aspect-[1200/630]" hint="1200 × 630 px JPG or PNG. Shown when the page is shared on WhatsApp, Facebook or LinkedIn." />
       <label className="flex items-center gap-3 rounded-xl border border-[#e2e8f0] p-3 cursor-pointer">
         <input type="checkbox" checked={form.noindex} onChange={(e) => setForm({ ...form, noindex: e.target.checked })} className="w-4 h-4 accent-indigo-600" />
         <span className="text-sm"><span className="font-semibold text-ink">Hide from Google</span> <span className="text-slate-500">(noindex; also removed from the sitemap)</span></span>

@@ -186,18 +186,34 @@ function Catalogue() {
             <div className="grid grid-cols-1 lg:grid-cols-[210px_1fr] 2xl:grid-cols-[190px_1fr] gap-6 2xl:gap-5">
               {/* Categories */}
               <aside>
+                {/* Client: the price choice sits where the blue "All Categories" heading was (every category is
+                    shown by default, so that heading said nothing). */}
+                <div className="relative">
+                  <select
+                    value={price}
+                    onChange={(e) => update({ price: e.target.value || null })}
+                    aria-label="Show courses"
+                    className="w-full appearance-none cursor-pointer rounded-md bg-adblue pl-3 pr-9 py-2.5 2xl:py-3 text-sm 2xl:text-[14px] font-button font-bold text-white hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-adblue/40 focus:ring-offset-2"
+                  >
+                    <option value="" className="bg-white text-ink font-medium">All courses{catalog ? ` (${catalog.length})` : ''}</option>
+                    <option value="free" className="bg-white text-ink font-medium">Free courses{catalog ? ` (${freeTotal})` : ''}</option>
+                    <option value="paid" className="bg-white text-ink font-medium">Paid courses{catalog ? ` (${paidTotal})` : ''}</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white" aria-hidden />
+                </div>
+                {/* Phones: the category list folds away under this button */}
                 <button
                   type="button"
                   onClick={() => setShowCats((v) => !v)}
                   aria-expanded={showCats}
-                  className="w-full flex items-center justify-between gap-2 rounded-md bg-adblue px-3 py-2.5 2xl:py-3 text-sm 2xl:text-[14px] font-button font-bold text-white lg:cursor-default"
+                  className="lg:hidden mt-2 w-full flex items-center justify-between gap-2 rounded-md border border-adblue px-3 py-2.5 text-sm font-button font-bold text-adblue"
                 >
-                  <span className="flex items-center gap-2">
-                    <SlidersHorizontal className="w-4 h-4 lg:hidden" /> {byCategory ? 'Course Categories' : 'All Categories'}
-                    {category && <span className="lg:hidden font-medium text-white/85 truncate max-w-[150px]">· {category}</span>}
-                    {ticked.length > 0 && <span className="rounded-full bg-white/25 px-1.5 text-[11px]">{ticked.length}</span>}
+                  <span className="flex items-center gap-2 min-w-0">
+                    <SlidersHorizontal className="w-4 h-4 shrink-0" /> Categories
+                    {category && <span className="font-medium text-ink/70 truncate">· {category}</span>}
+                    {ticked.length > 0 && <span className="rounded-full bg-adblue text-white px-1.5 text-[11px]">{ticked.length}</span>}
                   </span>
-                  <ChevronDown className={`w-4 h-4 lg:hidden transition-transform ${showCats ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${showCats ? 'rotate-180' : ''}`} />
                 </button>
                 {byCategory ? (
                   <ul role="radiogroup" aria-label="Course category" className={`mt-2 2xl:mt-3 space-y-1.5 2xl:space-y-2 ${showCats ? 'block' : 'hidden'} lg:block`}>
@@ -296,26 +312,16 @@ function Catalogue() {
                     )}
                   </p>
                   <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                  <label className="flex items-center gap-1.5 text-xs font-button font-semibold text-slate-400">
-                    <span className="sr-only sm:not-sr-only">Price</span>
-                    <select
-                      value={price}
-                      onChange={(e) => update({ price: e.target.value || null })}
-                      aria-label="Price"
-                      className={`h-8 rounded-md border px-2 text-xs font-button font-semibold focus:outline-none focus:ring-2 focus:ring-adblue/30 ${price ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 bg-white text-ink'}`}
-                    >
-                      <option value="">All courses{catalog ? ` (${catalog.length})` : ''}</option>
-                      <option value="free">Free courses{catalog ? ` (${freeTotal})` : ''}</option>
-                      <option value="paid">Paid courses{catalog ? ` (${paidTotal})` : ''}</option>
-                    </select>
-                  </label>
                   <div className="flex items-center gap-1 overflow-x-auto" role="tablist" aria-label="Level">
-                    {tabs.map(([value, label]) => (
+                    {/* No "All levels" tab (client): on the course gallery every level shows until one is picked,
+                        and clicking the picked level again shows every level. A category page always shows one level. */}
+                    {LEVELS.map(([value, label]) => (
                       <button
                         key={label}
                         role="tab"
                         aria-selected={level === value}
-                        onClick={() => update({ level: value || null })}
+                        title={!byCategory && level === value ? 'Click again to show every level' : undefined}
+                        onClick={() => update({ level: !byCategory && level === value ? null : value })}
                         className={`shrink-0 h-8 px-3 rounded-md text-xs font-button font-semibold transition-colors ${level === value ? 'bg-adblue/10 text-adblue' : 'text-slate-400 hover:text-ink'}`}
                       >
                         {label}

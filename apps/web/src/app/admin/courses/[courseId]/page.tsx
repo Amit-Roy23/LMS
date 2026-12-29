@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { AssignmentDistributionTab } from '../../../../components/admin/assignment-distribution';
 import { CategoryInput } from '../../../../components/admin/category-input';
+import { ImagePicker } from '../../../../components/admin/image-picker';
 
 type Tab = 'details' | 'rules' | 'curriculum' | 'live' | 'assignments';
 
@@ -199,7 +200,7 @@ function DetailsTab({ course, onSaved }: { course: any; onSaved: () => void }) {
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input label="Cover image (web address or /media/... path)" value={form.thumbnail} onChange={(e) => setForm({ ...form, thumbnail: e.target.value })} />
+          <ImagePicker label="Cover image" optional value={form.thumbnail} onChange={(v) => setForm({ ...form, thumbnail: v })} hint="Wide JPG or WebP, about 1200 × 675 px (16:9). Without one, the card shows a coloured cover with the course name." />
           <div>
             <Input label="Offer price: what the learner pays (₹, includes GST)" type="number" min={0} value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
             <p className="text-xs text-slate-500 mt-1">Price changes need a main admin's PIN and OTP.</p>

@@ -12,6 +12,7 @@ import { Badge } from '../../../components/ui/badge';
 import { Input, Textarea } from '../../../components/ui/input';
 import { formatDateTime } from '../../../lib/utils';
 import { CalendarDays, Plus, ExternalLink, Save, X, Download, Users, Trash2, ArrowLeft } from 'lucide-react';
+import { ImagePicker } from '../../../components/admin/image-picker';
 
 interface AdminEvent {
   id: string;
@@ -138,7 +139,7 @@ function EventEditor({ initial, courses, onSaved, onClose }: { initial: Partial<
           <Input label="Speaker title" value={f.speakerTitle || ''} onChange={(e) => set('speakerTitle', e.target.value)} maxLength={160} />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Input label="Cover image (https:// or /path, optional)" value={f.coverImage || ''} onChange={(e) => set('coverImage', e.target.value)} />
+          <ImagePicker label="Cover image" optional value={f.coverImage || ''} onChange={(v) => set('coverImage', v)} hint="Wide JPG or WebP, about 1200 × 675 px. Shown on the event card and page." />
           <div className="space-y-1.5">
             <label htmlFor="ev-course" className="block text-sm font-medium text-ink">Linked course (optional)</label>
             <select id="ev-course" value={f.courseId || ''} onChange={(e) => set('courseId', e.target.value || null)} className="h-11 w-full rounded-xl border border-[#cbd5e1] bg-white px-3 text-sm text-ink">
