@@ -189,6 +189,52 @@
     border-color: #C3CFEA;
   }
 
+  /* Light sweep across a button on hover: draws the eye to the main actions */
+  .btn-shine {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+  }
+  .btn-shine::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -60%;
+    width: 45%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .btn-shine:hover,
+  .btn-shine:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -12px rgba(41, 80, 167, 0.55);
+  }
+  .btn-shine:hover::after,
+  .btn-shine:focus-visible::after {
+    left: 120%;
+  }
+
+  /* Soft ring that pulses out of a badge icon */
+  .pulse-ring {
+    position: relative;
+  }
+  .pulse-ring::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 9999px;
+    border: 2px solid currentColor;
+    opacity: 0;
+    animation: pulse-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.85); opacity: 0.6; }
+    70%, 100% { transform: scale(1.5); opacity: 0; }
+  }
+
   /* Loading skeleton */
   .skeleton {
     background: linear-gradient(90deg, #eef2f7 0px, #f8fafc 120px, #eef2f7 240px);
@@ -228,6 +274,10 @@
   .reveal {
     opacity: 1;
     transform: none;
+  }
+  .btn-shine::after,
+  .pulse-ring::before {
+    display: none;
   }
 }
 

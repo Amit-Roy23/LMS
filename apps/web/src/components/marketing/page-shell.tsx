@@ -57,9 +57,9 @@ export function PagePanel({
     <section id={id} className={`relative flex-1 scroll-mt-24 ${after ? 'pb-14 2xl:pb-20' : ''}`}>
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-0 -mt-28 lg:-mt-32 2xl:-mt-[90px] relative z-10">
         {bare ? (
-          children
+          <div className="animate-fade-up [animation-delay:150ms]">{children}</div>
         ) : (
-          <div className={`rounded-xl bg-white shadow-lift border-b-[6px] 2xl:border-b-[10px] border-adblue p-4 sm:p-6 lg:p-8 2xl:px-20 2xl:pt-16 2xl:pb-20 ${className}`}>
+          <div className={`rounded-xl bg-white shadow-lift border-b-[6px] 2xl:border-b-[10px] border-adblue p-4 sm:p-6 lg:p-8 2xl:px-20 2xl:pt-16 2xl:pb-20 animate-fade-up [animation-delay:150ms] ${className}`}>
             {children}
           </div>
         )}

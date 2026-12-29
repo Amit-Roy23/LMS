@@ -172,7 +172,7 @@ function Catalogue() {
               aria-label="Search courses"
               className="flex-1 min-w-0 h-11 2xl:h-[60px] bg-transparent text-sm 2xl:text-[16px] text-ink placeholder:text-slate-500 focus:outline-none"
             />
-            <button type="submit" className="h-11 2xl:h-[64px] px-5 sm:px-8 2xl:px-12 2xl:text-[21px] rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
+            <button type="submit" className="btn-shine h-11 2xl:h-[64px] px-5 sm:px-8 2xl:px-12 2xl:text-[21px] rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
               Search
             </button>
           </form>

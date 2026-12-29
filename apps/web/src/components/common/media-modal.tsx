@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { videoKind } from '@academy/shared';
 
@@ -60,7 +61,9 @@ export function MediaModal({
   const shape = ratio || (videoUrl && /youtube\.com\/shorts\//i.test(videoUrl) ? 9 / 16 : 16 / 9);
   // As wide as fits: never taller than the screen (minus the close button and caption), never wider than 64rem
   const frameWidth = `min(64rem, calc((100vh - 9rem) * ${shape.toFixed(4)}))`;
-  return (
+  // Rendered at the top of the page, so a card with an animation or transform around the button
+  // can never trap the pop-up inside it
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -103,6 +106,7 @@ export function MediaModal({
         ) : null}
         <p className="mt-3 text-center text-sm text-white/85">{title}</p>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

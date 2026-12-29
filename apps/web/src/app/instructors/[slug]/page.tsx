@@ -7,6 +7,7 @@ import { ConnectBand } from '../../../components/common/connect-band';
 import { CourseCard, formatDurationShort } from '../../../components/course/course-card';
 import { EnquiryForm } from '../../../components/marketing/enquiry-form';
 import { fetchPublic } from '../../../lib/api';
+import { CountUp } from '../../../components/motion/count-up';
 import { SITE_URL } from '../../../lib/site';
 import { withSeo } from '../../../lib/site-server';
 import {
@@ -137,7 +138,7 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
   ];
 
   const tabClass = (active: boolean) =>
-    `inline-flex items-center h-10 2xl:h-12 px-6 2xl:px-8 text-[13px] 2xl:text-[15px] font-semibold rounded-t-md border border-b-0 ${
+    `inline-flex items-center transition-colors h-10 2xl:h-12 px-6 2xl:px-8 text-[13px] 2xl:text-[15px] font-semibold rounded-t-md border border-b-0 ${
       active ? 'bg-white text-adblue border-grey3 relative top-px' : 'bg-grey2 text-slate-500 border-transparent hover:text-adblue'
     }`;
 
@@ -159,9 +160,9 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-white font-semibold">{showCourses ? 'Courses' : 'Profile'}</span>
           </nav>
-          <h1 className="mt-3 2xl:mt-4 font-display font-extrabold text-3xl sm:text-[44px] 2xl:text-[52px] leading-tight">{p.name}</h1>
+          <h1 className="mt-3 2xl:mt-4 font-display font-extrabold text-3xl sm:text-[44px] 2xl:text-[52px] leading-tight animate-fade-up">{p.name}</h1>
           {/* Template: a short bio under the name */}
-          <p className="mt-2 2xl:mt-3 max-w-[660px] text-sm sm:text-base 2xl:text-[18px] leading-relaxed text-white/90">{shortBio(p.bio, p.headline)}</p>
+          <p className="mt-2 2xl:mt-3 max-w-[660px] text-sm sm:text-base 2xl:text-[18px] leading-relaxed text-white/90 animate-fade-up [animation-delay:120ms]">{shortBio(p.bio, p.headline)}</p>
         </div>
       </section>
 
@@ -169,21 +170,21 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
         <div className="max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 -mt-20 lg:-mt-[80px] 2xl:-mt-[115px] relative grid grid-cols-1 lg:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr] 2xl:grid-cols-[405px_1fr] gap-6 lg:gap-8 2xl:gap-4 items-start">
           {/* Left: photo, mentorship, what they teach, enquiry */}
           <aside className="lg:col-start-1 lg:row-start-1">
-            <div className="rounded-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.12)] p-3 2xl:p-5">
-              <div className="relative aspect-square w-full max-w-[300px] mx-auto lg:max-w-none rounded-lg overflow-hidden bg-grey1">
+            <div className="rounded-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.12)] p-3 2xl:p-5 animate-fade-up [animation-delay:150ms]">
+              <div className="group/photo relative aspect-square w-full max-w-[300px] mx-auto lg:max-w-none rounded-lg overflow-hidden bg-grey1">
                 {p.avatar ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.avatar} alt={p.name} className="w-full h-full object-cover" />
+                  <img src={p.avatar} alt={p.name} className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/photo:scale-105" />
                 ) : (
                   <span className="w-full h-full flex items-center justify-center bg-adblue text-white font-display font-extrabold text-7xl">{first.charAt(0)}</span>
                 )}
-                <span aria-hidden className="absolute right-2.5 bottom-2.5 2xl:right-3 2xl:bottom-3 w-11 h-11 2xl:w-14 2xl:h-14 rounded-full bg-white shadow-lift flex items-center justify-center text-adblue">
+                <span aria-hidden className="absolute right-2.5 bottom-2.5 2xl:right-3 2xl:bottom-3 w-11 h-11 2xl:w-14 2xl:h-14 rounded-full bg-white shadow-lift flex items-center justify-center text-adblue animate-float">
                   <ThumbsUp className="w-5 h-5 2xl:w-7 2xl:h-7 fill-current" />
                 </span>
               </div>
               <Link
                 href={`/contact?topic=${encodeURIComponent(`1-on-1 mentorship with ${p.name}`)}`}
-                className="mt-3 flex items-center justify-center h-10 2xl:h-12 rounded-md bg-adblue text-white text-sm 2xl:text-[17px] font-button font-bold hover:brightness-110"
+                className="btn-shine mt-3 flex items-center justify-center h-10 2xl:h-12 rounded-md bg-adblue text-white text-sm 2xl:text-[17px] font-button font-bold hover:brightness-110"
               >
                 Personal Mentorship Request
               </Link>
@@ -221,12 +222,14 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
           </aside>
 
           {/* Right: stats strip, tabs, content */}
-          <div className="min-w-0 space-y-6 2xl:space-y-8 lg:col-start-2 lg:row-start-1 lg:row-span-2">
-            <div className="rounded-lg bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.12)] grid grid-cols-2 sm:grid-cols-5 overflow-hidden">
-              <div className="col-span-2 sm:col-span-1 bg-adblue text-white flex flex-col items-center justify-center py-3 2xl:py-4 m-1.5 rounded-md">
-                <BadgeCheck className="w-5 h-5 2xl:w-7 2xl:h-7" />
-                <p className="mt-1 text-sm 2xl:text-[19px] font-bold leading-none">Verified</p>
-                <p className="text-[11px] 2xl:text-[13px] text-white/80">Instructor</p>
+          <div className="min-w-0 space-y-8 2xl:space-y-10 lg:col-start-2 lg:row-start-1 lg:row-span-2">
+            <div className="rounded-lg bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.12)] grid grid-cols-2 sm:grid-cols-5 overflow-hidden animate-fade-up [animation-delay:200ms]">
+              <div className="col-span-2 sm:col-span-1 bg-adblue text-white flex flex-col items-center justify-center gap-1.5 py-4 2xl:py-6 m-2 rounded-md">
+                <span className="pulse-ring rounded-full text-white">
+                  <BadgeCheck className="w-6 h-6 2xl:w-8 2xl:h-8" />
+                </span>
+                <p className="mt-0.5 text-sm 2xl:text-[19px] font-bold leading-none">Verified</p>
+                <p className="text-[11px] 2xl:text-[13px] leading-tight text-white/85">Instructor</p>
               </div>
               {[
                 [p.averageRating != null ? p.averageRating.toFixed(1) : 'New', p.reviewsCount ? `${p.reviewsCount} reviews` : 'Rating', Star],
@@ -234,10 +237,12 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
                 [String(stats.lessons), 'Lessons', BookOpen],
                 [liveTime, 'Live sessions', Clock3],
               ].map(([value, label, Icon]: any, i) => (
-                <div key={label} className={`flex flex-col items-center justify-center text-center py-3 px-2 ${i ? 'sm:border-l border-grey3' : ''} ${i % 2 ? 'border-l sm:border-l' : ''} border-t sm:border-t-0 border-grey3`}>
-                  <Icon className={`w-5 h-5 2xl:w-7 2xl:h-7 ${i === 0 ? 'text-amber-400 fill-amber-400' : 'text-ink'}`} />
-                  <p className={`mt-1 font-bold text-ink leading-none whitespace-nowrap ${String(value).length > 8 ? 'text-sm 2xl:text-[18px]' : 'text-base 2xl:text-[22px]'}`}>{value}</p>
-                  <p className="text-[11px] 2xl:text-[13px] text-adblue">{label}</p>
+                <div key={label} className={`group/stat flex flex-col items-center justify-center gap-1.5 text-center py-5 2xl:py-7 px-2 transition-colors duration-300 hover:bg-adblue/5 ${i ? 'sm:border-l border-grey3' : ''} ${i % 2 ? 'border-l sm:border-l' : ''} border-t sm:border-t-0 border-grey3`}>
+                  <Icon className={`w-6 h-6 2xl:w-8 2xl:h-8 transition-transform duration-300 group-hover/stat:-translate-y-0.5 group-hover/stat:scale-110 ${i === 0 ? 'text-amber-400 fill-amber-400' : 'text-ink group-hover/stat:text-adblue'}`} />
+                  <p className={`mt-0.5 font-bold text-ink leading-none whitespace-nowrap ${String(value).length > 8 ? 'text-sm 2xl:text-[18px]' : 'text-base 2xl:text-[22px]'}`}>
+                    <CountUp value={String(value)} />
+                  </p>
+                  <p className="text-[11px] 2xl:text-[13px] leading-tight text-adblue">{label}</p>
                 </div>
               ))}
             </div>
@@ -251,7 +256,7 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
                   View Courses
                 </Link>
               </div>
-              <div className="rounded-b-xl rounded-tr-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.10)] p-5 sm:p-7 2xl:p-9 space-y-8 2xl:space-y-10">
+              <div className="rounded-b-xl rounded-tr-xl bg-white border border-grey3 animate-fade-up [animation-delay:260ms] shadow-[0_8px_24px_rgba(15,23,42,0.10)] p-5 sm:p-7 2xl:p-9 space-y-8 2xl:space-y-10">
                 {showCourses ? (
                   <section>
                     <Heading blue="Courses by" red={first} sub="Every course has video lessons, quizzes, mentor-reviewed projects and a verifiable certificate." />

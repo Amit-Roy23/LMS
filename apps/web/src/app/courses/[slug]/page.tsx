@@ -254,7 +254,7 @@ export default function CourseDetailPage() {
         )}
         <Link
           href={wantsLive ? `/contact?topic=${encodeURIComponent(`the live batch of ${course.title}`)}` : enrollHref}
-          className="flex items-center justify-center h-11 2xl:h-12 rounded-md bg-adblue text-white text-sm 2xl:text-[17px] font-button font-bold hover:brightness-110"
+          className="btn-shine flex items-center justify-center h-11 2xl:h-12 rounded-md bg-adblue text-white text-sm 2xl:text-[17px] font-button font-bold hover:brightness-110"
         >
           {course.isEnrolled ? 'Continue learning' : wantsLive ? 'Book a live batch seat' : course.price > 0 ? 'Enrol Now' : 'Start Learning Free'}
         </Link>
