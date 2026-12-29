@@ -6,6 +6,8 @@ import { SubscriptionPolicyLink } from '../legal/subscription-policy-modal';
 import { planPriceFor, type HomeContent } from '@academy/shared';
 import { Navbar } from '../common/navbar';
 import { Footer } from '../common/footer';
+import { CountUp } from '../motion/count-up';
+import { RisingWords } from './page-shell';
 import { MediaModal } from '../common/media-modal';
 import { Reveal } from '../motion/reveal';
 import { CourseCard, CourseCardSkeleton } from '../course/course-card';
@@ -69,7 +71,7 @@ const BODY = 'text-ink/75';
 /** Section heading from the design: small eyebrow, two-colour title on one line on computers, short intro. */
 export function SectionHead({ eyebrow, blue, red, text, light = false, align = 'center' }: { eyebrow: string; blue: string; red?: string; text?: string; light?: boolean; align?: 'center' | 'left' }) {
   return (
-    <div className={align === 'center' ? 'text-center mx-auto max-w-5xl' : 'max-w-xl'}>
+    <div data-reveal className={align === 'center' ? 'text-center mx-auto max-w-5xl' : 'max-w-xl'}>
       <p className={`text-xs sm:text-sm 2xl:text-[19px] font-medium ${light ? 'text-white/85' : 'text-ink'}`}>{eyebrow}</p>
       <h2 className={`mt-1.5 2xl:mt-2 font-display text-[28px] sm:text-[36px] lg:text-[40px] 2xl:text-[46px] leading-[1.12] font-extrabold tracking-[-0.01em] ${light ? 'text-white' : 'text-adblue'}`}>
         {blue} {red && <span className={light ? 'text-white' : 'text-adred'}>{red}</span>}
@@ -174,9 +176,9 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
               <span className="w-2 h-2 2xl:w-2.5 2xl:h-2.5 rounded-full bg-adred" /> New programs in Design, Marketing &amp; Cloud
             </p>
             <h1 className="mt-4 2xl:mt-5 text-[36px] sm:text-[48px] lg:text-[46px] xl:text-[54px] 2xl:text-[60px] leading-[0.9] font-extrabold tracking-[-0.01em]">
-              <span className="text-adblue">Build job-ready skills.</span>
+              <span className="text-adblue"><RisingWords text="Build job-ready skills." /></span>
               <br />
-              <span className="text-adred">Prove them with a certificate.</span>
+              <span className="text-adred"><RisingWords text="Prove them with a certificate." start={420} /></span>
             </h1>
             <p className="mt-4 2xl:mt-5 text-[28px] sm:text-[36px] xl:text-[44px] 2xl:text-[50px] leading-[0.95] font-light text-ink">Entrance Test and Scholarship</p>
             <p className={`mt-4 2xl:mt-6 max-w-lg 2xl:max-w-[520px] text-[15px] sm:text-base xl:text-[17px] 2xl:text-[18px] leading-relaxed 2xl:leading-[1.6] ${BODY}`}>
@@ -227,12 +229,12 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       </section>
 
       {/* ───────── Stats band ───────── */}
-      <section className="bg-adred text-white">
-        <div className={`${CARD} grid grid-cols-3 lg:grid-cols-6 gap-y-4 lg:divide-x divide-white/25 py-8 lg:pt-10 lg:pb-12 2xl:pt-11 2xl:pb-[52px]`}>
+      <section className="sheen bg-adred text-white">
+        <div className={`${CARD} relative grid grid-cols-3 lg:grid-cols-6 gap-y-4 lg:divide-x divide-white/25 py-8 lg:pt-10 lg:pb-12 2xl:pt-11 2xl:pb-[52px]`}>
           {stats.map((s) => (
-            <div key={s.label} className="px-2 py-2 text-center">
+            <div key={s.label} data-reveal="zoom" className="px-2 py-2 text-center">
               <p className="font-display font-extrabold text-[34px] sm:text-[48px] xl:text-[64px] 2xl:text-[86px] leading-[0.85] tracking-[-0.02em]">
-                {statsReady ? s.value : <span className="inline-block h-[0.8em] w-[1.6em] rounded-md bg-white/25 animate-pulse align-middle" aria-label="Loading" />}
+                {statsReady ? <CountUp value={s.value} duration={1600} /> : <span className="inline-block h-[0.8em] w-[1.6em] rounded-md bg-white/25 animate-pulse align-middle" aria-label="Loading" />}
               </p>
               <p className="mt-2 2xl:mt-1 text-xs sm:text-[14px] xl:text-[17px] 2xl:text-[21px] leading-tight text-white max-w-[11rem] mx-auto">{s.label}</p>
             </div>
@@ -393,6 +395,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
               const Icon = FEATURE_ICONS[i];
               return (
                 <li
+                  data-reveal="left"
                   key={f.title}
                   className="group relative rounded-md p-4 2xl:px-5 2xl:py-[18px] pr-14 2xl:pr-20 bg-white text-ink border border-transparent transition-colors duration-200 hover:bg-adblue hover:border-white/50 hover:text-white"
                 >
@@ -633,7 +636,8 @@ export function CategoryTile({ c }: { c: { name: string; count: number } }) {
   return (
     <Link
       href={`/courses?category=${encodeURIComponent(c.name)}`}
-      className="group w-full rounded-md bg-white text-ink overflow-hidden flex flex-col shadow-[0_4px_10px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 transition-transform"
+      data-tilt="7"
+      className="group relative w-full rounded-md bg-white text-ink overflow-hidden flex flex-col shadow-[0_4px_10px_rgba(0,0,0,0.25)] hover:-translate-y-0.5 transition-transform"
     >
       <div className="flex items-start justify-between gap-2 p-4 2xl:px-6 2xl:pt-6 2xl:pb-5">
         <div className="min-w-0">
@@ -788,6 +792,7 @@ export function TestimonialCard({ t, blue, onPlay, wide = false }: { t: HomeCont
   return (
     // With a video story, the whole card opens it in the pop-up (vertical reels play upright); the YouTube button marks it
     <article
+      data-reveal
       onClick={t.videoUrl ? onPlay : undefined}
       className={`relative min-h-[330px] sm:min-h-[400px] lg:min-h-[480px] 2xl:min-h-[588px] rounded-xl overflow-hidden p-5 2xl:p-6 flex flex-col text-white shadow-lift ${blue ? 'bg-adblue' : 'bg-[#3a3a3a]'} ${wide ? 'snap-start shrink-0 w-[80%] sm:w-[calc((100%-2.5rem)/3)]' : ''} ${t.videoUrl ? 'group cursor-pointer' : ''}`}
     >
@@ -1026,7 +1031,7 @@ export function Plans({ content: initial }: { content?: HomeContent }) {
             const from = special.length > 0;
             const other = t === 'annual' ? std.twoYear : std.annual;
             return (
-              <div key={p.name} className={`rounded-xl bg-white overflow-hidden shadow-lift flex flex-col ${p.highlight ? 'ring-2 ring-adblue md:-translate-y-2' : ''}`}>
+              <div key={p.name} data-reveal data-tilt="4" className={`relative rounded-xl bg-white overflow-hidden shadow-lift flex flex-col ${p.highlight ? 'glow-border md:-translate-y-2' : ''}`}>
                 <div className={`px-5 pt-4 text-center ${p.highlight ? 'bg-adblue text-white' : 'bg-grey3/70 text-ink'}`}>
                   <h3 className="font-display text-2xl 2xl:text-[34px] font-extrabold">{p.name}</h3>
                   <p className={`text-[11px] 2xl:text-[14px] ${p.highlight ? 'text-white/85' : 'text-slate-400'}`}>{p.tagline}</p>
@@ -1087,13 +1092,13 @@ export function Plans({ content: initial }: { content?: HomeContent }) {
 function FreeSpotlight({ courses }: { courses: { slug: string; title: string }[] }) {
   const one = courses.length === 1;
   return (
-    <div className="relative mt-8 2xl:mt-10 mb-2 overflow-hidden rounded-xl bg-gradient-to-r from-adred via-[#d62a14] to-[#e0452a] text-white shadow-lift">
+    <div data-reveal className="sheen relative mt-8 2xl:mt-10 mb-2 overflow-hidden rounded-xl bg-gradient-to-r from-adred via-[#d62a14] to-[#e0452a] text-white shadow-lift">
       {/* soft circles for depth */}
       <span className="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-white/10" aria-hidden />
       <span className="absolute -bottom-20 left-1/3 w-64 h-64 rounded-full bg-white/[0.07]" aria-hidden />
       <div className="relative flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-8 p-5 sm:p-6 2xl:px-10 2xl:py-8">
         <span className="hidden sm:flex shrink-0 w-16 h-16 2xl:w-20 2xl:h-20 rounded-2xl bg-white text-adred items-center justify-center shadow-md rotate-[-6deg]">
-          <Gift className="w-8 h-8 2xl:w-10 2xl:h-10" />
+          <Gift className="wiggle w-8 h-8 2xl:w-10 2xl:h-10" />
         </span>
         <div className="flex-1 min-w-0">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] 2xl:text-[13px] font-bold uppercase tracking-wider">
