@@ -165,7 +165,7 @@ export default async function InstructorProfilePage({ params, searchParams }: Pr
         </div>
       </section>
 
-      <div className="flex-1 bg-[linear-gradient(to_bottom,#fff_0,#fff_calc(100%-200px),#0064AE_calc(100%-200px))] pb-14">
+      <div className="flex-1 bg-[linear-gradient(to_bottom,#fff_0,#fff_calc(100%-200px),#2950A7_calc(100%-200px))] pb-14">
         <div className="max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 -mt-20 lg:-mt-[80px] 2xl:-mt-[115px] relative grid grid-cols-1 lg:grid-cols-[300px_1fr] xl:grid-cols-[340px_1fr] 2xl:grid-cols-[405px_1fr] gap-6 lg:gap-8 2xl:gap-4 items-start">
           {/* Left: photo, mentorship, what they teach, enquiry */}
           <aside className="lg:col-start-1 lg:row-start-1">

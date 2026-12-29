@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Navbar } from '../../components/common/navbar';
 import { Footer } from '../../components/common/footer';
+import { PageHero, PagePanel } from '../../components/marketing/page-shell';
 import { EnquiryForm } from '../../components/marketing/enquiry-form';
 import { getSitePage } from '../../components/legal/editable-policy';
 import { getSiteConfig, withSeo } from '../../lib/site-server';
@@ -39,23 +39,17 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   ].filter(Boolean) as { icon: any; label: string; value: string; href?: string }[];
 
   return (
-    <div className="min-h-screen flex flex-col bg-cream">
+    <div className="min-h-screen flex flex-col bg-white text-ink">
       <Navbar />
-      {/* Client (video 6): same banner as the Courses and Subscription pages, both cards overlap it at the same height */}
-      <section className="relative overflow-hidden bg-[#2b2b2b] text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/site/courses/hero-bg.webp" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/30 to-black/10" aria-hidden />
-        <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 2xl:pt-16 pb-32 lg:pb-28 2xl:pb-[150px]">
-          <nav aria-label="Breadcrumb" className="text-[13px] 2xl:text-[15px] text-white/80">
-            <Link href="/" className="hover:text-white">Home</Link> <span aria-hidden>›</span> <span className="text-white font-semibold">Admissions &amp; enquiries</span>
-          </nav>
-          <h1 className="mt-2 2xl:mt-4 font-display text-[32px] sm:text-[48px] 2xl:text-[56px] leading-[1.05] font-extrabold text-white">{page?.title || 'Talk to an advisor'}</h1>
-          <p className="mt-3 max-w-xl 2xl:max-w-[640px] 2xl:text-[18px] text-white/90">{intro.trim()}</p>
-        </div>
-      </section>
+      {/* Same layout as the Courses page: banner with the two cards overlapping it */}
+      <PageHero
+        eyebrow="Admissions & enquiries"
+        title={page?.title || 'Talk to an advisor'}
+        text={intro.trim()}
+      />
 
-      <main className="relative flex-1 max-w-[1304px] mx-auto w-full px-4 sm:px-6 lg:px-8 -mt-20 lg:-mt-16 2xl:-mt-[90px] pb-14 grid grid-cols-1 lg:grid-cols-[1fr_1.5fr] gap-6 lg:gap-8 items-start">
+      <PagePanel bare>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.5fr] gap-6 lg:gap-8 items-start">
         <div className="rounded-xl bg-white border border-grey3 p-6 shadow-[0_8px_24px_rgba(15,23,42,0.12)] space-y-5">
           <h2 className="font-bold text-ink">How to reach us</h2>
           <ul className="space-y-4">
@@ -78,7 +72,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           <h2 className="text-xl font-bold text-ink mb-5">Send an enquiry</h2>
           <EnquiryForm source={sp.plan ? "PLAN_ENQUIRY" : "CONTACT_PAGE"} initialMessage={initialMessage} />
         </div>
-      </main>
+        </div>
+      </PagePanel>
       <Footer />
     </div>
   );

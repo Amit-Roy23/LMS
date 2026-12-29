@@ -49,7 +49,7 @@ function VideoField({ label, value, onChange, hint }: { label: string; value: st
 function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <label className="inline-flex items-center gap-2 cursor-pointer select-none text-sm font-medium text-ink">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="w-4 h-4 accent-[#0064AE]" />
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="w-4 h-4 accent-[#2950A7]" />
       {label}
     </label>
   );

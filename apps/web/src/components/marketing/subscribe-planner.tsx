@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { SubscriptionPolicyLink } from '../legal/subscription-policy-modal';
 import { useSearchParams } from 'next/navigation';
 import { BookCopy, Users, Clock3, Hammer, CheckCircle2, ChevronDown, ChevronRight, X, FileText } from 'lucide-react';
 import { CourseCard } from '../course/course-card';
@@ -54,7 +55,7 @@ export function SubscribePlanner() {
 
   return (
     <div className="bg-white">
-      <div className="max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 -mt-28 lg:-mt-20 2xl:-mt-[115px] relative grid grid-cols-1 lg:grid-cols-[260px_1fr] 2xl:grid-cols-[295px_1fr] gap-6 lg:gap-8 2xl:gap-5 items-start pb-16 2xl:pb-24">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-0 -mt-28 lg:-mt-32 2xl:-mt-[90px] relative z-10 grid grid-cols-1 lg:grid-cols-[260px_1fr] 2xl:grid-cols-[295px_1fr] gap-6 lg:gap-8 2xl:gap-5 items-start pb-16 2xl:pb-24">
         {/* Categories */}
         <aside className="rounded-xl bg-white border border-grey3 shadow-[0_8px_24px_rgba(15,23,42,0.12)] p-3 2xl:p-4 lg:mt-[92px] 2xl:mt-0 lg:row-span-2">
           <button
@@ -79,7 +80,7 @@ export function SubscribePlanner() {
                       key={c.name}
                       className={`flex items-center gap-2.5 h-10 2xl:h-11 px-3 rounded-md border text-[13px] 2xl:text-[14px] font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08)] cursor-pointer transition-colors ${on ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}
                     >
-                      <input type="radio" name="plan-category" className="w-4 h-4 accent-[#0064AE]" checked={on} onChange={() => setPicked(c.name)} />
+                      <input type="radio" name="plan-category" className="w-4 h-4 accent-[#2950A7]" checked={on} onChange={() => setPicked(c.name)} />
                       <span className="truncate">{c.name}</span>
                       <span className="ml-auto text-[11px] text-ink/60">{c.count}</span>
                     </label>
@@ -149,7 +150,7 @@ export function SubscribePlanner() {
                   <div className="flex gap-5" role="radiogroup" aria-label="Validity">
                     {([12, 24] as const).map((m) => (
                       <label key={m} className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="validity" checked={months === m} onChange={() => setMonths(m)} className="w-5 h-5 accent-[#DC290C]" />
+                        <input type="radio" name="validity" checked={months === m} onChange={() => setMonths(m)} className="w-5 h-5 accent-[#C11001]" />
                         <span className="leading-tight">
                           <span className="block font-bold whitespace-nowrap 2xl:text-[19px]">{m} Months</span>
                           <span className="block text-[11px] text-white/80">Validity</span>
@@ -176,12 +177,11 @@ export function SubscribePlanner() {
                 Proceed Next sends your choice to our admissions team, who confirm the category and activate your subscription.
               </p>
               {/* Client: the policy link must be easy to see, not small print */}
-              <Link
-                href="/subscription-policy"
+              <SubscriptionPolicyLink
                 className="shrink-0 self-start sm:self-auto inline-flex items-center gap-2 rounded-full border-2 border-adred bg-white px-4 py-2 text-sm 2xl:text-base font-button font-bold text-adred hover:bg-adred hover:text-white transition-colors"
               >
                 <FileText className="w-4 h-4" /> Subscription Policy <ChevronRight className="w-4 h-4" />
-              </Link>
+              </SubscriptionPolicyLink>
             </div>
           </div>
 

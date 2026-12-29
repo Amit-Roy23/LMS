@@ -56,13 +56,13 @@ export function PortalShell({
     .sort((a, b) => b.href.length - a.href.length)[0];
 
   const Sidebar = (
-    <div className="flex h-full flex-col bg-night-950 text-night-300">
-      <div className="flex items-center justify-between px-5 h-16 lg:h-[72px] shrink-0">
+    <div className="flex h-full flex-col bg-white text-ink border-r border-grey3">
+      <div className="flex items-center justify-between px-5 h-16 lg:h-[72px] shrink-0 border-b border-grey3">
         <Link href="/" className="flex items-center gap-3">
-          <BrandLogo tone="dark" size="sm" caption={<span className="uppercase tracking-wider">{portalLabel}</span>} />
+          <BrandLogo size="sm" caption={<span className="uppercase tracking-wider">{portalLabel}</span>} />
         </Link>
         <button
-          className="lg:hidden p-2 rounded-lg text-night-400 hover:text-white hover:bg-white/5"
+          className="lg:hidden p-2 rounded-lg text-slate-500 hover:text-ink hover:bg-grey2"
           onClick={() => setDrawerOpen(false)}
           aria-label="Close menu"
         >
@@ -80,7 +80,7 @@ export function PortalShell({
             return (
               <span
                 key={item.href}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-night-600 cursor-not-allowed"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-button font-semibold text-slate-600 opacity-60 cursor-not-allowed"
               >
                 <Icon className="w-[18px] h-[18px] shrink-0" />
                 {item.label}
@@ -91,32 +91,32 @@ export function PortalShell({
             <Link
               key={item.href}
               href={item.href}
-              className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                isActive ? 'bg-white/10 text-white' : 'hover:bg-white/5 hover:text-white'
+              aria-current={isActive ? 'page' : undefined}
+              className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-button font-semibold transition-colors ${
+                isActive ? 'bg-adblue text-white shadow-card' : 'text-ink/80 hover:bg-adblue/10 hover:text-adblue'
               }`}
             >
-              {isActive && <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-brand-gradient" />}
-              <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'text-indigo-500' : 'text-night-500 group-hover:text-night-300'}`} />
+              <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'text-white' : 'text-adblue/80 group-hover:text-adblue'}`} />
               {item.label}
             </Link>
           );
         })}
       </nav>
 
-      <div className="m-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+      <div className="m-3 p-3 rounded-lg bg-grey2 border border-grey3">
         <div className="flex items-center gap-3">
-          <span className="w-9 h-9 rounded-full bg-brand-gradient flex items-center justify-center text-sm font-bold text-white shrink-0">
+          <span className="w-9 h-9 rounded-full bg-adblue flex items-center justify-center text-sm font-bold text-white shrink-0">
             {user.name.charAt(0)}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold text-white truncate">{user.name}</span>
-            <span className="block text-xs text-night-500 truncate">{user.email}</span>
+            <span className="block text-sm font-semibold text-ink truncate">{user.name}</span>
+            <span className="block text-xs text-slate-500 truncate">{user.email}</span>
           </span>
           <button
             onClick={onLogout}
             title="Log out"
             aria-label="Log out"
-            className="p-2 rounded-lg text-night-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-2 rounded-lg text-slate-500 hover:text-adred hover:bg-adred/10 transition-colors"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -126,7 +126,7 @@ export function PortalShell({
   );
 
   return (
-    <div className="min-h-screen bg-cream text-ink lg:pl-64">
+    <div className="min-h-screen bg-grey2 text-ink lg:pl-64">
       {/* Desktop sidebar */}
       <aside className="hidden lg:block fixed inset-y-0 left-0 w-64 z-30">{Sidebar}</aside>
 
@@ -142,7 +142,7 @@ export function PortalShell({
         </div>
       )}
 
-      <header className="sticky top-0 z-20 h-16 lg:h-[72px] glass border-b border-[#e2e8f0] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-20 h-16 lg:h-[72px] bg-white/95 backdrop-blur border-b border-grey3 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <button
             className="lg:hidden p-2 -ml-2 rounded-lg text-slate-300 hover:bg-cream-100"

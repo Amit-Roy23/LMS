@@ -4,11 +4,12 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Navbar } from '../../../components/common/navbar';
 import { Footer } from '../../../components/common/footer';
+import { PageHero, PagePanel } from '../../../components/marketing/page-shell';
 import { Card, CardHeader, CardTitle, CardContent } from '../../../components/ui/card';
 import { Badge } from '../../../components/ui/badge';
 import { Button } from '../../../components/ui/button';
 import { apiClient } from '../../../lib/api';
-import { ShieldCheck, Award, CheckCircle2, Download, AlertTriangle, Calendar, User, BookOpen } from 'lucide-react';
+import { Award, CheckCircle2, Download, AlertTriangle, Calendar, User, BookOpen } from 'lucide-react';
 import { formatDate } from '../../../lib/utils';
 import Link from 'next/link';
 
@@ -37,27 +38,23 @@ export default function CertificateVerificationPage() {
   }, [certificateId]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+    <div className="min-h-screen flex flex-col bg-white text-ink">
       <Navbar />
 
-      <main className="flex-1 max-w-4xl mx-auto px-4 py-20 w-full">
-        <div className="text-center space-y-2 mb-10">
-          <Badge variant="success" className="gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5" /> Official Verification Registry
-          </Badge>
-          <h1 className="text-3xl font-extrabold text-ink">Certificate Authentication</h1>
-          <p className="text-xs text-slate-400">
-            Cryptographic ledger validation for ADSIGN Skill Academy credentials
-          </p>
-        </div>
-
+      <PageHero
+        eyebrow="Official Verification Registry"
+        title="Certificate Authentication"
+        text="Check that an ADSIGN Skill Academy certificate is genuine."
+      />
+      <PagePanel bare>
+        <div className="max-w-4xl mx-auto">
         {isLoading ? (
-          <Card className="border-slate-800 bg-slate-900/80 p-12 text-center">
+          <Card className="border-grey3 bg-white shadow-lift p-12 text-center">
             <div className="w-10 h-10 rounded-full border-4 border-indigo-500 border-t-transparent animate-spin mx-auto mb-4" />
             <p className="text-xs text-slate-400">Verifying credential on academy registry...</p>
           </Card>
         ) : error ? (
-          <Card className="border-rose-500/40 bg-rose-950/20 p-8 text-center space-y-4">
+          <Card className="border-rose-500/40 bg-white shadow-lift p-8 text-center space-y-4">
             <AlertTriangle className="w-12 h-12 text-rose-400 mx-auto" />
             <div>
               <h3 className="text-lg font-bold text-ink">Verification Failed</h3>
@@ -132,7 +129,8 @@ export default function CertificateVerificationPage() {
             </div>
           </Card>
         )}
-      </main>
+        </div>
+      </PagePanel>
 
       <Footer />
     </div>

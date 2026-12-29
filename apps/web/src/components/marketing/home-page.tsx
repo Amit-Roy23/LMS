@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { SubscriptionPolicyLink } from '../legal/subscription-policy-modal';
 import { planPriceFor, type HomeContent } from '@academy/shared';
 import { Navbar } from '../common/navbar';
 import { Footer } from '../common/footer';
@@ -489,7 +490,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       {/* ───────── Upcoming live classes ───────── */}
       <section id="live-classes" className="relative pt-16 lg:pt-20 2xl:pt-24 scroll-mt-20 border-t border-grey3/60">
         {/* The schedule sits in a white card that runs into the blue FAQ band, as in the design */}
-        <div className="absolute inset-x-0 bottom-0 h-16 2xl:h-24 bg-[#2a8fbd]" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-16 2xl:h-24 bg-[#3462c8]" aria-hidden />
         <div className={`${CARD} relative`}>
           <div className="rounded-b-xl bg-white px-0 sm:px-4 2xl:px-20 pb-12 2xl:pb-16 shadow-[0_10px_20px_-10px_rgba(0,0,0,0.25)]">
           <SectionHead eyebrow="Programme schedule" blue="Upcoming" red="Live Classes & Events" text="Live classes run every week for batch students. Book your seat to join the next one." />
@@ -514,7 +515,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       </section>
 
       {/* ───────── FAQ + advisor ───────── */}
-      <section id="faq" className="bg-[#2a8fbd] pt-6 pb-14 2xl:pt-8 2xl:pb-20 scroll-mt-20">
+      <section id="faq" className="bg-[#3462c8] pt-6 pb-14 2xl:pt-8 2xl:pb-20 scroll-mt-20">
         <div className={CARD}>
           <div className="rounded-lg bg-white px-5 sm:px-10 2xl:px-20 py-10 2xl:py-14 grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10 2xl:gap-16">
             <div>
@@ -1071,12 +1072,11 @@ export function Plans({ content: initial }: { content?: HomeContent }) {
         </div>
         {/* Client: the policy link must be easy to see, not small print */}
         <div className="mt-6 2xl:mt-8 max-w-5xl 2xl:max-w-[1240px] mx-auto flex justify-center sm:justify-end">
-          <Link
-            href="/subscription-policy"
+          <SubscriptionPolicyLink
             className="inline-flex items-center gap-2 rounded-full border-2 border-adred bg-white px-5 py-2.5 2xl:px-6 2xl:py-3 text-sm sm:text-base 2xl:text-[18px] font-button font-bold text-adred shadow-card hover:bg-adred hover:text-white transition-colors"
           >
             <FileText className="w-4 h-4 2xl:w-5 2xl:h-5" /> Read the Subscription Policy <ChevronRight className="w-4 h-4" />
-          </Link>
+          </SubscriptionPolicyLink>
         </div>
       </div>
     </section>
@@ -1087,7 +1087,7 @@ export function Plans({ content: initial }: { content?: HomeContent }) {
 function FreeSpotlight({ courses }: { courses: { slug: string; title: string }[] }) {
   const one = courses.length === 1;
   return (
-    <div className="relative mt-8 2xl:mt-10 mb-2 overflow-hidden rounded-xl bg-gradient-to-r from-adred via-[#e8401f] to-[#f26b2b] text-white shadow-lift">
+    <div className="relative mt-8 2xl:mt-10 mb-2 overflow-hidden rounded-xl bg-gradient-to-r from-adred via-[#d62a14] to-[#e0452a] text-white shadow-lift">
       {/* soft circles for depth */}
       <span className="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-white/10" aria-hidden />
       <span className="absolute -bottom-20 left-1/3 w-64 h-64 rounded-full bg-white/[0.07]" aria-hidden />
@@ -1258,7 +1258,7 @@ function Faq() {
 /** Red instructor panel built from the real public instructor profiles until a photo is added. */
 function InstructorsGraphic({ instructors }: { instructors: PublicInstructor[] }) {
   return (
-    <div className="absolute inset-0 bg-[linear-gradient(135deg,#dc290c_0%,#b8220a_100%)] p-8 flex items-center justify-center" aria-hidden>
+    <div className="absolute inset-0 bg-[linear-gradient(135deg,#c11001_0%,#9c0d01_100%)] p-8 flex items-center justify-center" aria-hidden>
       <div className="absolute right-6 top-6 w-40 h-40 rotate-12 rounded-3xl border-[18px] border-white/10" />
       <div className="relative grid grid-cols-2 gap-3 w-full max-w-sm">
         {(instructors.length ? instructors.slice(0, 4) : Array.from({ length: 4 }, () => null)).map((ins, i) => (
