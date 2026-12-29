@@ -46,9 +46,9 @@ export default function StudentLayout({ children }: { children: React.ReactNode 
       onLogout={logout}
       sidebarExtra={
         user.studentId ? (
-          <div className="px-3 py-2.5 rounded-xl bg-white/5 border border-white/10">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-night-500">Student ID</p>
-            <p className="text-sm font-bold text-white tracking-wide">{user.studentId}</p>
+          <div className="px-3 py-2.5 rounded-lg bg-adblue/5 border border-adblue/20">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Student ID</p>
+            <p className="text-sm font-bold text-adblue tracking-wide">{user.studentId}</p>
           </div>
         ) : null
       }

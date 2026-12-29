@@ -220,7 +220,7 @@ function Catalogue() {
                     {freeOnly && courses && (
                       <li>
                         <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${!category ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
-                          <input type="radio" name="category" checked={!category} onChange={() => { update({ category: null }); setShowCats(false); }} className="w-4 h-4 shrink-0 accent-[#0064ae]" />
+                          <input type="radio" name="category" checked={!category} onChange={() => { update({ category: null }); setShowCats(false); }} className="w-4 h-4 shrink-0 accent-[#2950a7]" />
                           <span className="flex-1">All free courses</span>
                           <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${!category ? 'bg-adblue text-white' : 'bg-grey2 text-slate-500'}`}>{courses.length}</span>
                         </label>
@@ -230,7 +230,7 @@ function Catalogue() {
                       c ? (
                         <li key={c.name}>
                           <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${category === c.name ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
-                            <input type="radio" name="category" checked={category === c.name} onChange={() => pickCategory(c.name)} className="w-4 h-4 shrink-0 accent-[#0064ae]" />
+                            <input type="radio" name="category" checked={category === c.name} onChange={() => pickCategory(c.name)} className="w-4 h-4 shrink-0 accent-[#2950a7]" />
                             <span className="flex-1">{c.name}</span>
                             <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${category === c.name ? 'bg-adblue text-white' : 'bg-grey2 text-slate-500'}`} title={`${c.count} course${c.count === 1 ? '' : 's'}`}>
                               {c.count}
@@ -248,7 +248,7 @@ function Catalogue() {
                       c ? (
                         <li key={c.name}>
                           <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${ticked.includes(c.name) ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
-                            <input type="checkbox" checked={ticked.includes(c.name)} onChange={() => toggleCategory(c.name)} className="w-4 h-4 shrink-0 accent-[#0064ae]" />
+                            <input type="checkbox" checked={ticked.includes(c.name)} onChange={() => toggleCategory(c.name)} className="w-4 h-4 shrink-0 accent-[#2950a7]" />
                             <span className="flex-1">{c.name}</span>
                             <span className="shrink-0 text-[10px] font-medium text-slate-500">{c.count}</span>
                           </label>

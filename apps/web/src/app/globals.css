@@ -13,7 +13,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
 
-    --primary: 206 100% 34%;
+    --primary: 221 61% 41%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 210 40% 96%;
@@ -22,7 +22,7 @@
     --muted: 210 40% 96%;
     --muted-foreground: 215 16% 35%;
 
-    --accent: 359 81% 51%;
+    --accent: 5 99% 38%;
     --accent-foreground: 222 47% 11%;
 
     --destructive: 347 77% 50%;
@@ -30,7 +30,7 @@
 
     --border: 214 32% 91%;
     --input: 214 32% 91%;
-    --ring: 203 100% 37%;
+    --ring: 221 61% 41%;
 
     --radius: 0.875rem;
   }
@@ -74,7 +74,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #0077BF;
+    outline: 2px solid #3462C8;
     outline-offset: 2px;
   }
 }
@@ -87,23 +87,24 @@
 
   /* Brand gradient text */
   .text-gradient {
-    background-image: linear-gradient(100deg, #DC290C 0%, #E4471F 100%);
+    background-image: linear-gradient(100deg, #C11001 0%, #D62A14 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .bg-brand-gradient {
-    background-image: linear-gradient(120deg, #0064AE 0%, #0077BF 100%);
+    background-image: linear-gradient(120deg, #2950A7 0%, #3462C8 100%);
   }
 
   /* Deep navy hero with soft glowing colour mesh */
   .hero-mesh {
-    background-color: #171C24;
+    /* Brand blue panel (dashboards' welcome banner, sign-in side panel), like the website's blue sections */
+    background-color: #2950A7;
     background-image:
-      radial-gradient(60% 70% at 85% 10%, rgba(0, 119, 191, 0.42) 0%, transparent 60%),
-      radial-gradient(50% 60% at 10% 90%, rgba(220, 41, 12, 0.2) 0%, transparent 60%),
-      radial-gradient(35% 40% at 55% 55%, rgba(0, 99, 173, 0.2) 0%, transparent 70%);
+      radial-gradient(60% 70% at 85% 10%, rgba(52,98,200, 0.75) 0%, transparent 60%),
+      radial-gradient(50% 60% at 10% 90%, rgba(193,16,1, 0.28) 0%, transparent 60%),
+      radial-gradient(35% 40% at 55% 55%, rgba(33,63,134, 0.45) 0%, transparent 70%);
   }
 
   /* Subtle grid lines for dark sections */
@@ -118,7 +119,7 @@
   /* Subtle dotted texture for light sections */
   .tech-dot-grid {
     background-size: 22px 22px;
-    background-image: radial-gradient(rgba(0, 99, 173, 0.12) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(41, 80, 167, 0.12) 1px, transparent 1px);
   }
 
   .tech-grid {
@@ -132,8 +133,8 @@
   .checker-pink {
     background-color: #171C24;
     background-image:
-      radial-gradient(55% 60% at 80% 0%, rgba(0, 119, 191, 0.45) 0%, transparent 60%),
-      radial-gradient(45% 55% at 0% 100%, rgba(220, 41, 12, 0.22) 0%, transparent 60%);
+      radial-gradient(55% 60% at 80% 0%, rgba(52,98,200, 0.45) 0%, transparent 60%),
+      radial-gradient(45% 55% at 0% 100%, rgba(193,16,1, 0.22) 0%, transparent 60%);
   }
 
   .hero-stripes {
@@ -145,7 +146,7 @@
   /* Highlighted word inside a heading */
   .highlight-pill {
     display: inline-block;
-    background-image: linear-gradient(120deg, #DC290C, #E4471F);
+    background-image: linear-gradient(120deg, #C11001, #D62A14);
     color: #ffffff;
     padding: 0 0.3em 0.05em;
     border-radius: 0.45em;
@@ -174,8 +175,8 @@
   }
 
   .panel-active {
-    background: #F0F7FC;
-    border: 1px solid #0077BF;
+    background: #F1F4FB;
+    border: 1px solid #3462C8;
   }
 
   /* Lift on hover for interactive cards */
@@ -185,7 +186,7 @@
   .card-hover:hover {
     transform: translateY(-4px);
     box-shadow: 0 20px 40px -18px rgba(15, 23, 42, 0.28);
-    border-color: #B9DBF1;
+    border-color: #C3CFEA;
   }
 
   /* Loading skeleton */

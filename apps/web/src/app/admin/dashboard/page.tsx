@@ -69,7 +69,7 @@ export default function AdminDashboardPage() {
         <div className="absolute inset-0 grid-lines pointer-events-none" aria-hidden />
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <p className="text-sm font-semibold text-indigo-500">Academy overview</p>
+            <p className="text-sm font-semibold text-white/80">Academy overview</p>
             <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold text-white">
               Welcome back, {user?.name || 'Admin'}
             </h1>
@@ -80,13 +80,13 @@ export default function AdminDashboardPage() {
           <div className="flex flex-wrap gap-2">
             {user?.role === 'STAFF' ? (
               <Link href="/admin/enquiries">
-                <Button variant="primary">
+                <Button variant="primary" className="!bg-none !bg-white !text-adblue !shadow-card hover:!bg-white/90">
                   <ClipboardCheck className="w-4 h-4" /> Open enquiries
                 </Button>
               </Link>
             ) : (
               <Link href="/admin/reviews">
-                <Button variant="primary">
+                <Button variant="primary" className="!bg-none !bg-white !text-adblue !shadow-card hover:!bg-white/90">
                   <ClipboardCheck className="w-4 h-4" /> Review queue ({summary.pendingReviewsCount || 0})
                 </Button>
               </Link>

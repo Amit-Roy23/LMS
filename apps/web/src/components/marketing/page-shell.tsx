@@ -1,0 +1,69 @@
+import React from 'react';
+
+/**
+ * The page layout from the Courses page, shared by every public page so they all look the same:
+ * a photo banner with a small line, a big white heading and a short text (centred), and a white
+ * card that overlaps the bottom of the banner. Heights, gaps and the overlap match the Courses
+ * page exactly; change them here and every page follows.
+ */
+export function PageHero({
+  eyebrow,
+  title,
+  text,
+  children,
+  image = '/site/courses/hero-bg.webp',
+}: {
+  eyebrow?: React.ReactNode;
+  title: React.ReactNode;
+  text?: React.ReactNode;
+  /** Extra content under the text, e.g. a search box or buttons */
+  children?: React.ReactNode;
+  image?: string;
+}) {
+  return (
+    <section className="relative overflow-hidden bg-[#2b2b2b] text-white">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={image} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover" />
+      <div className="absolute inset-0 bg-black/25" aria-hidden />
+      <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-36 lg:pt-20 lg:pb-44 2xl:pt-[88px] 2xl:pb-[180px] text-center animate-fade-up">
+        {eyebrow ? <p className="text-sm 2xl:text-[19px] font-medium text-white/90">{eyebrow}</p> : null}
+        <h1 className="mt-2 font-display text-[32px] sm:text-[48px] lg:text-[52px] 2xl:text-[58px] leading-[1.05] font-extrabold text-white">{title}</h1>
+        {text ? <p className="mt-3 text-white/90 max-w-xl 2xl:max-w-[640px] mx-auto text-sm sm:text-base 2xl:text-[19px]">{text}</p> : null}
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The card that overlaps the banner. `bare` drops the white card for content that brings its own
+ * cards (e.g. two side-by-side cards), keeping the same width and overlap.
+ */
+export function PagePanel({
+  children,
+  id,
+  bare = false,
+  className = '',
+  after = true,
+}: {
+  children: React.ReactNode;
+  id?: string;
+  bare?: boolean;
+  className?: string;
+  /** Space under the card before the next section or the footer */
+  after?: boolean;
+}) {
+  return (
+    <section id={id} className={`relative flex-1 scroll-mt-24 ${after ? 'pb-14 2xl:pb-20' : ''}`}>
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-0 -mt-28 lg:-mt-32 2xl:-mt-[90px] relative z-10">
+        {bare ? (
+          children
+        ) : (
+          <div className={`rounded-xl bg-white shadow-lift border-b-[6px] 2xl:border-b-[10px] border-adblue p-4 sm:p-6 lg:p-8 2xl:px-20 2xl:pt-16 2xl:pb-20 ${className}`}>
+            {children}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

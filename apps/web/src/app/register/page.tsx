@@ -70,23 +70,23 @@ export default function RegisterPage() {
       <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden hero-mesh text-white p-12">
         <div className="absolute inset-0 grid-lines pointer-events-none" aria-hidden />
         <Link href="/" className="relative self-start">
-          <BrandLogo tone="dark" size="lg" caption="Skill Academy · Creative | Digital | Studio" />
+          <BrandLogo tone="dark" variant="lockup" size="lg" className="self-start w-fit px-3 py-2" />
         </Link>
         <div className="relative space-y-8 animate-fade-up">
           <h1 className="text-4xl xl:text-5xl font-extrabold leading-[1.1] text-white">
             Start learning
             <br />
-            <span className="text-gradient">in minutes.</span>
+            <span className="text-sky-800">in minutes.</span>
           </h1>
           <ul className="space-y-4">
             {PERKS.map((p) => (
               <li key={p} className="flex items-center gap-3 text-night-200">
-                <CheckCircle2 className="w-5 h-5 text-emerald-500" /> {p}
+                <CheckCircle2 className="w-5 h-5 text-white" /> {p}
               </li>
             ))}
           </ul>
         </div>
-        <p className="relative text-sm text-night-400">Join learners building careers in tech, design and marketing.</p>
+        <p className="relative text-sm text-white/80">Join learners building careers in tech, design and marketing.</p>
       </aside>
 
       <main className="min-w-0 flex flex-col justify-center px-4 py-10 sm:px-10 lg:px-16">

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Navbar } from '../../components/common/navbar';
 import { Footer } from '../../components/common/footer';
+import { PageHero, PagePanel } from '../../components/marketing/page-shell';
 import type { PublicEvent } from '../../components/events/event-bits';
 import { EventsTabs, type UpcomingSession } from '../../components/events/events-tabs';
 import { fetchPublic } from '../../lib/api';
@@ -27,18 +28,14 @@ export default async function EventsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-ink">
       <Navbar />
-      <section className="relative overflow-hidden bg-[#1d232c] text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(60%_80%_at_80%_20%,rgba(0,100,174,0.55)_0%,transparent_60%),radial-gradient(50%_70%_at_10%_90%,rgba(220,41,12,0.25)_0%,transparent_60%)]" aria-hidden />
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
-          <p className="text-sm font-semibold text-white/85">Programme schedule</p>
-          <h1 className="mt-2 text-[32px] sm:text-[48px] leading-[1.05] font-extrabold text-white">Events, workshops &amp; live sessions</h1>
-          <p className="mt-3 max-w-2xl text-white/80">Workshops, seminars and programmes open to everyone, plus the live classes running for our batches.</p>
-        </div>
-      </section>
-
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 lg:py-12">
+      <PageHero
+        eyebrow="Programme schedule"
+        title="Events, workshops & live sessions"
+        text="Workshops, seminars and programmes open to everyone, plus the live classes running for our batches."
+      />
+      <PagePanel>
         <EventsTabs upcoming={upcoming} sessions={sessions || []} past={past} />
-      </main>
+      </PagePanel>
       <Footer />
     </div>
   );

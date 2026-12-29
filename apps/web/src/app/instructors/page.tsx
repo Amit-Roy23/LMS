@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Navbar } from '../../components/common/navbar';
 import { Footer } from '../../components/common/footer';
+import { PageHero, PagePanel } from '../../components/marketing/page-shell';
 import { fetchPublic } from '../../lib/api';
 import { withSeo } from '../../lib/site-server';
 import { Users, BookOpen, ArrowRight } from 'lucide-react';
@@ -30,19 +31,14 @@ interface Instructor {
 export default async function InstructorsPage() {
   const instructors = (await fetchPublic<Instructor[]>('/instructors')) || [];
   return (
-    <div className="min-h-screen flex flex-col bg-cream">
+    <div className="min-h-screen flex flex-col bg-white text-ink">
       <Navbar />
-      <section className="relative overflow-hidden hero-mesh text-white">
-        <div className="absolute inset-0 grid-lines pointer-events-none" aria-hidden />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 animate-fade-up">
-          <p className="text-sm font-semibold text-sky-800">Learn from practitioners</p>
-          <h1 className="mt-2 text-4xl sm:text-5xl font-extrabold text-white">Our instructors</h1>
-          <p className="mt-4 max-w-2xl text-night-300 text-lg">
-            Every course is taught by people who do this work every day, and who review your projects personally.
-          </p>
-        </div>
-      </section>
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-12">
+      <PageHero
+        eyebrow="Learn from practitioners"
+        title="Our instructors"
+        text="Every course is taught by people who do this work every day, and who review your projects personally."
+      />
+      <PagePanel>
         {instructors.length === 0 ? (
           <p className="text-center text-slate-500 py-16">Instructor profiles are coming soon.</p>
         ) : (
@@ -81,7 +77,7 @@ export default async function InstructorsPage() {
             ))}
           </div>
         )}
-      </main>
+      </PagePanel>
       <Footer />
     </div>
   );

@@ -103,7 +103,7 @@ export default function StudentDashboardPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs">
               {user?.studentId && <span className="rounded-full glass-dark px-3 py-1 font-semibold">{user.studentId}</span>}
-              <span className="rounded-full bg-emerald-500/15 text-emerald-500 px-3 py-1 font-semibold">Active learner</span>
+              <span className="rounded-full bg-white/15 text-white px-3 py-1 font-semibold">Active learner</span>
             </div>
             <h1 className="mt-4 text-2xl sm:text-3xl font-extrabold text-white">Welcome back, {firstName} 👋</h1>
             <p className="mt-2 text-night-300 max-w-xl">

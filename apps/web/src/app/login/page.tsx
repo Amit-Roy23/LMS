@@ -140,14 +140,14 @@ export default function LoginPage() {
       <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden hero-mesh text-white p-12">
         <div className="absolute inset-0 grid-lines pointer-events-none" aria-hidden />
         <Link href="/" className="relative self-start">
-          <BrandLogo tone="dark" size="lg" caption="Skill Academy · Creative | Digital | Studio" />
+          <BrandLogo tone="dark" variant="lockup" size="lg" className="self-start w-fit px-3 py-2" />
         </Link>
 
         <div className="relative space-y-8 animate-fade-up">
           <h1 className="text-4xl xl:text-5xl font-extrabold leading-[1.1] text-white">
             Learn by doing.
             <br />
-            <span className="text-gradient">Get certified.</span>
+            <span className="text-sky-800">Get certified.</span>
           </h1>
           <p className="text-night-300 text-lg max-w-md leading-relaxed">
             A complete learning platform: structured courses, real projects, mentor feedback and
@@ -161,7 +161,7 @@ export default function LoginPage() {
                 style={{ animationDelay: `${150 + i * 120}ms` }}
               >
                 <span className="w-9 h-9 rounded-lg glass-dark flex items-center justify-center">
-                  <Icon className="w-4 h-4 text-indigo-500" />
+                  <Icon className="w-4 h-4 text-white" />
                 </span>
                 {text}
               </li>
@@ -169,8 +169,8 @@ export default function LoginPage() {
           </ul>
         </div>
 
-        <div className="relative flex items-center gap-2 text-sm text-night-400">
-          <ShieldCheck className="w-4 h-4 text-emerald-500" />
+        <div className="relative flex items-center gap-2 text-sm text-white/80">
+          <ShieldCheck className="w-4 h-4 text-white" />
           Secured with server-enforced progression and audit logs
         </div>
       </aside>
