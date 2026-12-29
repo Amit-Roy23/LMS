@@ -1104,10 +1104,10 @@ function FreeSpotlight({ courses }: { courses: { slug: string; title: string }[]
             Start for free · No payment
           </p>
           <h3 className="mt-2 font-display text-[22px] sm:text-[28px] 2xl:text-[36px] font-extrabold leading-tight">
-            {one ? 'Try a full course free today' : `Try ${courses.length} full courses free today`}
+            {one ? 'Try a course free today' : `Try ${courses.length} courses free today`}
           </h3>
           <p className="mt-1 text-sm 2xl:text-[17px] text-white/90 max-w-2xl">
-            Video lessons, quizzes and a certificate at no cost. Create your free account in a minute and start learning now.
+            Real video lessons from our trainers, at no cost. Create your free account in a minute and start learning now.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {courses.slice(0, 3).map((c) => (
