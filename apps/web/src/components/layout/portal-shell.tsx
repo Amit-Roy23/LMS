@@ -22,6 +22,8 @@ interface PortalShellProps {
   sidebarExtra?: React.ReactNode;
   /** Right side of the top bar */
   headerActions?: React.ReactNode;
+  /** Keep normal text selection (staff consoles) */
+  allowSelect?: boolean;
   children: React.ReactNode;
 }
 
@@ -33,9 +35,18 @@ export function PortalShell({
   onLogout,
   sidebarExtra,
   headerActions,
+  allowSelect = false,
   children,
 }: PortalShellProps) {
   const pathname = usePathname() || '';
+
+  // The Admin / Instructor Console keeps normal text selection (copying leads, emails, IDs);
+  // set on <html> so pop-ups rendered outside this shell are covered too
+  useEffect(() => {
+    if (!allowSelect) return;
+    document.documentElement.classList.add('allow-select');
+    return () => document.documentElement.classList.remove('allow-select');
+  }, [allowSelect]);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   // Close the drawer when navigating, and on Escape

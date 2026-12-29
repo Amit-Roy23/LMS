@@ -47,6 +47,27 @@ export function MotionLayer() {
     };
   }, [isPortal, pathname]);
 
+  // No selecting text or dragging images/links on the site (backs up the CSS in globals.css for
+  // browsers that ignore part of it). Form fields and the staff consoles are left alone.
+  useEffect(() => {
+    const editable = (t: EventTarget | null) => {
+      const el = t instanceof Element ? t : t instanceof Node ? t.parentElement : null;
+      return !!el?.closest('input, textarea, select, [contenteditable="true"], .allow-select');
+    };
+    const onSelectStart = (e: Event) => {
+      if (!editable(e.target)) e.preventDefault();
+    };
+    const onDragStart = (e: DragEvent) => {
+      if (!editable(e.target)) e.preventDefault();
+    };
+    document.addEventListener('selectstart', onSelectStart);
+    document.addEventListener('dragstart', onDragStart);
+    return () => {
+      document.removeEventListener('selectstart', onSelectStart);
+      document.removeEventListener('dragstart', onDragStart);
+    };
+  }, []);
+
   // Tilt + pointer light on [data-tilt]
   useEffect(() => {
     const fine = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
