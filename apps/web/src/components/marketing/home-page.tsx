@@ -46,7 +46,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  Minus,
   Crown,
   CalendarDays,
   Clock3,
@@ -74,7 +73,7 @@ export function SectionHead({ eyebrow, blue, red, text, light = false, align = '
     <div data-reveal className={align === 'center' ? 'text-center mx-auto max-w-5xl' : 'max-w-xl'}>
       <p className={`text-xs sm:text-sm 2xl:text-[19px] font-medium ${light ? 'text-white/85' : 'text-ink'}`}>{eyebrow}</p>
       <h2 className={`mt-1.5 2xl:mt-2 font-display text-[28px] sm:text-[36px] lg:text-[40px] 2xl:text-[46px] leading-[1.12] font-extrabold tracking-[-0.01em] ${light ? 'text-white' : 'text-adblue'}`}>
-        {blue} {red && <span className={light ? 'text-white' : 'text-adred'}>{red}</span>}
+        {blue} {red && <span className={light ? 'text-white marker marker-light' : 'text-adred marker'}>{red}</span>}
       </h2>
       {text && <p className={`mt-3 2xl:mt-4 text-[15px] sm:text-base xl:text-[17px] 2xl:text-[19px] leading-relaxed 2xl:leading-[1.6] ${align === 'center' ? 'max-w-2xl 2xl:max-w-[780px] mx-auto' : ''} ${light ? 'text-white/90' : BODY}`}>{text}</p>}
     </div>
@@ -169,7 +168,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       <MediaModal open={!!media} onClose={() => setMedia(null)} title={media?.title || ''} videoUrl={media?.videoUrl} imageUrl={media?.imageUrl} />
 
       {/* ───────── Hero (template at 1920: text | play button at the page centre | "learn from anywhere anytime" + photo standing on the red band) ───────── */}
-      <section className="relative bg-grey1 overflow-hidden">
+      <section data-depth-root className="relative bg-grey1 overflow-hidden">
         <div className={`${WIDE} relative lg:min-h-[560px] xl:min-h-[600px] 2xl:min-h-[674px]`}>
           <div className="relative z-10 animate-fade-up pt-10 lg:pt-14 2xl:pt-16 lg:pb-16 2xl:pb-[60px] lg:max-w-[46%] xl:max-w-[500px] 2xl:max-w-[540px]">
             <p className="inline-flex items-center gap-2 text-xs sm:text-sm 2xl:text-[19px] font-medium text-ink">
@@ -206,9 +205,9 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
               600 px panel at the box's right edge, standing on the red band with its top just below "Know more". */}
           <div className="relative mt-8 lg:mt-0 lg:static">
             <div className="relative z-10 lg:absolute lg:top-3 xl:top-2 2xl:top-[6px] lg:left-[57%] xl:left-[62%]">
-              <p aria-hidden className="font-display font-extrabold text-[84px] sm:text-[120px] xl:text-[150px] 2xl:text-[202px] leading-[0.78] tracking-[-0.02em] text-ink/[0.06] select-none">learn</p>
-              <p aria-hidden className="mt-1 2xl:mt-0 font-extrabold text-[26px] sm:text-[34px] xl:text-[38px] 2xl:text-[48px] leading-none text-ink/[0.12] select-none">from anywhere</p>
-              <p className="font-extrabold text-[32px] sm:text-[42px] xl:text-[42px] 2xl:text-[50px] leading-tight text-adred">anytime</p>
+              <p aria-hidden data-depth="34" className="font-display font-extrabold text-[84px] sm:text-[120px] xl:text-[150px] 2xl:text-[202px] leading-[0.78] tracking-[-0.02em] text-ink/[0.06] select-none">learn</p>
+              <p aria-hidden data-depth="18" className="mt-1 2xl:mt-0 font-extrabold text-[26px] sm:text-[34px] xl:text-[38px] 2xl:text-[48px] leading-none text-ink/[0.12] select-none">from anywhere</p>
+              <p className="font-extrabold text-[32px] sm:text-[42px] xl:text-[42px] 2xl:text-[50px] leading-tight text-adred"><span className="text-shimmer">anytime</span></p>
               <Link href={hero.knowMoreLink || '/about'} className="mt-1 inline-flex items-center gap-2 text-sm 2xl:text-[19px] font-medium text-ink hover:text-adred">
                 <span className="w-4 h-4 2xl:w-5 2xl:h-5 rounded-full border-2 border-adred text-adred inline-flex items-center justify-center"><ArrowRight className="w-2.5 h-2.5" /></span> Know more
               </Link>
@@ -276,7 +275,8 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       </section>
 
       {/* ───────── Categories: watermark background with the "WOW" model, as in the design ───────── */}
-      <section id="categories" className="relative bg-adblue text-white overflow-hidden">
+      <section id="categories" data-spotlight className="relative bg-adblue text-white overflow-hidden">
+        <span aria-hidden className="spotlight z-[1]" />
         {content.categories.background && (
           // eslint-disable-next-line @next/next/no-img-element
           // Scales with the screen width so the model keeps her place: moved up by the empty sky above the
@@ -862,13 +862,13 @@ export function CreativeTile({ c, className, onOpen }: { c: HomeContent['creativ
   const cls = `group relative block overflow-hidden rounded-md bg-grey1 ${className || ''}`;
   if (c.type === 'link') {
     return (
-      <a href={c.url} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${label} (opens in a new tab)`}>
+      <a data-reveal="wipe" href={c.url} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${label} (opens in a new tab)`}>
         {inner}
       </a>
     );
   }
   return (
-    <button onClick={() => onOpen(c.type === 'video' ? { title: label, videoUrl: c.url } : { title: label, imageUrl: c.image })} className={cls} aria-label={`Open ${label}`}>
+    <button data-reveal="wipe" onClick={() => onOpen(c.type === 'video' ? { title: label, videoUrl: c.url } : { title: label, imageUrl: c.image })} className={cls} aria-label={`Open ${label}`}>
       {inner}
     </button>
   );
@@ -1052,7 +1052,7 @@ export function Plans({ content: initial }: { content?: HomeContent }) {
                 <div className="px-5 pt-5 pb-6 2xl:px-8 2xl:pt-7 2xl:pb-8 flex-1 flex flex-col">
                   <p className="flex items-baseline gap-3">
                     {from && <span className="text-sm 2xl:text-[17px] font-semibold text-slate-500">From</span>}
-                    <span className={`font-display font-extrabold text-4xl 2xl:text-[52px] ${p.highlight ? 'text-adblue' : 'text-ink'}`}>{inr(price)}</span>
+                    <span key={`${t}-${price}`} className={`num-roll font-display font-extrabold text-4xl 2xl:text-[52px] ${p.highlight ? 'text-adblue' : 'text-ink'}`}>{inr(price)}</span>
                     {!from && <span className="font-display font-bold text-2xl 2xl:text-[32px] text-grey3 line-through decoration-2">{inr(other)}</span>}
                   </p>
                   <p className="text-[11px] 2xl:text-[13px] text-slate-500">{t === 'annual' ? 'per year' : 'for 24 months'}, for one category</p>
@@ -1251,9 +1251,13 @@ function Faq() {
             className="w-full flex items-center justify-between gap-4 py-4 2xl:py-5 text-left text-sm 2xl:text-[18px] font-bold text-adblue"
           >
             {f.q}
-            {open === i ? <Minus className="w-4 h-4 shrink-0" /> : <Plus className="w-4 h-4 shrink-0" />}
+            <Plus className={`w-4 h-4 shrink-0 transition-transform duration-300 ${open === i ? 'rotate-[135deg] text-adred' : ''}`} />
           </button>
-          {open === i && <p className="pb-4 -mt-1 text-sm 2xl:text-[16px] leading-relaxed text-ink/75 animate-fade-in">{f.a}</p>}
+          <div className="accordion-panel" data-open={open === i} aria-hidden={open !== i}>
+            <div>
+              <p className="pb-4 -mt-1 text-sm 2xl:text-[16px] leading-relaxed text-ink/75">{f.a}</p>
+            </div>
+          </div>
         </li>
       ))}
     </ul>

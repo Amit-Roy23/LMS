@@ -1,6 +1,7 @@
 'use client';
 
-import { RisingWords } from '../../components/marketing/page-shell';
+import { useTypingPlaceholder } from '../../components/motion/use-typing-placeholder';
+import { RisingWords, BannerLights } from '../../components/marketing/page-shell';
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { Navbar } from '../../components/common/navbar';
@@ -41,6 +42,9 @@ function Catalogue() {
   const pathname = usePathname() || '/courses';
   const params = useSearchParams() ?? new URLSearchParams();
   const catalog = useCatalog();
+  // Search hint that types real category names, e.g. Search “Graphic Design”
+  const [searchFocus, setSearchFocus] = useState(false);
+  const hintExamples = useMemo(() => categoriesOf(catalog || []).map((c) => c.name).slice(0, 6), [catalog]);
   // The server could not be reached and there is no earlier copy to show: say so (it keeps retrying)
   const unavailable = catalog !== null && catalog.length === 0 && catalogFailed();
   const [retrying, setRetrying] = useState(false);
@@ -74,6 +78,7 @@ function Catalogue() {
   const ticked = useMemo(() => (params.get('cats') || '').split(',').map((c) => c.trim()).filter(Boolean), [params]);
   const page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
   const [query, setQuery] = useState(q);
+  const searchHint = useTypingPlaceholder(hintExamples, 'Search by Course / Skills / Categories / Softwares / Application', searchFocus || query.length > 0);
   const [showCats, setShowCats] = useState(false);
   useEffect(() => setQuery(q), [q]);
 
@@ -141,10 +146,11 @@ function Catalogue() {
       <Navbar />
 
       {/* Hero with search */}
-      <section className="relative overflow-hidden bg-[#2b2b2b] text-white">
+      <section data-spotlight className="relative overflow-hidden bg-[#2b2b2b] text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/site/courses/hero-bg.webp" alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover ken-burns" />
         <div className="absolute inset-0 bg-black/25" aria-hidden />
+        <BannerLights />
         <div className="relative max-w-[1304px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-36 lg:pt-20 lg:pb-44 2xl:pt-[88px] 2xl:pb-[180px] text-center animate-fade-up">
           <p className="text-sm 2xl:text-[19px] font-medium text-white/90">{freeOnly ? 'Live demo' : 'Popular programs'}</p>
           <h1 className="mt-2 font-display text-[32px] sm:text-[48px] lg:text-[52px] 2xl:text-[58px] leading-[1.05] font-extrabold text-white">
@@ -169,7 +175,9 @@ function Catalogue() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by Course / Skills / Categories / Softwares / Application"
+              onFocus={() => setSearchFocus(true)}
+              onBlur={() => setSearchFocus(false)}
+              placeholder={searchHint}
               aria-label="Search courses"
               className="flex-1 min-w-0 h-11 2xl:h-[60px] bg-transparent text-sm 2xl:text-[16px] text-ink placeholder:text-slate-500 focus:outline-none"
             />

@@ -68,6 +68,116 @@ export function MotionLayer() {
     };
   }, []);
 
+  // Magnetic buttons, click ripples, banner spotlight and depth (mouse + scroll). Uses the CSS
+  // `translate` property so it never fights the `transform` used by hover lifts, tilt and reveals.
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const fine = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+    const MAGNET = '.btn-shine, [data-magnetic]';
+    let magnet: HTMLElement | null = null;
+    let frame = 0;
+    let last: PointerEvent | null = null;
+
+    const frameWork = () => {
+      frame = 0;
+      if (!last) return;
+      const e = last;
+      // magnetic pull (max ~8px), the button follows the pointer a little
+      if (magnet) {
+        const r = magnet.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const clamp = (v: number) => Math.max(-8, Math.min(8, v));
+        magnet.style.translate = `${clamp(dx * 0.22).toFixed(1)}px ${clamp(dy * 0.3).toFixed(1)}px`;
+      }
+      // spotlight on banners
+      const spot = (e.target as Element | null)?.closest?.('[data-spotlight]') as HTMLElement | null;
+      if (spot) {
+        const r = spot.getBoundingClientRect();
+        spot.style.setProperty('--sx', `${(e.clientX - r.left).toFixed(0)}px`);
+        spot.style.setProperty('--sy', `${(e.clientY - r.top).toFixed(0)}px`);
+        spot.setAttribute('data-spot-on', '');
+      }
+      // depth layers move against the pointer inside their [data-depth-root]
+      const root = (e.target as Element | null)?.closest?.('[data-depth-root]') as HTMLElement | null;
+      if (root) {
+        const r = root.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        root.querySelectorAll<HTMLElement>('[data-depth]').forEach((el) => {
+          const d = Number(el.dataset.depth) || 10;
+          el.style.translate = `${(-nx * d).toFixed(1)}px ${(-ny * d).toFixed(1)}px`;
+        });
+      }
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!fine) return;
+      const m = (e.target as Element | null)?.closest?.(MAGNET) as HTMLElement | null;
+      if (m !== magnet) {
+        if (magnet) magnet.style.translate = '';
+        magnet = m;
+      }
+      document.querySelectorAll<HTMLElement>('[data-spot-on]').forEach((el) => {
+        if (!el.contains(e.target as Node)) el.removeAttribute('data-spot-on');
+      });
+      last = e;
+      if (!frame) frame = requestAnimationFrame(frameWork);
+    };
+    const onLeave = () => {
+      if (magnet) magnet.style.translate = '';
+      magnet = null;
+      document.querySelectorAll<HTMLElement>('[data-depth]').forEach((el) => (el.style.translate = ''));
+      document.querySelectorAll<HTMLElement>('[data-spot-on]').forEach((el) => el.removeAttribute('data-spot-on'));
+    };
+    // ripple from the exact point you press
+    const onDown = (e: PointerEvent) => {
+      const host = (e.target as Element | null)?.closest?.('.btn-shine, [data-ripple]') as HTMLElement | null;
+      if (!host) return;
+      const r = host.getBoundingClientRect();
+      const size = Math.max(r.width, r.height) * 2.2;
+      const dot = document.createElement('span');
+      dot.className = 'ripple-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      dot.style.width = dot.style.height = `${size}px`;
+      dot.style.left = `${e.clientX - r.left - size / 2}px`;
+      dot.style.top = `${e.clientY - r.top - size / 2}px`;
+      host.appendChild(dot);
+      window.setTimeout(() => dot.remove(), 650);
+    };
+    // scroll depth: [data-parallax="0.15"] drifts slower/faster than the page
+    let sframe = 0;
+    const onScroll = () => {
+      if (sframe) return;
+      sframe = requestAnimationFrame(() => {
+        sframe = 0;
+        const vh = window.innerHeight;
+        document.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.bottom < -200 || r.top > vh + 200) return;
+          const k = Number(el.dataset.parallax) || 0.12;
+          const offset = (r.top + r.height / 2 - vh / 2) * -k;
+          el.style.setProperty('--py', `${offset.toFixed(1)}px`);
+        });
+      });
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerleave', onLeave);
+    document.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('blur', onLeave);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerleave', onLeave);
+      document.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('blur', onLeave);
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(sframe);
+      onLeave();
+    };
+  }, [pathname]);
+
   // Tilt + pointer light on [data-tilt]
   useEffect(() => {
     const fine = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
