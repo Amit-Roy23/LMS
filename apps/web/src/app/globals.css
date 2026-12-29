@@ -40,6 +40,38 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /*
+   * No text selection, no blinking text cursor and no image dragging on the site.
+   * Typing in form fields still works normally, and the Admin / Instructor Console
+   * (marked allow-select) stays selectable so staff can copy leads, emails and IDs.
+   */
+  html {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none; /* no "copy / save image" press-and-hold menu on phones */
+    caret-color: transparent;
+    cursor: default;
+  }
+  img,
+  svg,
+  video {
+    -webkit-user-drag: none;
+    user-drag: none;
+  }
+  input,
+  textarea,
+  select,
+  [contenteditable='true'],
+  .allow-select {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+    caret-color: auto;
+  }
+  .allow-select {
+    cursor: auto;
+  }
+
   body {
     background-color: #F5F7FA;
     color: #171C24;
