@@ -1,8 +1,9 @@
 import type { Config } from 'tailwindcss';
 
 /**
- * ADSIGN brand theme: white surfaces on a light gray canvas, ADSIGN primary blue (#2950A7, client value)
- * with supporting bright blue (#3462C8), ADSIGN red (#C11001) and red-orange (#D62A14)
+ * ADSIGN brand theme: white surfaces on a light gray canvas, ADSIGN primary blue (#0064AE)
+ * with supporting bright blue (#0077BF), ADSIGN red (#DC290C) and red-orange (#E4471F)
+ * accents; text uses the client's red #C11001 and blue #2950A7 (see `textPalette`)
  * accents, and charcoal (#171C24, the "night" scale) for hero sections, sidebars, the
  * footer and the video player.
  *
@@ -17,6 +18,19 @@ import type { Config } from 'tailwindcss';
  * Use the `night` scale (a true dark scale) for genuinely dark surfaces.
  */
 const indigo = {
+  50: '#F0F7FC',
+  100: '#DCEEF9',
+  200: '#003F70',
+  300: '#00508C',
+  400: '#0064AE',
+  500: '#0077BF',
+  600: '#0064AE',
+  700: '#00528F',
+  800: '#B9DBF1',
+  900: '#DCEEF9',
+  950: '#F0F7FC',
+};
+const indigoText = {
   50: '#F1F4FB',
   100: '#E2E8F6',
   200: '#182F63',
@@ -31,6 +45,19 @@ const indigo = {
 };
 
 const violet = {
+  50: '#FFF2EE',
+  100: '#FFE1D9',
+  200: '#8A1A07',
+  300: '#B02009',
+  400: '#DC290C',
+  500: '#E4471F',
+  600: '#DC290C',
+  700: '#B8220A',
+  800: '#FBC4B5',
+  900: '#FFE1D9',
+  950: '#FFF2EE',
+};
+const violetText = {
   50: '#FEF1F0',
   100: '#FCE0DD',
   200: '#6B0800',
@@ -45,6 +72,19 @@ const violet = {
 };
 
 const sky = {
+  50: '#EEF8FD',
+  100: '#D6EEFA',
+  200: '#004A75',
+  300: '#005F94',
+  400: '#0077BF',
+  500: '#1A8FD6',
+  600: '#0077BF',
+  700: '#00629E',
+  800: '#B3DDF3',
+  900: '#D6EEFA',
+  950: '#EEF8FD',
+};
+const skyText = {
   50: '#EFF4FD',
   100: '#DCE6FA',
   200: '#1A3B80',
@@ -88,6 +128,23 @@ const amber = {
   950: '#fffbeb',
 };
 
+/** Text colours: the client's red and blue (and their scales) for every brand-coloured text class. */
+const textPalette = {
+  adblue: '#2950A7',
+  adred: '#C11001',
+  brand: { DEFAULT: '#2950A7', dark: '#213F86', bright: '#3462C8', red: '#C11001', orange: '#D62A14', ...indigoText },
+  primary: { DEFAULT: '#2950A7', foreground: '#ffffff', ...indigoText },
+  rust: { DEFAULT: '#2950A7', ...indigoText },
+  pink: { DEFAULT: '#C11001', ...violetText },
+  blue: indigoText,
+  indigo: indigoText,
+  violet: violetText,
+  purple: violetText,
+  sky: skyText,
+  cyan: skyText,
+  accent: { blue: '#2950A7', purple: '#C11001', cyan: '#3462C8' },
+};
+
 const config: Config = {
   darkMode: ['class'],
   content: [
@@ -108,21 +165,21 @@ const config: Config = {
         // Main heading/body ink colour
         ink: '#171C24',
         // Client palette (exact values from the style guide)
-        adblue: '#2950A7',
-        adred: '#C11001',
+        adblue: '#0064AE',
+        adred: '#DC290C',
         grey1: '#F2F1EF',
         grey2: '#F8FAFC',
         grey3: '#D5D5D5',
         night,
-        brand: { DEFAULT: '#2950A7', dark: '#213F86', bright: '#3462C8', red: '#C11001', orange: '#D62A14', ...indigo },
-        primary: { DEFAULT: '#2950A7', foreground: '#ffffff', ...indigo },
+        brand: { DEFAULT: '#0064AE', dark: '#00528F', bright: '#0077BF', red: '#DC290C', orange: '#E4471F', ...indigo },
+        primary: { DEFAULT: '#0064AE', foreground: '#ffffff', ...indigo },
         // Earlier theme token names, mapped onto the academy palette
-        cream: { DEFAULT: '#F5F7FA', 50: '#FFFFFF', 100: '#F1F4FB', 200: '#E2E8F0' },
+        cream: { DEFAULT: '#F5F7FA', 50: '#FFFFFF', 100: '#F0F7FC', 200: '#E2E8F0' },
         plum: { ...night, DEFAULT: '#171C24', 500: '#222936' },
-        rust: { DEFAULT: '#2950A7', ...indigo },
+        rust: { DEFAULT: '#0064AE', ...indigo },
         peach: { DEFAULT: '#f59e0b', ...amber },
         coral: { DEFAULT: '#f59e0b', ...amber },
-        pink: { DEFAULT: '#C11001', ...violet },
+        pink: { DEFAULT: '#DC290C', ...violet },
         surface: {
           dark: '#F5F7FA',
           card: '#ffffff',
@@ -179,14 +236,19 @@ const config: Config = {
           950: '#fff1f2',
         },
         accent: {
-          blue: '#2950A7',
+          blue: '#0064AE',
           emerald: '#059669',
           amber: '#d97706',
-          purple: '#C11001',
+          purple: '#DC290C',
           rose: '#e11d48',
-          cyan: '#3462C8',
+          cyan: '#0077BF',
         },
       },
+      // Client: the theme (buttons, fills, borders, backgrounds) keeps the earlier ADSIGN red and blue,
+      // while all TEXT uses the client's red #C11001 and blue #2950A7. Tailwind's text-* and decoration-*
+      // utilities read these instead of `colors`, so e.g. bg-adred is #DC290C but text-adred is #C11001.
+      textColor: textPalette,
+      textDecorationColor: textPalette,
       borderRadius: {
         lg: '0.625rem',
         md: '0.5rem',
@@ -205,7 +267,7 @@ const config: Config = {
         code: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       boxShadow: {
-        soft: '0 12px 32px -12px rgba(41, 80, 167, 0.35)',
+        soft: '0 12px 32px -12px rgba(0, 100, 174, 0.35)',
         card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.12)',
         lift: '0 20px 40px -18px rgba(15, 23, 42, 0.28)',
       },

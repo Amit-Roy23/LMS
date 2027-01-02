@@ -99,7 +99,7 @@ export function BannerLights() {
     <div aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">
       <span className="orb w-72 h-72 bg-adblue -left-16 top-6" />
       <span className="orb orb-b w-80 h-80 bg-adred right-[-60px] -top-10" />
-      <span className="orb orb-c w-64 h-64 bg-[#3462c8] left-1/2 bottom-[-80px]" />
+      <span className="orb orb-c w-64 h-64 bg-[#0077BF] left-1/2 bottom-[-80px]" />
       {SPARKS.map(([left, delay, size], i) => (
         <span key={i} className="spark" style={{ left: `${left}%`, animationDelay: `${delay}s`, width: size, height: size }} />
       ))}

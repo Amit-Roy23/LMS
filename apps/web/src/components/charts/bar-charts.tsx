@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 
 /** Single-series bar colour (validated against the light surface). */
-const BAR = '#2950A7';
+const BAR = '#0064AE';
 
 interface ColumnDatum {
   label: string;

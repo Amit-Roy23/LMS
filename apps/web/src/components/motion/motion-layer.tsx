@@ -233,7 +233,7 @@ export function MotionLayer() {
   return (
     <>
       <div aria-hidden className="fixed top-0 inset-x-0 z-[70] h-[3px] pointer-events-none">
-        <div ref={barRef} className="h-full origin-left bg-gradient-to-r from-adred via-[#d62a14] to-adblue" style={{ transform: 'scaleX(0)' }} />
+        <div ref={barRef} className="h-full origin-left bg-gradient-to-r from-adred via-[#E4471F] to-adblue" style={{ transform: 'scaleX(0)' }} />
       </div>
       <button
         type="button"
@@ -246,7 +246,7 @@ export function MotionLayer() {
       >
         <svg aria-hidden viewBox="0 0 48 48" className="absolute inset-0 w-full h-full -rotate-90">
           <circle cx="24" cy="24" r={R} fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="3" />
-          <circle ref={ringRef} cx="24" cy="24" r={R} fill="none" stroke="#C11001" strokeWidth="3" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING} />
+          <circle ref={ringRef} cx="24" cy="24" r={R} fill="none" stroke="#DC290C" strokeWidth="3" strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING} />
         </svg>
         <ArrowUp className="relative w-5 h-5" />
       </button>

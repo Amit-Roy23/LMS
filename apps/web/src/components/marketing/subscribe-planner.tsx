@@ -80,7 +80,7 @@ export function SubscribePlanner() {
                       key={c.name}
                       className={`flex items-center gap-2.5 h-10 2xl:h-11 px-3 rounded-md border text-[13px] 2xl:text-[14px] font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08)] cursor-pointer transition-colors ${on ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}
                     >
-                      <input type="radio" name="plan-category" className="w-4 h-4 accent-[#2950A7]" checked={on} onChange={() => setPicked(c.name)} />
+                      <input type="radio" name="plan-category" className="w-4 h-4 accent-[#0064AE]" checked={on} onChange={() => setPicked(c.name)} />
                       <span className="truncate">{c.name}</span>
                       <span className="ml-auto text-[11px] text-ink/60">{c.count}</span>
                     </label>
@@ -150,7 +150,7 @@ export function SubscribePlanner() {
                   <div className="flex gap-5" role="radiogroup" aria-label="Validity">
                     {([12, 24] as const).map((m) => (
                       <label key={m} className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="validity" checked={months === m} onChange={() => setMonths(m)} className="w-5 h-5 accent-[#C11001]" />
+                        <input type="radio" name="validity" checked={months === m} onChange={() => setMonths(m)} className="w-5 h-5 accent-[#DC290C]" />
                         <span className="leading-tight">
                           <span className="block font-bold whitespace-nowrap 2xl:text-[19px]">{m} Months</span>
                           <span className="block text-[11px] text-white/80">Validity</span>

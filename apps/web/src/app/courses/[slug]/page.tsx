@@ -241,7 +241,7 @@ export default function CourseDetailPage() {
         </div>
         {hasLive && !course.isEnrolled && (
           <label className="flex items-center gap-2 text-xs 2xl:text-[14px] font-medium text-ink cursor-pointer">
-            <input type="checkbox" checked={wantsLive} onChange={(e) => setWantsLive(e.target.checked)} className="w-4 h-4 accent-[#2950a7]" />
+            <input type="checkbox" checked={wantsLive} onChange={(e) => setWantsLive(e.target.checked)} className="w-4 h-4 accent-[#0064AE]" />
             Live classes available at {formatPrice(livePrice, course.currency)}
           </label>
         )}

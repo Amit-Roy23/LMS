@@ -112,7 +112,7 @@ export default function CheckoutPage() {
       await apiClient('/enrollments/verify', { method: 'POST', body: JSON.stringify(verifyBody) });
 
       track('purchase', { transaction_id: order.paymentId, value: price, currency: course?.currency || 'INR', items: [{ item_id: courseId, item_name: course?.title }] });
-      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#2950A7', '#3462C8', '#C11001', '#D62A14'] });
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#0064AE', '#0077BF', '#DC290C', '#E4471F'] });
       success('🎉 Admission confirmed!', 'Your GST invoice has been emailed to you.');
       router.push(`/student/courses/${courseId}`);
     } catch (err: any) {
