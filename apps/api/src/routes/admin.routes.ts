@@ -58,16 +58,19 @@ const office = authorizeRoles(ADMIN, STAFF);
 /** Admins and the course's own instructor (grading, quiz overrides) */
 const teaching = authorizeRoles(ADMIN, INSTRUCTOR);
 
-/** Price changes need a main admin with PIN + OTP; staff and instructors cannot change prices. */
+/** Price changes (main or grey crossed-out price) need a main admin with PIN + OTP; staff and instructors cannot change prices. */
 async function guardPriceChange(req: Request, res: Response, next: NextFunction) {
   try {
     const priceKeys = ['price', 'recordedPrice', 'livePrice', 'currency'];
-    if (!priceKeys.some((k) => k in (req.body || {}))) return next();
+    // The grey crossed-out price (settings.listPrice) is shown to buyers too, so it counts as a price
+    const sendsListPrice = !!req.body?.settings && typeof req.body.settings === 'object' && 'listPrice' in req.body.settings;
+    if (!priceKeys.some((k) => k in (req.body || {})) && !sendsListPrice) return next();
     const course = await prisma.course.findUnique({ where: { id: req.params.id as string } });
     if (!course) return next();
-    const changed = priceKeys.some(
-      (k) => k in req.body && String(req.body[k] ?? '') !== String((course as any)[k] ?? '')
-    );
+    const greyOf = (v: unknown) => (Number(v) > 0 ? Number(v) : 0);
+    const changed =
+      priceKeys.some((k) => k in req.body && String(req.body[k] ?? '') !== String((course as any)[k] ?? '')) ||
+      (sendsListPrice && greyOf(req.body.settings.listPrice) !== greyOf((course.settings as any)?.listPrice));
     if (!changed) return next();
     return requireStepUp('change course prices')(req, res, next);
   } catch (err) {
