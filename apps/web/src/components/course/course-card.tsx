@@ -129,7 +129,7 @@ export function CourseCard({ course, layout = 'grid', compact = false }: { cours
           </span>
           {/* Price: free courses read "₹0/-" (the red Free ribbon on the picture already says free) */}
           <span className="flex flex-col items-end leading-none">
-            {listPrice && <s className={`text-[10px] font-semibold text-slate-400 ${big ? '2xl:text-[12px]' : ''}`}>{formatPrice(listPrice, course.currency)}</s>}
+            {listPrice && <s className={`text-[10px] font-semibold text-slate-600 ${big ? '2xl:text-[12px]' : ''}`}>{formatPrice(listPrice, course.currency)}</s>}
             <span
               className={`text-sm font-extrabold ${free ? 'text-adred' : 'text-adblue'} ${big ? '2xl:text-[19px]' : ''}`}
               aria-label={free ? `Free${listPrice ? `, usually ${formatPrice(listPrice, course.currency)}` : ''}` : undefined}

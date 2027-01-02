@@ -1,5 +1,6 @@
 'use client';
 
+import { CoursePriceFields, greyPriceProblem } from '../../../../components/admin/course-price-fields';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -27,6 +28,7 @@ export default function NewCoursePage() {
   const [slugTouched, setSlugTouched] = useState(false);
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
+  const [grey, setGrey] = useState('');
   const [category, setCategory] = useState('');
   const [level, setLevel] = useState<CourseLevel>(CourseLevel.BEGINNER);
   const [busy, setBusy] = useState(false);
@@ -35,12 +37,14 @@ export default function NewCoursePage() {
     e.preventDefault();
     const amount = Number(price);
     if (!Number.isFinite(amount) || amount < 0) return toastError('Check the price', 'Enter the price in rupees, for example 4999 (0 for a free course).');
+    const greyIssue = greyPriceProblem(price, grey);
+    if (greyIssue) return toastError('Check the grey price', greyIssue);
     setBusy(true);
     try {
       // New courses start as drafts: add modules and lessons in the editor, then publish
       const course = await apiClient<{ id: string }>('/admin/courses', {
         method: 'POST',
-        body: JSON.stringify({ title: title.trim(), slug: slug || slugify(title), description: description.trim(), price: amount, currency: 'INR', category: category.trim(), level, status: CourseStatus.DRAFT }),
+        body: JSON.stringify({ title: title.trim(), slug: slug || slugify(title), description: description.trim(), price: amount, currency: 'INR', ...(Number(grey) > 0 ? { settings: { listPrice: Number(grey) } } : {}), category: category.trim(), level, status: CourseStatus.DRAFT }),
       });
       success('Course created as a draft', 'Add modules and lessons, then publish it from the editor.');
       router.push(course?.id ? `/admin/courses/${course.id}` : '/admin/courses');
@@ -90,11 +94,8 @@ export default function NewCoursePage() {
             <p className="mt-1 text-xs text-slate-500">The course page will be at /courses/{slug || 'your-course'}</p>
           </div>
           <Textarea label="Short description" placeholder="What students will learn and build in this course" value={description} rows={4} maxLength={2000} onChange={(e) => setDescription(e.target.value)} required />
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
-            <div>
-              <Input label="Price (₹, includes GST)" type="number" min={0} step={1} placeholder="4999" value={price} onChange={(e) => setPrice(e.target.value)} required />
-              <p className="mt-1 text-xs text-slate-500">0 makes the course free.</p>
-            </div>
+          <CoursePriceFields price={price} grey={grey} onPrice={setPrice} onGrey={setGrey} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
             <CategoryInput value={category} onChange={setCategory} />
             <label className="block">
               <span className="block text-sm font-medium text-ink">Level</span>

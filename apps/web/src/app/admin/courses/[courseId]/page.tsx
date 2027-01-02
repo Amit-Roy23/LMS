@@ -1,5 +1,6 @@
 'use client';
 
+import { CoursePriceFields, greyPriceProblem } from '../../../../components/admin/course-price-fields';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -146,6 +147,8 @@ function DetailsTab({ course, onSaved }: { course: any; onSaved: () => void }) {
   const lines = (v: string) => v.split('\n').map((l) => l.trim()).filter(Boolean);
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
+    const priceIssue = greyPriceProblem(form.price, form.listPrice);
+    if (priceIssue) return toastError('Check the grey price', priceIssue);
     setBusy(true);
     try {
       await apiClient(`/admin/courses/${course.id}`, {
@@ -159,7 +162,7 @@ function DetailsTab({ course, onSaved }: { course: any; onSaved: () => void }) {
           // Send the whole settings object: the API fills missing rule keys with their defaults
           settings: {
             ...(course.settings || {}),
-            listPrice: form.listPrice === '' || form.listPrice === null ? null : Number(form.listPrice),
+            listPrice: form.listPrice === '' || form.listPrice === null || Number(form.listPrice) === 0 ? null : Number(form.listPrice),
             tierLabel: String(form.tierLabel || '').trim(),
             promoVideoUrl: String(form.promoVideoUrl || '').trim(),
           },
@@ -199,16 +202,15 @@ function DetailsTab({ course, onSaved }: { course: any; onSaved: () => void }) {
             </select>
           </div>
         </div>
+        <CoursePriceFields
+          price={form.price}
+          grey={form.listPrice}
+          onPrice={(v) => setForm({ ...form, price: v })}
+          onGrey={(v) => setForm({ ...form, listPrice: v })}
+          priceNote="Changing the main or grey price needs a main admin's PIN and OTP."
+        />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <ImagePicker label="Cover image" optional value={form.thumbnail} onChange={(v) => setForm({ ...form, thumbnail: v })} hint="Wide JPG or WebP, about 1200 × 675 px (16:9). Without one, the card shows a coloured cover with the course name." />
-          <div>
-            <Input label="Offer price: what the learner pays (₹, includes GST)" type="number" min={0} value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
-            <p className="text-xs text-slate-500 mt-1">Price changes need a main admin's PIN and OTP.</p>
-          </div>
-          <div>
-            <Input label="Actual price, shown struck through (₹, optional)" type="number" min={0} value={form.listPrice} onChange={(e) => setForm({ ...form, listPrice: e.target.value })} />
-            <p className="text-xs text-slate-500 mt-1">E.g. offer 5999 and actual 8999 shows "Offer price ₹5,999 <s>₹8,999</s> 33% off". On a free course it shows "Free <s>₹499</s>". Leave empty to show one price only.</p>
-          </div>
           <div>
             <Input label="Promo video (optional)" placeholder="https://youtu.be/… or https://…/intro.mp4" value={form.promoVideoUrl} onChange={(e) => setForm({ ...form, promoVideoUrl: e.target.value })} />
             <p className="text-xs text-slate-500 mt-1">A short video where the instructor introduces the course (YouTube, Vimeo or .mp4). It plays when visitors click the course picture. Empty plays the free preview lesson instead.</p>
