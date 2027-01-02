@@ -226,29 +226,22 @@ export default function CourseDetailPage() {
         )}
       </button>
       <div className="p-5 2xl:px-6 2xl:pb-7 space-y-3">
+        {/* As in the template: "Get individual course at", then the price with the usual price struck through beside it */}
         <div>
-          <p className="text-[11px] 2xl:text-[14px] text-ink/70">{listPriceOf(course) && course.price ? 'Offer price for the individual course' : 'Get the individual course at'}</p>
-          <p className="flex items-baseline flex-wrap gap-x-2.5 leading-tight">
-            <span className="font-display font-extrabold text-3xl 2xl:text-[34px] text-adred">{course.price ? formatPrice(course.price, course.currency) : 'FREE'}</span>
+          <p className="text-[13px] 2xl:text-[16px] text-ink/80">Get individual course at</p>
+          <p className="mt-0.5 flex items-baseline flex-wrap gap-x-2.5 leading-tight">
+            <span className="font-display font-extrabold text-3xl 2xl:text-[38px] text-adred">{course.price ? formatPrice(course.price, course.currency) : 'FREE'}</span>
             {listPriceOf(course) && (
-              <>
-                <s className="text-lg 2xl:text-[21px] font-semibold text-slate-400" aria-label={`actual price ${formatPrice(listPriceOf(course), course.currency)}`}>{formatPrice(listPriceOf(course), course.currency)}</s>
-                {course.price > 0 && (
-                  <span className="rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] 2xl:text-[13px] font-bold text-emerald-700">
-                    {Math.round((1 - course.price / (listPriceOf(course) as number)) * 100)}% off
-                  </span>
-                )}
-              </>
+              <s className="text-xl 2xl:text-[24px] font-semibold text-slate-400" aria-label={`usual price ${formatPrice(listPriceOf(course), course.currency)}`}>
+                {formatPrice(listPriceOf(course), course.currency)}
+              </s>
             )}
           </p>
-          {listPriceOf(course) && course.price > 0 && (
-            <p className="text-[11px] 2xl:text-[13px] text-slate-500">Actual price {formatPrice(listPriceOf(course), course.currency)}</p>
-          )}
-          {course.price > 0 && <p className="text-[11px] 2xl:text-[13px] text-slate-500">One-time payment · GST included</p>}
+          {course.price > 0 && <p className="mt-1 text-[11px] 2xl:text-[13px] text-slate-500">One-time payment · GST included</p>}
         </div>
         {hasLive && !course.isEnrolled && (
           <label className="flex items-center gap-2 text-xs 2xl:text-[14px] font-medium text-ink cursor-pointer">
-            <input type="checkbox" checked={wantsLive} onChange={(e) => setWantsLive(e.target.checked)} className="w-4 h-4 accent-[#2950a7]" />
+            <input type="checkbox" checked={wantsLive} onChange={(e) => setWantsLive(e.target.checked)} className="w-4 h-4 accent-[#0064AE]" />
             Live classes available at {formatPrice(livePrice, course.currency)}
           </label>
         )}

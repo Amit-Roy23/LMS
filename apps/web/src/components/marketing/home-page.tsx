@@ -7,6 +7,7 @@ import { planPriceFor, type HomeContent } from '@academy/shared';
 import { Navbar } from '../common/navbar';
 import { Footer } from '../common/footer';
 import { CountUp } from '../motion/count-up';
+import { mixFreeAndPaid } from '../../lib/mix-courses';
 import { RisingWords } from './page-shell';
 import { MediaModal } from '../common/media-modal';
 import { Reveal } from '../motion/reveal';
@@ -56,7 +57,6 @@ import {
   GraduationCap,
   Link2,
   BookOpen,
-  FileText,
   Gift,
 } from 'lucide-react';
 
@@ -73,7 +73,7 @@ export function SectionHead({ eyebrow, blue, red, text, light = false, align = '
     <div data-reveal className={align === 'center' ? 'text-center mx-auto max-w-5xl' : 'max-w-xl'}>
       <p className={`text-xs sm:text-sm 2xl:text-[19px] font-medium ${light ? 'text-white/85' : 'text-ink'}`}>{eyebrow}</p>
       <h2 className={`mt-1.5 2xl:mt-2 font-display text-[28px] sm:text-[36px] lg:text-[40px] 2xl:text-[46px] leading-[1.12] font-extrabold tracking-[-0.01em] ${light ? 'text-white' : 'text-adblue'}`}>
-        {blue} {red && <span className={light ? 'text-white marker marker-light' : 'text-adred marker'}>{red}</span>}
+        {blue} {red && <span className={light ? 'text-white' : 'text-adred'}>{red}</span>}
       </h2>
       {text && <p className={`mt-3 2xl:mt-4 text-[15px] sm:text-base xl:text-[17px] 2xl:text-[19px] leading-relaxed 2xl:leading-[1.6] ${align === 'center' ? 'max-w-2xl 2xl:max-w-[780px] mx-auto' : ''} ${light ? 'text-white/90' : BODY}`}>{text}</p>}
     </div>
@@ -155,22 +155,8 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
   const stats = content.stats.length ? content.stats : liveStats;
   const statsReady = content.stats.length > 0 || (catalog !== null && catalog.length > 0);
 
-  // Free and paid courses take turns (free, paid, free, paid…), so visitors see both; leftovers follow in order
-  const popular = useMemo(() => {
-    if (!catalog) return null;
-    const free = catalog.filter((c) => !c.price);
-    const paid = catalog.filter((c) => !!c.price);
-    const mixed: typeof catalog = [];
-    for (let i = 0; i < free.length; i++) {
-      mixed.push(free[i]);
-      // The paid course placed next should not share a category with its neighbours (a free starter and its
-      // full course share a picture, so they would look like duplicates side by side)
-      const avoid = [free[i].category, free[i + 1]?.category];
-      const pick = paid.findIndex((c) => !avoid.includes(c.category));
-      if (paid.length) mixed.push(paid.splice(pick === -1 ? 0 : pick, 1)[0]);
-    }
-    return [...mixed, ...paid];
-  }, [catalog]);
+  // Free and paid courses take turns (same rule as the Courses page)
+  const popular = useMemo(() => (catalog ? mixFreeAndPaid(catalog) : null), [catalog]);
   const freeCourses = useMemo(() => (catalog || []).filter((c) => !c.price), [catalog]);
 
   const { hero } = content;
@@ -513,7 +499,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       {/* ───────── Upcoming live classes ───────── */}
       <section id="live-classes" className="relative pt-16 lg:pt-20 2xl:pt-24 scroll-mt-20 border-t border-grey3/60">
         {/* The schedule sits in a white card that runs into the blue FAQ band, as in the design */}
-        <div className="absolute inset-x-0 bottom-0 h-16 2xl:h-24 bg-[#3462c8]" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-16 2xl:h-24 bg-[#0077BF]" aria-hidden />
         <div className={`${CARD} relative`}>
           <div className="rounded-b-xl bg-white px-0 sm:px-4 2xl:px-20 pb-12 2xl:pb-16 shadow-[0_10px_20px_-10px_rgba(0,0,0,0.25)]">
           <SectionHead eyebrow="Programme schedule" blue="Upcoming" red="Live Classes & Events" text="Live classes run every week for batch students. Book your seat to join the next one." />
@@ -538,7 +524,7 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
       </section>
 
       {/* ───────── FAQ + advisor ───────── */}
-      <section id="faq" className="bg-[#3462c8] pt-6 pb-14 2xl:pt-8 2xl:pb-20 scroll-mt-20">
+      <section id="faq" className="bg-[#0077BF] pt-6 pb-14 2xl:pt-8 2xl:pb-20 scroll-mt-20">
         <div className={CARD}>
           <div className="rounded-lg bg-white px-5 sm:px-10 2xl:px-20 py-10 2xl:py-14 grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10 2xl:gap-16">
             <div>
@@ -884,13 +870,13 @@ export function CreativeTile({ c, className, onOpen }: { c: HomeContent['creativ
   const cls = `group relative block overflow-hidden rounded-md bg-grey1 ${className || ''}`;
   if (c.type === 'link') {
     return (
-      <a data-reveal="wipe" href={c.url} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${label} (opens in a new tab)`}>
+      <a data-reveal="iris" href={c.url} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${label} (opens in a new tab)`}>
         {inner}
       </a>
     );
   }
   return (
-    <button data-reveal="wipe" onClick={() => onOpen(c.type === 'video' ? { title: label, videoUrl: c.url } : { title: label, imageUrl: c.image })} className={cls} aria-label={`Open ${label}`}>
+    <button data-reveal="iris" onClick={() => onOpen(c.type === 'video' ? { title: label, videoUrl: c.url } : { title: label, imageUrl: c.image })} className={cls} aria-label={`Open ${label}`}>
       {inner}
     </button>
   );
@@ -1136,12 +1122,10 @@ export function Plans({ content: initial }: { content?: HomeContent }) {
             );
           })}
         </div>
-        {/* Client: the policy link must be easy to see, not small print */}
+        {/* Client: a plain, readable text link (not a highlighted button); it opens the policy in a pop-up */}
         <div className="mt-6 2xl:mt-8 max-w-5xl 2xl:max-w-[1240px] mx-auto flex justify-center sm:justify-end">
-          <SubscriptionPolicyLink
-            className="inline-flex items-center gap-2 rounded-full border-2 border-adred bg-white px-5 py-2.5 2xl:px-6 2xl:py-3 text-sm sm:text-base 2xl:text-[18px] font-button font-bold text-adred shadow-card hover:bg-adred hover:text-white transition-colors"
-          >
-            <FileText className="w-4 h-4 2xl:w-5 2xl:h-5" /> Read the Subscription Policy <ChevronRight className="w-4 h-4" />
+          <SubscriptionPolicyLink className="text-sm 2xl:text-[16px] font-medium text-adblue underline underline-offset-4 decoration-adblue/40 hover:text-adred hover:decoration-adred transition-colors">
+            Read the Subscription Policy
           </SubscriptionPolicyLink>
         </div>
       </div>
@@ -1149,52 +1133,63 @@ export function Plans({ content: initial }: { content?: HomeContent }) {
   );
 }
 
-/** Bright "start free" band: says how many courses are free, names them, and leads to the free list. */
+/**
+ * Slim "free ticket" strip (client: the old band was too big). One line on laptops, two on phones: a red
+ * ticket stub with the gift, a dashed tear line, "Try N courses free", the free course names taking turns
+ * (each slides up; pauses while hovered or focused), and a compact button to the free list.
+ */
 function FreeSpotlight({ courses }: { courses: { slug: string; title: string }[] }) {
   const one = courses.length === 1;
+  const [turn, setTurn] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (courses.length < 2 || paused) return;
+    const t = window.setInterval(() => setTurn((n) => (n + 1) % courses.length), 2800);
+    return () => window.clearInterval(t);
+  }, [courses.length, paused]);
+  const shown = courses[turn % courses.length];
   return (
-    <div data-reveal className="sheen relative mt-8 2xl:mt-10 mb-2 overflow-hidden rounded-xl bg-gradient-to-r from-adred via-[#d62a14] to-[#e0452a] text-white shadow-lift">
-      {/* soft circles for depth */}
-      <span className="absolute -top-16 -right-10 w-56 h-56 rounded-full bg-white/10" aria-hidden />
-      <span className="absolute -bottom-20 left-1/3 w-64 h-64 rounded-full bg-white/[0.07]" aria-hidden />
-      <div className="relative flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-8 p-5 sm:p-6 2xl:px-10 2xl:py-8">
-        <span className="hidden sm:flex shrink-0 w-16 h-16 2xl:w-20 2xl:h-20 rounded-2xl bg-white text-adred items-center justify-center shadow-md rotate-[-6deg]">
-          <Gift className="wiggle w-8 h-8 2xl:w-10 2xl:h-10" />
-        </span>
-        <div className="flex-1 min-w-0">
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] 2xl:text-[13px] font-bold uppercase tracking-wider">
-            <span className="relative flex w-2 h-2" aria-hidden>
-              <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-70 animate-ping" />
-              <span className="relative inline-flex w-2 h-2 rounded-full bg-white" />
-            </span>
-            Start for free · No payment
-          </p>
-          <h3 className="mt-2 font-display text-[22px] sm:text-[28px] 2xl:text-[36px] font-extrabold leading-tight">
-            {one ? 'Try a course free today' : `Try ${courses.length} courses free today`}
-          </h3>
-          <p className="mt-1 text-sm 2xl:text-[17px] text-white/90 max-w-2xl">
-            Real video lessons from our trainers, at no cost. Create your free account in a minute and start learning now.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {courses.slice(0, 3).map((c) => (
-              <Link
-                key={c.slug}
-                href={`/courses/${c.slug}`}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/15 hover:bg-white hover:text-adred px-3 py-1.5 text-xs 2xl:text-[14px] font-semibold transition-colors"
-              >
-                <PlayCircle className="w-3.5 h-3.5 shrink-0" /> <span className="truncate">{c.title}</span>
-              </Link>
-            ))}
-            {courses.length > 3 && <span className="inline-flex items-center px-2 text-xs font-semibold text-white/85">+{courses.length - 3} more</span>}
-          </div>
-        </div>
-        <Link
-          href={one ? `/courses/${courses[0].slug}` : '/courses?price=free'}
-          className="btn-shine shrink-0 inline-flex items-center justify-center gap-2 h-12 2xl:h-[58px] px-7 2xl:px-9 rounded-md bg-white text-adred font-button font-extrabold text-base 2xl:text-[19px] shadow-md hover:scale-[1.03] transition-transform"
-        >
-          Start Learning Free <ChevronRight className="w-5 h-5" />
-        </Link>
+    <div
+      data-reveal
+      className="sheen relative mt-6 2xl:mt-8 mb-2 flex items-stretch overflow-hidden rounded-xl bg-white border border-adred/25 shadow-card"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      {/* ticket stub */}
+      <div className="shrink-0 flex items-center gap-1.5 bg-adred text-white px-3 sm:px-4 2xl:px-5">
+        <Gift className="wiggle w-5 h-5 2xl:w-6 2xl:h-6" aria-hidden />
+        <span className="hidden sm:inline font-display font-extrabold text-[15px] 2xl:text-[19px] tracking-wider">FREE</span>
       </div>
+      {/* tear line */}
+      <span className="w-0 border-l-2 border-dashed border-adred/35 my-1.5" aria-hidden />
+      <div className="flex-1 min-w-0 flex flex-col md:flex-row md:items-center gap-x-3 gap-y-0.5 px-3 sm:px-4 py-2.5 2xl:py-3.5">
+        <p className="shrink-0 font-display font-bold text-ink text-[14px] sm:text-[15px] 2xl:text-[19px] leading-tight">
+          {one ? 'Try a course free' : `Try ${courses.length} courses free`}
+          <span className="hidden sm:inline ml-1.5 whitespace-nowrap font-sans font-medium text-[11px] 2xl:text-[14px] text-slate-500">· no payment</span>
+        </p>
+        <span className="hidden md:block w-px self-stretch bg-grey3 my-0.5" aria-hidden />
+        <div className="relative md:flex-1 min-w-0 h-5 2xl:h-6 overflow-hidden">
+          <Link
+            key={shown.slug}
+            href={`/courses/${shown.slug}`}
+            className="ticker-in absolute inset-0 flex items-center gap-1.5 text-[13px] 2xl:text-[16px] font-semibold text-adred hover:underline underline-offset-2"
+          >
+            <PlayCircle className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 shrink-0" aria-hidden />
+            <span className="truncate">{shown.title.replace(/^Free Starter:\s*/i, '')}</span>
+          </Link>
+        </div>
+      </div>
+      <Link
+        href={one ? `/courses/${courses[0].slug}` : '/courses?price=free'}
+        className="btn-shine shrink-0 self-center mr-2 sm:mr-3 inline-flex items-center gap-1 h-9 sm:h-10 2xl:h-12 px-3 sm:px-4 2xl:px-5 rounded-md bg-adred text-white font-button font-bold text-[13px] sm:text-sm 2xl:text-[17px] hover:brightness-110 transition"
+        aria-label="Start learning free"
+      >
+        <span className="hidden sm:inline">Start Learning Free</span>
+        <span className="sm:hidden">Start</span>
+        <ChevronRight className="w-4 h-4" aria-hidden />
+      </Link>
     </div>
   );
 }
@@ -1328,7 +1323,7 @@ function Faq() {
 /** Red instructor panel built from the real public instructor profiles until a photo is added. */
 function InstructorsGraphic({ instructors }: { instructors: PublicInstructor[] }) {
   return (
-    <div className="absolute inset-0 bg-[linear-gradient(135deg,#c11001_0%,#9c0d01_100%)] p-8 flex items-center justify-center" aria-hidden>
+    <div className="absolute inset-0 bg-[linear-gradient(135deg,#DC290C_0%,#B8220A_100%)] p-8 flex items-center justify-center" aria-hidden>
       <div className="absolute right-6 top-6 w-40 h-40 rotate-12 rounded-3xl border-[18px] border-white/10" />
       <div className="relative grid grid-cols-2 gap-3 w-full max-w-sm">
         {(instructors.length ? instructors.slice(0, 4) : Array.from({ length: 4 }, () => null)).map((ins, i) => (

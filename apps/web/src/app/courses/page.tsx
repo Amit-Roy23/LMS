@@ -1,5 +1,6 @@
 'use client';
 
+import { mixFreeAndPaid } from '../../lib/mix-courses';
 import { useTypingPlaceholder } from '../../components/motion/use-typing-placeholder';
 import { RisingWords, BannerLights } from '../../components/marketing/page-shell';
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
@@ -49,15 +50,15 @@ function Catalogue() {
   const unavailable = catalog !== null && catalog.length === 0 && catalogFailed();
   const [retrying, setRetrying] = useState(false);
   // "Try a Live Demo" opens ?price=free: the free courses act as the demo courses
-  // Price filter (client): All / Free / Paid. "Try a Live Demo" opens it on Free. Free courses always come
-  // first, so a visitor finds them without looking through the whole list.
+  // Price filter (client): All / Free / Paid. "Try a Live Demo" opens it on Free. In "All", free and paid
+  // courses take turns (see `filtered` below).
   const priceParam = params.get('price');
   const price = priceParam === 'free' || priceParam === 'paid' ? priceParam : '';
   const freeOnly = price === 'free';
   const courses = useMemo(() => {
     if (!catalog) return catalog;
     const list = price === 'free' ? catalog.filter((c) => !c.price) : price === 'paid' ? catalog.filter((c) => !!c.price) : catalog;
-    return [...list.filter((c) => !c.price), ...list.filter((c) => !!c.price)];
+    return list;
   }, [catalog, price]);
   const freeTotal = (catalog || []).filter((c) => !c.price).length;
   const paidTotal = (catalog || []).length - freeTotal;
@@ -127,7 +128,8 @@ function Catalogue() {
   const asksLevel = LEVELS.some(([v]) => v === levelParam);
   // Category page: starts at Beginner, or the first level that has courses. Gallery: all levels.
   const level: string = asksLevel ? levelParam : byCategory ? LEVELS.find(([v]) => levelCounts[v] > 0)?.[0] || 'BEGINNER' : '';
-  const filtered = useMemo(() => (level ? inCategory.filter((c) => atLevel(c, level)) : inCategory), [inCategory, level]);
+  // Free and paid courses take turns (client), applied after the filters so the visible list always alternates
+  const filtered = useMemo(() => mixFreeAndPaid(level ? inCategory.filter((c) => atLevel(c, level)) : inCategory), [inCategory, level]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const current = Math.min(page, pages);
@@ -229,7 +231,7 @@ function Catalogue() {
                     {freeOnly && courses && (
                       <li>
                         <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${!category ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
-                          <input type="radio" name="category" checked={!category} onChange={() => { update({ category: null }); setShowCats(false); }} className="w-4 h-4 shrink-0 accent-[#2950a7]" />
+                          <input type="radio" name="category" checked={!category} onChange={() => { update({ category: null }); setShowCats(false); }} className="w-4 h-4 shrink-0 accent-[#0064AE]" />
                           <span className="flex-1">All free courses</span>
                           <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${!category ? 'bg-adblue text-white' : 'bg-grey2 text-slate-500'}`}>{courses.length}</span>
                         </label>
@@ -239,7 +241,7 @@ function Catalogue() {
                       c ? (
                         <li key={c.name}>
                           <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${category === c.name ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
-                            <input type="radio" name="category" checked={category === c.name} onChange={() => pickCategory(c.name)} className="w-4 h-4 shrink-0 accent-[#2950a7]" />
+                            <input type="radio" name="category" checked={category === c.name} onChange={() => pickCategory(c.name)} className="w-4 h-4 shrink-0 accent-[#0064AE]" />
                             <span className="flex-1">{c.name}</span>
                             <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${category === c.name ? 'bg-adblue text-white' : 'bg-grey2 text-slate-500'}`} title={`${c.count} course${c.count === 1 ? '' : 's'}`}>
                               {c.count}
@@ -257,7 +259,7 @@ function Catalogue() {
                       c ? (
                         <li key={c.name}>
                           <label className={`flex items-center gap-2.5 rounded-md border px-3 py-2 2xl:py-2.5 text-xs 2xl:text-[13px] font-semibold cursor-pointer shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition-colors ${ticked.includes(c.name) ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}>
-                            <input type="checkbox" checked={ticked.includes(c.name)} onChange={() => toggleCategory(c.name)} className="w-4 h-4 shrink-0 accent-[#2950a7]" />
+                            <input type="checkbox" checked={ticked.includes(c.name)} onChange={() => toggleCategory(c.name)} className="w-4 h-4 shrink-0 accent-[#0064AE]" />
                             <span className="flex-1">{c.name}</span>
                             <span className="shrink-0 text-[10px] font-medium text-slate-500">{c.count}</span>
                           </label>

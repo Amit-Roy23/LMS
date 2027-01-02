@@ -6,6 +6,7 @@ import { track } from '../../lib/analytics';
 import { Input, Textarea } from '../ui/input';
 import { Button } from '../ui/button';
 import { CheckCircle2, Send } from 'lucide-react';
+import { parseEnquiryOptions, DEFAULT_FIRST_OPTION, TOPIC_PREFIX } from '../../lib/enquiry-options';
 
 interface EnquiryFormProps {
   /** Pre-selects the course (course page) */
@@ -35,6 +36,9 @@ function readUtm(): Record<string, string> | undefined {
 /** Website enquiry form: saved to the admin Enquiries inbox and announced to the admissions team. */
 export function EnquiryForm({ courseId, courseTitle, source, compact, initialMessage, campaign }: EnquiryFormProps) {
   const [courses, setCourses] = useState<{ id: string; title: string }[]>([]);
+  // Dropdown entries: value is a course id, or "topic:<text>" for a custom topic set in the Console
+  const [options, setOptions] = useState<{ value: string; label: string }[]>([]);
+  const [firstLabel, setFirstLabel] = useState(DEFAULT_FIRST_OPTION);
   const [form, setForm] = useState({ name: '', phone: '', email: '', courseId: courseId || '', message: initialMessage || '', website: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,9 +46,29 @@ export function EnquiryForm({ courseId, courseTitle, source, compact, initialMes
 
   useEffect(() => {
     if (courseId) return;
-    apiClient<any>('/courses?limit=50')
-      .then((res) => setCourses((res.items || res).map((c: any) => ({ id: c.id, title: c.title }))))
-      .catch(() => undefined);
+    let cancelled = false;
+    Promise.all([
+      apiClient<any>('/courses?limit=100').then((res) => (res.items || res).map((c: any) => ({ id: c.id, title: c.title }))).catch(() => []),
+      apiClient<any>('/site-config').then((c) => parseEnquiryOptions(c?.settings?.['enquiry.courseOptions'])).catch(() => null),
+    ]).then(([list, saved]: [{ id: string; title: string }[], ReturnType<typeof parseEnquiryOptions>]) => {
+      if (cancelled) return;
+      setCourses(list);
+      if (!saved) {
+        setOptions(list.map((c) => ({ value: c.id, label: c.title })));
+        return;
+      }
+      setFirstLabel(saved.first);
+      const byId = new Map(list.map((c) => [c.id, c.title]));
+      // A course that was unpublished or deleted since is simply left out
+      setOptions(
+        saved.items.flatMap((it) =>
+          'course' in it ? (byId.has(it.course) ? [{ value: it.course, label: byId.get(it.course)! }] : []) : [{ value: TOPIC_PREFIX + it.text, label: it.text }]
+        )
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [courseId]);
 
   const submit = async (e: React.FormEvent) => {
@@ -52,7 +76,11 @@ export function EnquiryForm({ courseId, courseTitle, source, compact, initialMes
     // The short form's question is optional: no question means "please call me"; a very short one is kept with it.
     const fallback = courseTitle ? `Please call me about ${courseTitle}.` : 'Please call me back.';
     const typed = form.message.trim();
-    const message = typed.length >= 5 ? typed : typed ? `${fallback} ${typed}` : fallback;
+    const baseMessage = typed.length >= 5 ? typed : typed ? `${fallback} ${typed}` : fallback;
+    // A custom topic (not a course) travels in the message, so the team sees it in the Enquiries inbox
+    const topic = form.courseId.startsWith(TOPIC_PREFIX) ? form.courseId.slice(TOPIC_PREFIX.length) : '';
+    const message = (topic ? `Interested in: ${topic}\n${baseMessage}` : baseMessage).slice(0, 1000);
+    const sendCourseId = topic ? undefined : form.courseId || undefined;
     setBusy(true);
     setError(null);
     try {
@@ -60,14 +88,14 @@ export function EnquiryForm({ courseId, courseTitle, source, compact, initialMes
         method: 'POST',
         body: JSON.stringify({
           ...form,
-          courseId: form.courseId || undefined,
+          courseId: sendCourseId,
           message,
           source,
           campaign: campaign || undefined,
           utm: readUtm(),
         }),
       });
-      track('generate_lead', { source, course: courseTitle || form.courseId || undefined });
+      track('generate_lead', { source, course: courseTitle || topic || courses.find((c) => c.id === form.courseId)?.title || undefined });
       setDone(true);
     } catch (err: any) {
       setError(err.message || 'Could not send your enquiry');
@@ -99,8 +127,8 @@ export function EnquiryForm({ courseId, courseTitle, source, compact, initialMes
         <div className="space-y-1.5">
           <label htmlFor="enquiry-course" className="block text-sm font-medium text-ink">Course of interest</label>
           <select id="enquiry-course" value={form.courseId} onChange={(e) => setForm({ ...form, courseId: e.target.value })} className="h-11 w-full rounded-xl border border-[#cbd5e1] bg-white px-3 text-sm text-ink">
-            <option value="">Not sure yet / general question</option>
-            {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+            <option value="">{firstLabel}</option>
+            {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </div>
       )}

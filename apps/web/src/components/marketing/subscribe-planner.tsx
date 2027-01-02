@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { SubscriptionPolicyLink } from '../legal/subscription-policy-modal';
 import { useSearchParams } from 'next/navigation';
-import { BookCopy, Users, Clock3, Hammer, CheckCircle2, ChevronDown, ChevronRight, X, FileText } from 'lucide-react';
+import { BookCopy, Users, Clock3, Hammer, CheckCircle2, ChevronDown, ChevronRight, X } from 'lucide-react';
 import { CourseCard } from '../course/course-card';
 import { useCatalog, categoriesOf, catalogFailed } from '../../lib/catalog';
 import { PLANS } from '../../lib/home-content';
@@ -80,7 +80,7 @@ export function SubscribePlanner() {
                       key={c.name}
                       className={`flex items-center gap-2.5 h-10 2xl:h-11 px-3 rounded-md border text-[13px] 2xl:text-[14px] font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.08)] cursor-pointer transition-colors ${on ? 'border-adblue bg-adblue/5 text-adblue' : 'border-grey3 text-ink hover:border-adblue'}`}
                     >
-                      <input type="radio" name="plan-category" className="w-4 h-4 accent-[#2950A7]" checked={on} onChange={() => setPicked(c.name)} />
+                      <input type="radio" name="plan-category" className="w-4 h-4 accent-[#0064AE]" checked={on} onChange={() => setPicked(c.name)} />
                       <span className="truncate">{c.name}</span>
                       <span className="ml-auto text-[11px] text-ink/60">{c.count}</span>
                     </label>
@@ -150,7 +150,7 @@ export function SubscribePlanner() {
                   <div className="flex gap-5" role="radiogroup" aria-label="Validity">
                     {([12, 24] as const).map((m) => (
                       <label key={m} className="flex items-center gap-2 cursor-pointer">
-                        <input type="radio" name="validity" checked={months === m} onChange={() => setMonths(m)} className="w-5 h-5 accent-[#C11001]" />
+                        <input type="radio" name="validity" checked={months === m} onChange={() => setMonths(m)} className="w-5 h-5 accent-[#DC290C]" />
                         <span className="leading-tight">
                           <span className="block font-bold whitespace-nowrap 2xl:text-[19px]">{m} Months</span>
                           <span className="block text-[11px] text-white/80">Validity</span>
@@ -176,11 +176,9 @@ export function SubscribePlanner() {
               <p className="text-xs 2xl:text-sm text-ink/70">
                 Proceed Next sends your choice to our admissions team, who confirm the category and activate your subscription.
               </p>
-              {/* Client: the policy link must be easy to see, not small print */}
-              <SubscriptionPolicyLink
-                className="shrink-0 self-start sm:self-auto inline-flex items-center gap-2 rounded-full border-2 border-adred bg-white px-4 py-2 text-sm 2xl:text-base font-button font-bold text-adred hover:bg-adred hover:text-white transition-colors"
-              >
-                <FileText className="w-4 h-4" /> Subscription Policy <ChevronRight className="w-4 h-4" />
+              {/* Plain text link; opens the policy in a pop-up */}
+              <SubscriptionPolicyLink className="shrink-0 self-start sm:self-auto text-sm 2xl:text-base font-medium text-adblue underline underline-offset-4 decoration-adblue/40 hover:text-adred hover:decoration-adred transition-colors">
+                Subscription Policy
               </SubscriptionPolicyLink>
             </div>
           </div>

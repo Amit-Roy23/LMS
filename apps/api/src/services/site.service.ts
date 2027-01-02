@@ -15,6 +15,25 @@ type Rule = { public: boolean; editors: 'ADMIN' | 'OFFICE'; label: string; max: 
  * The website settings editable from the admin console. Public ones are served to the
  * website; private ones (alert numbers) stay on the server.
  */
+/** Validates the enquiry-form dropdown list saved from the Console. */
+function checkEnquiryOptions(v: string): string | null {
+  let data: any;
+  try {
+    data = JSON.parse(v);
+  } catch {
+    return 'The list could not be read; please try again';
+  }
+  if (!data || typeof data !== 'object' || !Array.isArray(data.items)) return 'The list could not be read; please try again';
+  if (typeof data.first !== 'string' || !data.first.trim() || data.first.length > 80) return 'The first option needs wording (up to 80 characters)';
+  if (data.items.length > 60) return 'Keep the list to 60 options or fewer';
+  for (const it of data.items) {
+    if (it && typeof it.course === 'string' && /^[0-9a-zA-Z-]{1,64}$/.test(it.course)) continue;
+    if (it && typeof it.text === 'string' && it.text.trim() && it.text.length <= 80) continue;
+    return 'Each option must be a course or a short text (up to 80 characters)';
+  }
+  return null;
+}
+
 export const SITE_SETTINGS: Record<string, Rule> = {
   'contact.email': { public: true, editors: 'ADMIN', label: 'Contact email', max: 120, check: (v) => (EMAIL.test(v) ? null : 'Enter a valid email address') },
   'contact.phone': { public: true, editors: 'ADMIN', label: 'Contact phone', max: 20, check: (v) => (PHONE.test(v) ? null : 'Enter a valid phone number, e.g. +91 98765 43210') },
@@ -43,6 +62,9 @@ export const SITE_SETTINGS: Record<string, Rule> = {
   'analytics.gaId': { public: true, editors: 'OFFICE', label: 'Google Analytics 4 ID', max: 20, normalise: (v) => v.toUpperCase(), check: (v) => (/^G-[A-Z0-9]{4,16}$/.test(v) ? null : 'GA4 IDs look like G-XXXXXXXXXX') },
   'analytics.adsId': { public: true, editors: 'OFFICE', label: 'Google Ads ID', max: 20, normalise: (v) => v.toUpperCase(), check: (v) => (/^AW-\d{6,14}$/.test(v) ? null : 'Google Ads IDs look like AW-123456789') },
   'analytics.pixelId': { public: true, editors: 'OFFICE', label: 'Meta Pixel ID', max: 20, check: (v) => (/^\d{10,20}$/.test(v) ? null : 'Meta Pixel IDs are 15–16 digits') },
+  // "Course of interest" dropdown on the website enquiry forms (Console → Website & pages → Enquiry form).
+  // JSON: { first: "Not sure yet / general question", items: [{ course: "<course id>" } | { text: "Batch timings" }] }
+  'enquiry.courseOptions': { public: true, editors: 'ADMIN', label: 'Enquiry form: course of interest list', max: 8000, check: checkEnquiryOptions },
 };
 
 const DEFAULTS: Record<string, string> = {
