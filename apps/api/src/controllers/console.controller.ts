@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { sendSuccess } from '../lib/utils.js';
 import { stepUpService } from '../services/step-up.service.js';
+import { recordAudit } from '../lib/audit.js';
 import { activityService } from '../services/activity.service.js';
 import { changeRequestService } from '../services/change-request.service.js';
 import { deviceService } from '../services/device.service.js';
@@ -22,6 +23,14 @@ export const consoleController = {
   }),
   setPin: wrap(async (req, res) => {
     sendSuccess(res, await stepUpService.setPin(req.user!.userId, req.body || {}));
+  }),
+  startPinReset: wrap(async (req, res) => {
+    sendSuccess(res, await stepUpService.startPinReset(req.user!.userId, req.body?.password));
+  }),
+  finishPinReset: wrap(async (req, res) => {
+    const result = await stepUpService.finishPinReset(req.user!.userId, req.body || {});
+    await recordAudit(req, { action: 'SECURITY_PIN_RESET', entityType: 'User', entityId: req.user!.userId, after: { via: 'password + OTP' } });
+    sendSuccess(res, result);
   }),
   startStepUp: wrap(async (req, res) => {
     sendSuccess(res, await stepUpService.start(req.user!.userId, req.body?.pin));

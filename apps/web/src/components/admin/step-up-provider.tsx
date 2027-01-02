@@ -124,7 +124,12 @@ export function StepUpProvider({ children }: { children: React.ReactNode }) {
                   <Button type="submit" variant="primary" size="lg" className="w-full" isLoading={busy} disabled={pin.length < 4}>
                     Continue
                   </Button>
-                  <p className="text-xs text-slate-500">After confirming, protected actions work without asking again for 10 minutes.</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="text-xs text-slate-500">After confirming, protected actions work without asking again for 10 minutes.</p>
+                    <Link href="/admin/security?forgot=1" onClick={() => close(null)} className="shrink-0 text-xs font-semibold text-adblue underline underline-offset-2 hover:text-adred">
+                      Forgot PIN?
+                    </Link>
+                  </div>
                 </form>
               )}
             </div>

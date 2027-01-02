@@ -85,6 +85,9 @@ async function guardPriceChange(req: Request, res: Response, next: NextFunction)
 // Admin security: PIN and step-up confirmation (PIN + OTP)
 router.get('/admin/security', consoleController.securityStatus);
 router.put('/admin/security/pin', authorizeRoles(ADMIN), consoleController.setPin);
+// Forgot PIN: account password + OTP to the admin's own mobile/email
+router.post('/admin/security/pin/forgot', authorizeRoles(ADMIN), consoleController.startPinReset);
+router.post('/admin/security/pin/reset', authorizeRoles(ADMIN), consoleController.finishPinReset);
 router.post('/admin/security/step-up', authorizeRoles(ADMIN), consoleController.startStepUp);
 router.post('/admin/security/step-up/verify', authorizeRoles(ADMIN), consoleController.verifyStepUp);
 

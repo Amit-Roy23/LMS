@@ -7,7 +7,7 @@ import { maskEmail, maskPhone } from '../lib/phone.js';
 import { notificationService } from './notification/notification.service.js';
 import { NotificationChannel } from '@academy/shared';
 
-export type OtpPurpose = 'REGISTER' | 'LOGIN_DEVICE' | 'PASSWORD_RESET' | 'PHONE_CHANGE' | 'STEP_UP';
+export type OtpPurpose = 'REGISTER' | 'LOGIN_DEVICE' | 'PASSWORD_RESET' | 'PHONE_CHANGE' | 'STEP_UP' | 'PIN_RESET';
 
 const PURPOSE_LABELS: Record<OtpPurpose, string> = {
   REGISTER: 'verify your mobile number',
@@ -15,6 +15,7 @@ const PURPOSE_LABELS: Record<OtpPurpose, string> = {
   PASSWORD_RESET: 'reset your password',
   PHONE_CHANGE: 'confirm your new mobile number',
   STEP_UP: 'confirm a protected admin action',
+  PIN_RESET: 'reset your admin security PIN',
 };
 
 const TTL_MINUTES = 10;
