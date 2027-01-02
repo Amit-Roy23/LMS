@@ -787,7 +787,7 @@ function Testimonials({
     <section id="testimonials" className="bg-grey2 py-16 lg:py-20 2xl:py-24 scroll-mt-20">
       <div className={WRAP}>
         <SectionHead eyebrow="Testimonial" blue="Learners" red="Experience" text="Stories from learners who built their skills and careers with ADSIGN." />
-        <div className={`mt-10 ${cards.length > 3 ? 'flex gap-5 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 sm:mx-0 sm:px-0' : 'grid grid-cols-1 sm:grid-cols-3 gap-5 2xl:gap-6'}`}>
+        <div className={`mt-10 ${cards.length > 3 ? 'flex gap-5 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 sm:mx-0 sm:px-0' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 2xl:gap-6'}`}>
           {cards.map((t, i) => <TestimonialCard key={t.id} t={t} blue={i % 3 === 1} onPlay={() => onPlay(t)} wide={cards.length > 3} />)}
         </div>
         {total > items.length && items.length > 0 && (
@@ -810,11 +810,13 @@ export function testimonialMedia(t: HomeContent['testimonials'][number]): Media 
 export function TestimonialCard({ t, blue, onPlay, wide = false }: { t: HomeContent['testimonials'][number]; blue: boolean; onPlay: () => void; wide?: boolean }) {
   const [first, ...rest] = t.name.split(' ');
   return (
-    // With a video story, the whole card opens it in the pop-up (vertical reels play upright); the YouTube button marks it
+    // With a video story, the whole card opens it in the pop-up (vertical reels play upright); the YouTube button marks it.
+    // Square card (client); clip-path rounds the corners instead of overflow-hidden, so a long quote makes the card a
+    // little taller rather than being cut off.
     <article
       data-reveal
       onClick={t.videoUrl ? onPlay : undefined}
-      className={`relative min-h-[330px] sm:min-h-[400px] lg:min-h-[480px] 2xl:min-h-[588px] rounded-xl overflow-hidden p-5 2xl:p-6 flex flex-col text-white shadow-lift ${blue ? 'bg-adblue' : 'bg-[#3a3a3a]'} ${wide ? 'snap-start shrink-0 w-[80%] sm:w-[calc((100%-2.5rem)/3)]' : ''} ${t.videoUrl ? 'group cursor-pointer' : ''}`}
+      className={`relative aspect-square rounded-xl [clip-path:inset(0_round_0.75rem)] p-5 2xl:p-6 flex flex-col text-white shadow-lift ${blue ? 'bg-adblue' : 'bg-[#3a3a3a]'} ${wide ? 'snap-start shrink-0 w-[84%] sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]' : ''} ${t.videoUrl ? 'group cursor-pointer' : ''}`}
     >
       <p className="relative z-10 text-[14px] sm:text-[13px] 2xl:text-[16px] leading-snug text-white/90">“{t.quote}”</p>
       <p className="relative z-10 mt-4 font-display font-extrabold text-[32px] 2xl:text-[44px] leading-none">{first}</p>
@@ -827,7 +829,7 @@ export function TestimonialCard({ t, blue, onPlay, wide = false }: { t: HomeCont
       )}
       {t.photo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={t.photo} alt={t.name} loading="lazy" className="absolute right-0 bottom-0 h-[62%] sm:h-[58%] max-w-[46%] sm:max-w-[62%] object-contain object-bottom" />
+        <img src={t.photo} alt={t.name} loading="lazy" className="absolute right-0 bottom-0 h-[61%] max-w-[50%] object-contain object-right-bottom" />
       ) : (
         <span className="absolute -right-4 -bottom-4 w-32 h-32 rounded-full bg-white/10 flex items-center justify-center font-display font-extrabold text-4xl text-white/60" aria-hidden>
           {first.charAt(0)}
