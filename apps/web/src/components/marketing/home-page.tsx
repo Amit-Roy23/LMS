@@ -7,6 +7,7 @@ import { planPriceFor, type HomeContent } from '@academy/shared';
 import { Navbar } from '../common/navbar';
 import { Footer } from '../common/footer';
 import { CountUp } from '../motion/count-up';
+import { mixFreeAndPaid } from '../../lib/mix-courses';
 import { RisingWords } from './page-shell';
 import { MediaModal } from '../common/media-modal';
 import { Reveal } from '../motion/reveal';
@@ -56,7 +57,6 @@ import {
   GraduationCap,
   Link2,
   BookOpen,
-  FileText,
   Gift,
 } from 'lucide-react';
 
@@ -155,22 +155,8 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
   const stats = content.stats.length ? content.stats : liveStats;
   const statsReady = content.stats.length > 0 || (catalog !== null && catalog.length > 0);
 
-  // Free and paid courses take turns (free, paid, free, paid…), so visitors see both; leftovers follow in order
-  const popular = useMemo(() => {
-    if (!catalog) return null;
-    const free = catalog.filter((c) => !c.price);
-    const paid = catalog.filter((c) => !!c.price);
-    const mixed: typeof catalog = [];
-    for (let i = 0; i < free.length; i++) {
-      mixed.push(free[i]);
-      // The paid course placed next should not share a category with its neighbours (a free starter and its
-      // full course share a picture, so they would look like duplicates side by side)
-      const avoid = [free[i].category, free[i + 1]?.category];
-      const pick = paid.findIndex((c) => !avoid.includes(c.category));
-      if (paid.length) mixed.push(paid.splice(pick === -1 ? 0 : pick, 1)[0]);
-    }
-    return [...mixed, ...paid];
-  }, [catalog]);
+  // Free and paid courses take turns (same rule as the Courses page)
+  const popular = useMemo(() => (catalog ? mixFreeAndPaid(catalog) : null), [catalog]);
   const freeCourses = useMemo(() => (catalog || []).filter((c) => !c.price), [catalog]);
 
   const { hero } = content;
@@ -884,13 +870,13 @@ export function CreativeTile({ c, className, onOpen }: { c: HomeContent['creativ
   const cls = `group relative block overflow-hidden rounded-md bg-grey1 ${className || ''}`;
   if (c.type === 'link') {
     return (
-      <a data-reveal="wipe" href={c.url} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${label} (opens in a new tab)`}>
+      <a data-reveal="iris" href={c.url} target="_blank" rel="noopener noreferrer" className={cls} aria-label={`${label} (opens in a new tab)`}>
         {inner}
       </a>
     );
   }
   return (
-    <button data-reveal="wipe" onClick={() => onOpen(c.type === 'video' ? { title: label, videoUrl: c.url } : { title: label, imageUrl: c.image })} className={cls} aria-label={`Open ${label}`}>
+    <button data-reveal="iris" onClick={() => onOpen(c.type === 'video' ? { title: label, videoUrl: c.url } : { title: label, imageUrl: c.image })} className={cls} aria-label={`Open ${label}`}>
       {inner}
     </button>
   );
@@ -1136,12 +1122,10 @@ export function Plans({ content: initial }: { content?: HomeContent }) {
             );
           })}
         </div>
-        {/* Client: the policy link must be easy to see, not small print */}
+        {/* Client: a plain, readable text link (not a highlighted button); it opens the policy in a pop-up */}
         <div className="mt-6 2xl:mt-8 max-w-5xl 2xl:max-w-[1240px] mx-auto flex justify-center sm:justify-end">
-          <SubscriptionPolicyLink
-            className="inline-flex items-center gap-2 rounded-full border-2 border-adred bg-white px-5 py-2.5 2xl:px-6 2xl:py-3 text-sm sm:text-base 2xl:text-[18px] font-button font-bold text-adred shadow-card hover:bg-adred hover:text-white transition-colors"
-          >
-            <FileText className="w-4 h-4 2xl:w-5 2xl:h-5" /> Read the Subscription Policy <ChevronRight className="w-4 h-4" />
+          <SubscriptionPolicyLink className="text-sm 2xl:text-[16px] font-medium text-adblue underline underline-offset-4 decoration-adblue/40 hover:text-adred hover:decoration-adred transition-colors">
+            Read the Subscription Policy
           </SubscriptionPolicyLink>
         </div>
       </div>

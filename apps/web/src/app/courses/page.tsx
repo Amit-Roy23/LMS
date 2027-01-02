@@ -1,5 +1,6 @@
 'use client';
 
+import { mixFreeAndPaid } from '../../lib/mix-courses';
 import { useTypingPlaceholder } from '../../components/motion/use-typing-placeholder';
 import { RisingWords, BannerLights } from '../../components/marketing/page-shell';
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
@@ -49,15 +50,15 @@ function Catalogue() {
   const unavailable = catalog !== null && catalog.length === 0 && catalogFailed();
   const [retrying, setRetrying] = useState(false);
   // "Try a Live Demo" opens ?price=free: the free courses act as the demo courses
-  // Price filter (client): All / Free / Paid. "Try a Live Demo" opens it on Free. Free courses always come
-  // first, so a visitor finds them without looking through the whole list.
+  // Price filter (client): All / Free / Paid. "Try a Live Demo" opens it on Free. In "All", free and paid
+  // courses take turns (see `filtered` below).
   const priceParam = params.get('price');
   const price = priceParam === 'free' || priceParam === 'paid' ? priceParam : '';
   const freeOnly = price === 'free';
   const courses = useMemo(() => {
     if (!catalog) return catalog;
     const list = price === 'free' ? catalog.filter((c) => !c.price) : price === 'paid' ? catalog.filter((c) => !!c.price) : catalog;
-    return [...list.filter((c) => !c.price), ...list.filter((c) => !!c.price)];
+    return list;
   }, [catalog, price]);
   const freeTotal = (catalog || []).filter((c) => !c.price).length;
   const paidTotal = (catalog || []).length - freeTotal;
@@ -127,7 +128,8 @@ function Catalogue() {
   const asksLevel = LEVELS.some(([v]) => v === levelParam);
   // Category page: starts at Beginner, or the first level that has courses. Gallery: all levels.
   const level: string = asksLevel ? levelParam : byCategory ? LEVELS.find(([v]) => levelCounts[v] > 0)?.[0] || 'BEGINNER' : '';
-  const filtered = useMemo(() => (level ? inCategory.filter((c) => atLevel(c, level)) : inCategory), [inCategory, level]);
+  // Free and paid courses take turns (client), applied after the filters so the visible list always alternates
+  const filtered = useMemo(() => mixFreeAndPaid(level ? inCategory.filter((c) => atLevel(c, level)) : inCategory), [inCategory, level]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const current = Math.min(page, pages);

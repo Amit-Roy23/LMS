@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { SubscriptionPolicyLink } from '../legal/subscription-policy-modal';
 import { useSearchParams } from 'next/navigation';
-import { BookCopy, Users, Clock3, Hammer, CheckCircle2, ChevronDown, ChevronRight, X, FileText } from 'lucide-react';
+import { BookCopy, Users, Clock3, Hammer, CheckCircle2, ChevronDown, ChevronRight, X } from 'lucide-react';
 import { CourseCard } from '../course/course-card';
 import { useCatalog, categoriesOf, catalogFailed } from '../../lib/catalog';
 import { PLANS } from '../../lib/home-content';
@@ -176,11 +176,9 @@ export function SubscribePlanner() {
               <p className="text-xs 2xl:text-sm text-ink/70">
                 Proceed Next sends your choice to our admissions team, who confirm the category and activate your subscription.
               </p>
-              {/* Client: the policy link must be easy to see, not small print */}
-              <SubscriptionPolicyLink
-                className="shrink-0 self-start sm:self-auto inline-flex items-center gap-2 rounded-full border-2 border-adred bg-white px-4 py-2 text-sm 2xl:text-base font-button font-bold text-adred hover:bg-adred hover:text-white transition-colors"
-              >
-                <FileText className="w-4 h-4" /> Subscription Policy <ChevronRight className="w-4 h-4" />
+              {/* Plain text link; opens the policy in a pop-up */}
+              <SubscriptionPolicyLink className="shrink-0 self-start sm:self-auto text-sm 2xl:text-base font-medium text-adblue underline underline-offset-4 decoration-adblue/40 hover:text-adred hover:decoration-adred transition-colors">
+                Subscription Policy
               </SubscriptionPolicyLink>
             </div>
           </div>

@@ -12,6 +12,7 @@ import { Badge } from '../../../components/ui/badge';
 import { Input } from '../../../components/ui/input';
 import { Markdown, PROSE } from '../../../components/legal/markdown';
 import { formatDateTime } from '../../../lib/utils';
+import { EnquiryOptionsEditor } from '../../../components/admin/enquiry-options-editor';
 import { FileText, ExternalLink, History, RotateCcw, Eye, Pencil, Phone, MessageCircle, Save } from 'lucide-react';
 
 const PAGE_PATH: Record<string, string> = { terms: '/terms', privacy: '/privacy', 'refund-policy': '/refund-policy', 'subscription-policy': '/subscription-policy', contact: '/contact' };
@@ -261,7 +262,7 @@ export default function WebsitePagesPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === Role.ADMIN;
   const { error: toastError } = useToast();
-  const [tab, setTab] = useState<'pages' | 'contact'>('pages');
+  const [tab, setTab] = useState<'pages' | 'contact' | 'enquiry'>('pages');
   const [pages, setPages] = useState<PageSummary[]>([]);
   const [slug, setSlug] = useState('terms');
 
@@ -277,13 +278,13 @@ export default function WebsitePagesPage() {
           <FileText className="w-6 h-6 text-indigo-400" /> Website & pages
         </h1>
         <p className="text-sm text-slate-400 mt-1">
-          Edit the policy pages and the contact details shown on the website. Every save is kept, so an earlier version can be restored.
+          Edit the policy pages, the contact details and the enquiry form shown on the website. Every save is kept, so an earlier version can be restored.
           {!isAdmin && ' You can view; a main admin makes changes.'}
         </p>
       </div>
 
       <div className="flex gap-2">
-        {([['pages', 'Pages'], ['contact', 'Contact & alerts']] as const).map(([t, label]) => (
+        {([['pages', 'Pages'], ['contact', 'Contact & alerts'], ['enquiry', 'Enquiry form']] as const).map(([t, label]) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -316,8 +317,10 @@ export default function WebsitePagesPage() {
           </Card>
           <PageEditor key={slug} slug={slug} canEdit={isAdmin} onSaved={loadPages} />
         </div>
-      ) : (
+      ) : tab === 'contact' ? (
         <ContactSettings isAdmin={isAdmin} />
+      ) : (
+        <EnquiryOptionsEditor isAdmin={isAdmin} />
       )}
     </div>
   );
