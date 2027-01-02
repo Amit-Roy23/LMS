@@ -155,7 +155,22 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
   const stats = content.stats.length ? content.stats : liveStats;
   const statsReady = content.stats.length > 0 || (catalog !== null && catalog.length > 0);
 
-  const popular = useMemo(() => (catalog ? [...catalog.filter((c) => !c.price), ...catalog.filter((c) => !!c.price)] : null), [catalog]);
+  // Free and paid courses take turns (free, paid, free, paid…), so visitors see both; leftovers follow in order
+  const popular = useMemo(() => {
+    if (!catalog) return null;
+    const free = catalog.filter((c) => !c.price);
+    const paid = catalog.filter((c) => !!c.price);
+    const mixed: typeof catalog = [];
+    for (let i = 0; i < free.length; i++) {
+      mixed.push(free[i]);
+      // The paid course placed next should not share a category with its neighbours (a free starter and its
+      // full course share a picture, so they would look like duplicates side by side)
+      const avoid = [free[i].category, free[i + 1]?.category];
+      const pick = paid.findIndex((c) => !avoid.includes(c.category));
+      if (paid.length) mixed.push(paid.splice(pick === -1 ? 0 : pick, 1)[0]);
+    }
+    return [...mixed, ...paid];
+  }, [catalog]);
   const freeCourses = useMemo(() => (catalog || []).filter((c) => !c.price), [catalog]);
 
   const { hero } = content;
@@ -265,10 +280,15 @@ export function HomePage({ content: initial }: { content?: HomeContent }) {
                 (name, email, mobile), so the team gets a lead to follow up (Console → Enrolments → Free course learners). */}
             {freeCourses.length > 0 && <FreeSpotlight courses={freeCourses} />}
             <PopularCarousel courses={popular} />
-            <div className="mt-8 text-center">
-              <Link href="/courses" className="inline-flex items-center gap-2 h-11 2xl:h-[52px] px-7 2xl:px-9 2xl:text-[18px] rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/courses" className="btn-shine min-w-[15rem] sm:min-w-0 justify-center inline-flex items-center gap-2 h-11 2xl:h-[52px] px-7 2xl:px-9 2xl:text-[18px] rounded-md bg-adblue text-white font-button font-bold hover:brightness-110">
                 <Plus className="w-4 h-4" /> Explore all courses
               </Link>
+              {freeCourses.length > 0 && (
+                <Link href="/courses?price=free" className="btn-shine min-w-[15rem] sm:min-w-0 justify-center inline-flex items-center gap-2 h-11 2xl:h-[52px] px-7 2xl:px-9 2xl:text-[18px] rounded-md bg-adred text-white font-button font-bold hover:brightness-110">
+                  <Gift className="w-4 h-4" /> Free courses
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -903,16 +923,8 @@ function Showcase({ items, onOpen }: { items: HomeContent['creatives']; onOpen: 
   );
 }
 
-/** Three-up carousel of popular courses with page dots, as in the design. */
+/** Popular courses in one sideways-scrolling row (three at a time on laptops, two on tablets, one on phones). */
 function PopularCarousel({ courses }: { courses: ReturnType<typeof useCatalog> }) {
-  const [page, setPage] = useState(0);
-  const [perPage, setPerPage] = useState(3);
-  useEffect(() => {
-    const update = () => setPerPage(window.innerWidth < 640 ? 1 : window.innerWidth < 1024 ? 2 : 3);
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, []);
   if (!courses) {
     return (
       <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -934,75 +946,122 @@ function PopularCarousel({ courses }: { courses: ReturnType<typeof useCatalog> }
       </div>
     );
   }
-  const list = courses.slice(0, 9);
-  const pages = Math.max(1, Math.ceil(list.length / perPage));
-  const current = Math.min(page, pages - 1);
-  const visible = list.slice(current * perPage, current * perPage + perPage);
-  if (perPage === 1) return <SwipeRow courses={list} />;
-  return (
-    <div className="mt-8">
-      <div className="relative">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {visible.map((c) => <CourseCard key={c.id} course={c} />)}
-        </div>
-        {pages > 1 && (
-          <>
-            <button aria-label="Previous courses" onClick={() => setPage((current - 1 + pages) % pages)} className="hidden sm:flex absolute -left-5 top-1/3 w-10 h-10 rounded-full bg-white shadow-lift items-center justify-center text-adblue hover:bg-adblue hover:text-white">
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button aria-label="Next courses" onClick={() => setPage((current + 1) % pages)} className="hidden sm:flex absolute -right-5 top-1/3 w-10 h-10 rounded-full bg-white shadow-lift items-center justify-center text-adblue hover:bg-adblue hover:text-white">
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </>
-        )}
-      </div>
-      {pages > 1 && (
-        <div className="mt-6 flex justify-center gap-1.5">
-          {Array.from({ length: pages }, (_, i) => (
-            <button key={i} aria-label={`Show courses page ${i + 1}`} aria-current={i === current} onClick={() => setPage(i)} className={`h-1.5 rounded-full transition-all ${i === current ? 'w-8 bg-adred' : 'w-4 bg-grey3'}`} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
+  return <SwipeRow courses={courses.slice(0, 9)} />;
 }
 
-/** Phones: the cards scroll sideways (swipe), with the next card peeking in and dots that follow the swipe. */
+/**
+ * Cards in one row that scrolls sideways on every screen: swipe on phones and trackpads, drag with the
+ * mouse, or use the arrows and dots. Cards snap into place; the dots follow the scroll.
+ */
 function SwipeRow({ courses }: { courses: NonNullable<ReturnType<typeof useCatalog>> }) {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const onScroll = () => {
+  const [stops, setStops] = useState(courses.length);
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  const step = () => {
     const el = ref.current;
     const first = el?.firstElementChild as HTMLElement | null;
-    if (!el || !first) return;
-    setActive(Math.min(courses.length - 1, Math.round(el.scrollLeft / (first.offsetWidth + 16))));
+    return first ? first.offsetWidth + parseFloat(getComputedStyle(el!).columnGap || '20') : 1;
   };
+  // How many dot positions there are: one per card that can sit at the left edge
+  const measure = () => {
+    const el = ref.current;
+    if (!el) return;
+    const perView = Math.max(1, Math.round(el.clientWidth / step()));
+    setStops(Math.max(1, courses.length - perView + 1));
+    setActive(Math.min(courses.length - 1, Math.round(el.scrollLeft / step())));
+  };
+  useEffect(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [courses.length]);
+
   const go = (i: number) => {
     const el = ref.current;
-    const card = el?.children[i] as HTMLElement | undefined;
-    if (el && card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft, behavior: 'smooth' });
+    if (!el) return;
+    const target = ((i % stops) + stops) % stops; // past the end wraps round to the start
+    el.scrollTo({ left: target * step(), behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
+
+  // Mouse drag to scroll (touch and trackpads scroll natively)
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !ref.current) return;
+    drag.current = { x: e.clientX, left: ref.current.scrollLeft, moved: false };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    const el = ref.current;
+    if (!d || !el) return;
+    const dx = e.clientX - d.x;
+    if (!d.moved && Math.abs(dx) > 6) {
+      d.moved = true;
+      setDragging(true);
+    }
+    if (d.moved) el.scrollLeft = d.left - dx;
+  };
+  const endDrag = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.moved) return;
+    setDragging(false);
+    const el = ref.current;
+    if (el) go(Math.round(el.scrollLeft / step()));
+    // the click that ends a drag must not open the card under the mouse
+    const stop = (ev: MouseEvent) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+    };
+    window.addEventListener('click', stop, { capture: true, once: true });
+    window.setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 50);
+  };
+
+  const dots = Math.min(stops, courses.length);
   return (
-    <div className="mt-8 -mx-4">
-      <div
-        ref={ref}
-        onScroll={onScroll}
-        role="region"
-        aria-label="Popular courses (swipe for more)"
-        className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {courses.map((c) => (
-          <div key={c.id} className="snap-start shrink-0 w-[84%]">
-            <CourseCard course={c} />
-          </div>
-        ))}
-      </div>
-      {courses.length > 1 && (
-        <div className="mt-4 flex justify-center gap-1.5">
-          {courses.map((c, i) => (
-            <button key={c.id} aria-label={`Show course ${i + 1}`} aria-current={i === active} onClick={() => go(i)} className={`h-1.5 rounded-full transition-all ${i === active ? 'w-8 bg-adred' : 'w-3 bg-grey3'}`} />
+    <div className="mt-8 relative">
+      <div className="-mx-4 sm:-mx-2">
+        <div
+          ref={ref}
+          onScroll={() => setActive(Math.min(dots - 1, Math.round((ref.current?.scrollLeft || 0) / step())))}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerLeave={endDrag}
+          role="region"
+          aria-label="Popular courses (scroll sideways for more)"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); go(active - 1); }
+          }}
+          className={`flex gap-4 sm:gap-5 overflow-x-auto scroll-px-4 sm:scroll-px-2 px-4 sm:px-2 pt-2 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-adblue/40 rounded-xl ${
+            dragging ? 'cursor-grabbing snap-none' : 'snap-x snap-mandatory sm:cursor-grab'
+          }`}
+        >
+          {courses.map((c) => (
+            <div key={c.id} className="snap-start shrink-0 w-[84%] sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-40px)/3)]">
+              <CourseCard course={c} />
+            </div>
           ))}
         </div>
+      </div>
+      {dots > 1 && (
+        <>
+          <button aria-label="Previous courses" onClick={() => go(active - 1)} className="hidden sm:flex absolute -left-5 top-1/3 z-10 w-10 h-10 rounded-full bg-white shadow-lift items-center justify-center text-adblue hover:bg-adblue hover:text-white transition-colors">
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button aria-label="Next courses" onClick={() => go(active + 1)} className="hidden sm:flex absolute -right-5 top-1/3 z-10 w-10 h-10 rounded-full bg-white shadow-lift items-center justify-center text-adblue hover:bg-adblue hover:text-white transition-colors">
+            <ChevronRight className="w-5 h-5" />
+          </button>
+          <div className="mt-4 sm:mt-6 flex justify-center gap-1.5">
+            {Array.from({ length: dots }, (_, i) => (
+              <button key={i} aria-label={`Show course ${i + 1}`} aria-current={i === active} onClick={() => go(i)} className={`h-1.5 rounded-full transition-all ${i === active ? 'w-8 bg-adred' : 'w-3 bg-grey3'}`} />
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
